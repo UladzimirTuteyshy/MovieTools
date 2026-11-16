@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MovieTools.App/MovieTools.App.csproj" />
+  <Project Path="MovieTools.Core/MovieTools.Core.csproj" />
+  <Project Path="MovieTools.Tests/MovieTools.Tests.csproj" Id="bd4dcb8b-315e-4ce2-ad96-7637463cb36f" />
+</Solution>
