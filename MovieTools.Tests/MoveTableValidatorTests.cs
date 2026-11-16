@@ -19,7 +19,7 @@ public class MoveTableValidatorTests
         {
             Assert.That(check.HasErrors, Is.False);
             Assert.That(check.Rows[0].From.State, Is.EqualTo(CellState.Ok));
-            Assert.That(check.Moves, Is.EqualTo(new[] { new PosterMove(6, 3) }));
+            Assert.That(check.Moves, Is.EqualTo([new PosterMove(6, 3)]));
         }
     }
 
@@ -85,7 +85,7 @@ public class MoveTableValidatorTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(check.HasErrors, Is.False);
-            Assert.That(check.Moves, Is.EqualTo(new[] { new PosterMove(6, 3) }));
+            Assert.That(check.Moves, Is.EqualTo([new PosterMove(6, 3)]));
         }
     }
 
@@ -97,7 +97,7 @@ public class MoveTableValidatorTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(check.HasErrors, Is.False);
-            Assert.That(check.Moves, Is.EqualTo(new[] { new PosterMove(6, 500) }));
+            Assert.That(check.Moves, Is.EqualTo([new PosterMove(6, 500)]));
         }
     }
 
@@ -148,7 +148,7 @@ public class MoveTableValidatorTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(check.HasErrors, Is.True);
-            Assert.That(check.Moves, Is.EqualTo(new[] { new PosterMove(6, 3) }));
+            Assert.That(check.Moves, Is.EqualTo([new PosterMove(6, 3)]));
         }
     }
 
@@ -162,5 +162,26 @@ public class MoveTableValidatorTests
             Assert.That(check.HasErrors, Is.False);
             Assert.That(check.Moves, Has.Count.EqualTo(2));
         }
+    }
+
+    [Test]
+    public void MutualNeighbourSwap_SecondRowIsWarning()
+    {
+        var check = Check(("7", "8"), ("8", "7"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(check.HasErrors, Is.False);
+            Assert.That(check.Rows[0].From.State, Is.EqualTo(CellState.Ok));
+            Assert.That(check.Rows[1].From.State, Is.EqualTo(CellState.Warning));
+        }
+    }
+
+    [Test]
+    public void MutualSwapOfDistantPosters_IsNotFlagged()
+    {
+        var check = Check(("5", "8"), ("8", "5"));
+
+        Assert.That(check.Rows.All(r => r.From.State == CellState.Ok && r.To.State == CellState.Ok), Is.True);
     }
 }

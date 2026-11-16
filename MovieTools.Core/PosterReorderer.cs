@@ -17,7 +17,7 @@ public static class PosterReorderer
 
         // якорь -> кого вставить перед ним: сначала по To, при равенстве по порядку строк
         var groups = rows
-            .Select((move, row) => (Move: move, Row: row, Anchor: FindAnchor(baseRow, move.To)))
+            .Select((move, row) => (Move: move, Row: row, Anchor: FindAnchor(baseRow, move)))
             .GroupBy(x => x.Anchor)
             .ToDictionary(
                 g => g.Key,
@@ -53,8 +53,13 @@ public static class PosterReorderer
     }
 
     // первый неперемещаемый постер с номером >= To; нет такого -> в конец
-    private static int FindAnchor(List<PosterFile> baseRow, int to) =>
-        baseRow.FirstOrDefault(f => f.Number >= to)?.Number ?? EndKey;
+    // вперёд (From < To): после постера To, то есть перед первым неперемещаемым с номером > To
+    // назад (From > To): перед постером To
+    private static int FindAnchor(List<PosterFile> baseRow, PosterMove move)
+    {
+        int limit = move.From < move.To ? move.To + 1 : move.To;
+        return baseRow.FirstOrDefault(f => f.Number >= limit)?.Number ?? EndKey;
+    }
 
     private static List<PosterMove> PrepareMoves(IEnumerable<PosterMove> moves, Dictionary<int, PosterFile> byNumber)
     {
@@ -72,7 +77,7 @@ public static class PosterReorderer
         if (conflict != null)
             throw new ArgumentException($"Постер {conflict.Key} переносится в несколько мест.");
 
-        return unique.Where(m => m.From != m.To).ToList(); // From == To ничего не меняет
+        return [.. unique.Where(m => m.From != m.To)]; // From == To ничего не меняет
     }
 
     private static void CheckFiles(List<PosterFile> ordered)

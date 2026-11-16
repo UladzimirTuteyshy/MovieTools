@@ -37,7 +37,9 @@ public class PosterResizer(string folder)
 
             try
             {
-                using var stream = File.OpenRead(path);
+                // FileShare.Delete: файл можно переименовать, пока читается его заголовок
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete);
                 // validateImageData: false: читается только заголовок, картинка не декодируется
                 using var image = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
 

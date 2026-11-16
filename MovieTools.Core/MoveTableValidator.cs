@@ -73,6 +73,25 @@ public static class MoveTableValidator
             to[i] = Raise(to[i], CellState.Warning, "From equals To: nothing to move.");
         }
 
+        // взаимный обмен соседей (7|8 и 8|7): результат как у одной строки, вторая лишняя
+        foreach (int j in usable)
+        {
+            foreach (int i in usable.Where(i => i < j))
+            {
+                int lo = Math.Min(fromValue[i]!.Value, toValue[i]!.Value);
+                int hi = Math.Max(fromValue[i]!.Value, toValue[i]!.Value);
+
+                bool mutual = fromValue[i] == toValue[j] && toValue[i] == fromValue[j] && lo != hi;
+                bool neighbours = !existingNumbers.Any(num => num > lo && num < hi);
+
+                if (mutual && neighbours)
+                {
+                    from[j] = Raise(from[j], CellState.Warning, "Same swap as an earlier row.");
+                    to[j] = Raise(to[j], CellState.Warning, "Same swap as an earlier row.");
+                }
+            }
+        }
+
         // 3. готовые перестановки: только из строк без ошибок и без пустых действий
         var moves = usable
             .Where(i => from[i].State != CellState.Error && to[i].State != CellState.Error

@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             panelPostersFolder = new Panel();
             fieldPostersFolder = new Label();
             btnPostersFolder = new FontAwesome.Sharp.IconButton();
@@ -52,6 +53,7 @@
             columnFrom = new DataGridViewTextBoxColumn();
             columnTo = new DataGridViewTextBoxColumn();
             toolTipHints = new ToolTip(components);
+            timerSizeScan = new System.Windows.Forms.Timer(components);
             panelPostersFolder.SuspendLayout();
             panelStatistics.SuspendLayout();
             groupPosterSize.SuspendLayout();
@@ -125,6 +127,7 @@
             // 
             // fieldPostersCount
             // 
+            fieldPostersCount.AutoEllipsis = true;
             fieldPostersCount.Dock = DockStyle.Fill;
             fieldPostersCount.Location = new Point(3, 0);
             fieldPostersCount.Name = "fieldPostersCount";
@@ -135,6 +138,7 @@
             // 
             // fieldPostersIssues
             // 
+            fieldPostersIssues.AutoEllipsis = true;
             fieldPostersIssues.Dock = DockStyle.Fill;
             fieldPostersIssues.Location = new Point(203, 0);
             fieldPostersIssues.Name = "fieldPostersIssues";
@@ -263,6 +267,7 @@
             btnReorder.TabIndex = 2;
             toolTipHints.SetToolTip(btnReorder, "Reorder posters as set in the table");
             btnReorder.UseVisualStyleBackColor = true;
+            btnReorder.Click += BtnReorder_Click;
             // 
             // btnUndo
             // 
@@ -279,6 +284,7 @@
             btnUndo.TabIndex = 8;
             toolTipHints.SetToolTip(btnUndo, "Undo the last renaming");
             btnUndo.UseVisualStyleBackColor = true;
+            btnUndo.Click += BtnUndo_Click;
             // 
             // btnNormalize
             // 
@@ -295,6 +301,7 @@
             btnNormalize.TabIndex = 7;
             toolTipHints.SetToolTip(btnNormalize, "Renumber posters and resize them to the set size");
             btnNormalize.UseVisualStyleBackColor = true;
+            btnNormalize.Click += BtnNormalize_Click;
             // 
             // btnClear
             // 
@@ -311,6 +318,7 @@
             btnClear.TabIndex = 5;
             toolTipHints.SetToolTip(btnClear, "Clear the table");
             btnClear.UseVisualStyleBackColor = true;
+            btnClear.Click += BtnClear_Click;
             // 
             // tableRenamePosters
             // 
@@ -319,14 +327,26 @@
             tableRenamePosters.BorderStyle = BorderStyle.Fixed3D;
             tableRenamePosters.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             tableRenamePosters.Columns.AddRange(new DataGridViewColumn[] { columnFrom, columnTo });
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = SystemColors.Window;
+            dataGridViewCellStyle2.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
+            dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle2.SelectionBackColor = Color.Gainsboro;
+            dataGridViewCellStyle2.SelectionForeColor = Color.Black;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+            tableRenamePosters.DefaultCellStyle = dataGridViewCellStyle2;
             tableRenamePosters.Dock = DockStyle.Fill;
             tableRenamePosters.Location = new Point(151, 37);
             tableRenamePosters.Name = "tableRenamePosters";
             tableRenamePosters.RowHeadersVisible = false;
             tableRenamePosters.RowHeadersWidth = 51;
             tableRenamePosters.ScrollBars = ScrollBars.Vertical;
+            tableRenamePosters.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             tableRenamePosters.Size = new Size(189, 231);
             tableRenamePosters.TabIndex = 16;
+            tableRenamePosters.CellEndEdit += TableRenamePosters_CellEndEdit;
+            tableRenamePosters.EditingControlShowing += TableRenamePosters_EditingControlShowing;
+            tableRenamePosters.UserDeletedRow += TableRenamePosters_UserDeletedRow;
             // 
             // columnFrom
             // 
@@ -341,6 +361,11 @@
             columnTo.HeaderText = "To";
             columnTo.MinimumWidth = 6;
             columnTo.Name = "columnTo";
+            // 
+            // timerSizeScan
+            // 
+            timerSizeScan.Interval = 500;
+            timerSizeScan.Tick += TimerSizeScan_Tick;
             // 
             // PostersPage
             // 
@@ -392,5 +417,6 @@
         private DataGridViewTextBoxColumn columnFrom;
         private DataGridViewTextBoxColumn columnTo;
         private ToolTip toolTipHints;
+        private System.Windows.Forms.Timer timerSizeScan;
     }
 }

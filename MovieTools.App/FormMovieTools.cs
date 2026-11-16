@@ -6,16 +6,18 @@ namespace MovieTools.App
     {
         private readonly SettingsService _settingsService = new();
         private readonly AppSettings _settings;
+        private readonly PostersPage _postersPage;
         private readonly Dictionary<Button, UserControl> _pages;
 
         public FormMovieTools()
         {
             InitializeComponent();
             _settings = _settingsService.Load();
+            _postersPage = new PostersPage(_settings);
 
             _pages = new()
             {
-                [btnNavPosters] = new PostersPage(_settings),
+                [btnNavPosters] = _postersPage,
                 [btnNavSoundtracks] = new SoundtracksPage(),
                 [btnNavQuotes] = new QuotesPage(),
             };
@@ -36,9 +38,21 @@ namespace MovieTools.App
 
         private void BtnNavQuotes_Click(object sender, EventArgs e) => ShowPage(btnNavQuotes);
 
-        // перепроверка папки при возврате в программу: появится позже
-        private void FormMovieTools_Activated(object sender, EventArgs e)
+        // возврат в окно: папка постеров могла измениться снаружи
+        private void FormMovieTools_Activated(object sender, EventArgs e) => _postersPage.ReloadFolder();
+
+        // единственное место, где настройки пишутся на диск
+        private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
         {
+            try
+            {
+                _settingsService.Save(_settings);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Settings were not saved: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void ShowPage(Button active)
@@ -48,22 +62,6 @@ namespace MovieTools.App
                 bool isActive = button == active;
                 page.Visible = isActive;
                 button.Enabled = !isActive;
-            }
-        }
-
-        private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            try
-            {
-                _settingsService.Save(_settings);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Settings were not saved: {ex.Message}",
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
             }
         }
     }
