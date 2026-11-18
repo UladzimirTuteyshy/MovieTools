@@ -4,28 +4,33 @@ namespace MovieTools.App
 {
     public partial class PostersPage : UserControl
     {
-        private const string LogFileName = "poster_log.txt";
-
         private readonly AppSettings _settings;
-        private bool _updating;     // true, пока значения в полях меняет сама программа
-        private bool _busy;         // true, пока выполняется длинная операция
-        private PosterScan? _scan;  // результат чтения папки; null, если папки нет
+        private bool _updating;           // true, пока значения в полях меняет сама программа
+        private bool _busy;               // true, пока выполняется длинная операция
+        private PosterScan? _scan;        // результат чтения папки; null, если папки нет
         private NormalizeStatus? _status; // что нужно исправить; null, пока не посчитано
         private int _statusVersion;       // номер последнего запроса: старые результаты отбрасываются
-        private PosterFolder? _undoFolder; // папка последней операции, которую можно откатить
-        private RenameBatch? _lastBatch;   // что именно было переименовано
 
         public PostersPage(AppSettings settings)
         {
             InitializeComponent();
             _settings = settings;
 
-            ClearUndo();
             LoadSizeSettings();
             RefreshFolder();
         }
 
-        // ===================== События =====================
+        /// <summary>true, пока идёт ресайз или нумерация: окно в это время закрывать нельзя.</summary>
+        public bool IsBusy => _busy;
+
+        // вызывается, когда пользователь возвращается в окно: папка могла измениться снаружи
+        public void ReloadFolder()
+        {
+            if (!Visible || _busy) return;
+            RefreshFolder(clearTable: false); // введённые строки остаются, их проверка пересчитывается
+        }
+
+        // ===================== События: папка и действия =====================
 
         private void BtnPostersFolder_Click(object sender, EventArgs e)
         {
@@ -40,7 +45,6 @@ namespace MovieTools.App
             if (dialog.ShowDialog() != DialogResult.OK) return;
 
             _settings.PostersFolder = dialog.SelectedPath; // на диск попадёт при закрытии программы
-            ClearUndo(); // откат относился к прежней папке
             RefreshFolder();
         }
 
@@ -59,19 +63,8 @@ namespace MovieTools.App
                     return;
                 }
 
-                var batch = folder.Reorder(check.Moves);
-                if (batch.Renames.Count == 0)
-                {
-                    RefreshFolder("no changes");
-                    return;
-                }
-
-                _undoFolder = folder;
-                _lastBatch = batch;
-                btnUndo.Enabled = true;
-
-                WriteLog("Reorder posters", batch.Renames.Select(r => $"{r.OldName} → {r.NewName}"));
-                RefreshFolder($"{batch.Renames.Count} renamed");
+                folder.Reorder(check.Moves);
+                RefreshFolder();
             }
             catch (Exception ex)
             {
@@ -80,62 +73,29 @@ namespace MovieTools.App
             }
         }
 
-        private void BtnUndo_Click(object sender, EventArgs e)
-        {
-            if (_undoFolder is null || _lastBatch is null) return;
-
-            var batch = _lastBatch;
-            try
-            {
-                _undoFolder.Undo(batch);
-                WriteLog("Undo", batch.Renames.Select(r => $"{r.NewName} → {r.OldName}"));
-                ClearUndo();
-                RefreshFolder($"{batch.Renames.Count} restored");
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-                ClearUndo(); // после сбоя или внешних изменений отмена больше недоступна
-                RefreshFolder();
-            }
-        }
-
-        // ресайз несовпадающих постеров и сплошная нумерация; выполняется в фоне
+        // ресайз несовпадающих постеров и сплошная нумерация; тяжёлая часть выполняется в фоне
         private async void BtnNormalize_Click(object sender, EventArgs e)
         {
             if (SizeFromFields() is not PosterSize size) return;
             string path = _settings.PostersFolder;
 
+            bool done = false;
             SetBusy(true);
             try
             {
-                var result = await Task.Run(() => new PosterNormalizer(path).Run(size));
-
-                var renames = result.Renames.Renames;
-                if (renames.Count > 0)
-                {
-                    _undoFolder = new PosterFolder(path);
-                    _lastBatch = result.Renames; // откатываются только имена, ресайз вернуть нельзя
-                    btnUndo.Enabled = true;
-                }
-
-                WriteLog("Resize posters", result.ResizedLines);
-                WriteLog("Renumber posters", renames.Select(r => $"{r.OldName} → {r.NewName}"));
-
-                var summary = new List<string>();
-                if (result.ResizedLines.Count > 0) summary.Add($"{result.ResizedLines.Count} resized");
-                if (renames.Count > 0) summary.Add($"{renames.Count} renamed");
-                RefreshFolder(summary.Count > 0 ? string.Join(" · ", summary) : "nothing to fix");
+                await Task.Run(() => new PosterNormalizer(path).Run(size));
+                done = true;
             }
             catch (Exception ex)
             {
                 ShowError(ex);
-                RefreshFolder(clearTable: false);
             }
             finally
             {
-                SetBusy(false);
+                SetBusy(false); // всё, что обновляет интерфейс, делаем уже после снятия блокировки
             }
+
+            RefreshFolder(clearTable: done);
         }
 
         private void BtnClear_Click(object sender, EventArgs e)
@@ -143,6 +103,8 @@ namespace MovieTools.App
             tableRenamePosters.Rows.Clear();
             ValidateTable();
         }
+
+        // ===================== События: размер =====================
 
         private void FieldPostersWidth_KeyPress(object sender, KeyPressEventArgs e) => HandleSizeKey(e);
 
@@ -181,6 +143,8 @@ namespace MovieTools.App
             _ = RefreshStatusAsync();
         }
 
+        // ===================== События: таблица =====================
+
         private void TableRenamePosters_EditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)
         {
             if (e.Control is not TextBox box) return;
@@ -197,18 +161,11 @@ namespace MovieTools.App
 
         private void TableRenamePosters_UserDeletedRow(object sender, DataGridViewRowEventArgs e) => ValidateTable();
 
-        // ===================== Папка и отмена =====================
+        // ===================== Папка =====================
 
-        // вызывается, когда пользователь возвращается в окно: папка могла измениться снаружи
-        public void ReloadFolder()
-        {
-            if (!Visible || _busy) return;
-            RefreshFolder(clearTable: false); // введённые строки остаются, их проверка пересчитывается
-        }
-
-        // читает папку, обновляет путь и счётчик; note дописывается к счётчику (результат операции).
+        // читает папку и обновляет путь и счётчик.
         // clearTable = true означает, что содержимое папки поменялось по нашей вине: таблица и результат проверки сбрасываются
-        private void RefreshFolder(string? note = null, bool clearTable = true)
+        private void RefreshFolder(bool clearTable = true)
         {
             string path = _settings.PostersFolder;
             bool exists = Directory.Exists(path);
@@ -217,9 +174,9 @@ namespace MovieTools.App
             fieldPostersFolder.ForeColor = exists ? SystemColors.ControlText : Color.Firebrick;
 
             _scan = exists ? new PosterFolder(path).Scan() : null;
-            fieldPostersCount.Text = _scan is null ? "Posters: " : $"Posters: {_scan.Count}";
-            if (note is not null)
-                fieldPostersCount.Text += $" · {note}";
+            fieldPostersCount.Text = _scan is not null
+                ? $"Posters: {_scan.Count}"
+                : string.IsNullOrEmpty(path) ? "Choose a folder" : "Folder not found";
 
             if (clearTable)
             {
@@ -233,13 +190,6 @@ namespace MovieTools.App
             _ = RefreshStatusAsync(); // размеры и нумерацию считаем в фоне
         }
 
-        private void ClearUndo()
-        {
-            _undoFolder = null;
-            _lastBatch = null;
-            btnUndo.Enabled = false;
-        }
-
         private void SetBusy(bool busy)
         {
             _busy = busy;
@@ -248,23 +198,9 @@ namespace MovieTools.App
 
             if (busy)
             {
-                fieldPostersIssues.Text = "Working…";
-                fieldPostersIssues.ForeColor = SystemColors.ControlText;
-            }
-        }
-
-        // операция уже выполнена, поэтому сбой журнала не отменяет её, а только сообщается
-        private void WriteLog(string title, IEnumerable<string> lines)
-        {
-            try
-            {
-                var path = System.IO.Path.Combine(_settings.ToolsFolder, LogFileName);
-                new OperationLog(path).Append(title, lines);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"The operation succeeded, but the log was not written: {ex.Message}",
-                    "Log", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                fieldPostersToResize.Text = "Working…";
+                fieldPostersToResize.ForeColor = SystemColors.ControlText;
+                fieldPostersToRenumber.Text = "";
             }
         }
 
@@ -273,11 +209,11 @@ namespace MovieTools.App
 
         // ===================== Таблица From | To =====================
 
-        // проверяет все строки, красит ячейки и решает, доступна ли кнопка «Переставить»
+        // проверяет все строки, красит ячейки и решает, доступны ли кнопки «Переставить» и «Очистить»
         private MoveTableCheck ValidateTable()
         {
             var gridRows = tableRenamePosters.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
-            var existing = _scan?.Files.Select(f => f.Number).ToHashSet() ?? new HashSet<int>();
+            var existing = _scan?.Files.Select(f => f.Number).ToHashSet() ?? [];
 
             var input = gridRows
                 .Select(r => new RowInput(CellText(r, columnFrom), CellText(r, columnTo)))
@@ -291,6 +227,7 @@ namespace MovieTools.App
             }
 
             btnReorder.Enabled = tableRenamePosters.Enabled && !check.HasErrors && check.Moves.Count > 0;
+            btnClear.Enabled = gridRows.Count > 0; // чистить нечего, пока в таблице нет введённых строк
             return check;
         }
 
@@ -320,8 +257,11 @@ namespace MovieTools.App
         {
             if (e.KeyChar == (char)Keys.Enter)
             {
-                e.Handled = true;           // без звукового сигнала
-                tableRenamePosters.Focus(); // уходим из поля ввода
+                e.Handled = true; // без звукового сигнала
+
+                // уходим из поля ввода; у отключённого элемента фокус не принимается, поэтому запасной вариант
+                Control next = tableRenamePosters.Enabled ? tableRenamePosters : btnPostersFolder;
+                next.Focus();
                 return;
             }
 
@@ -406,6 +346,23 @@ namespace MovieTools.App
         private static bool IsBad(string text, bool selfOk, bool otherOk, bool linked) =>
             text.Length > 0 && (!selfOk || (linked && !otherOk));
 
+        // обновляет объект настроек в памяти; некорректные значения не записываются
+        private void StoreSettings()
+        {
+            if (SizeFromFields() is { } size)
+            {
+                _settings.PosterWidth = size.Width;
+                _settings.PosterHeight = size.Height;
+            }
+
+            _settings.KeepProportion = checkProportion.Checked;
+            if (comboProportions.SelectedItem is string proportion)
+                _settings.Proportion = proportion;
+        }
+
+        private static int? ParseSide(string text) =>
+            int.TryParse(text, out int value) && SizeLimits.IsValid(value) ? value : null;
+
         // ===================== Что нужно исправить =====================
 
         // пересчёт после паузы в вводе, а не на каждую цифру
@@ -438,62 +395,49 @@ namespace MovieTools.App
                 status = null; // папка могла исчезнуть во время чтения
             }
 
-            if (version != _statusVersion) return; // пока считали, появился более свежий запрос
+            // пока считали, мог появиться более свежий запрос или закрыться окно
+            if (version != _statusVersion || IsDisposed) return;
+
             _status = status;
             UpdateIssues();
         }
 
-        // единственное место, где пишется подпись справа внизу и включается кнопка-палочка
+        // единственное место, где пишутся подписи внизу и включается кнопка-палочка
         private void UpdateIssues()
         {
+            if (_busy) return; // во время операции подписи показывают «Working…»
+
             if (SizeFromFields() is null)
             {
-                ShowIssues("Invalid size", problem: true, canFix: false);
+                ShowIssues("Invalid size", resizeProblem: true, renumber: "", renumberProblem: false, canFix: false);
                 return;
             }
 
-            var parts = new List<string>();
-            bool problem = false;
-
-            if (_scan is { } scan)
-            {
-                if (scan.Unnumbered.Count > 0) { parts.Add($"no number {scan.Unnumbered.Count}"); problem = true; }
-                if (scan.DuplicateNumbers.Count > 0) { parts.Add($"repeated {scan.DuplicateNumbers.Count}"); problem = true; }
-            }
+            var resize = new List<string>();
+            string renumber = "";
+            bool resizeProblem = false;
 
             if (_status is { } status)
             {
-                if (status.ToResize > 0) parts.Add($"resize {status.ToResize}");
-                if (status.ToRenumber > 0) parts.Add($"renumber {status.ToRenumber}");
-                if (status.Unreadable > 0) { parts.Add($"unreadable {status.Unreadable}"); problem = true; }
+                if (status.ToResize > 0) resize.Add($"To resize: {status.ToResize}");
+                if (status.Unreadable > 0) { resize.Add($"Unreadable: {status.Unreadable}"); resizeProblem = true; }
+                if (status.ToRenumber > 0) renumber = $"To renumber: {status.ToRenumber}";
             }
 
-            string text = parts.Count == 0 ? "" : "To fix: " + string.Join(" · ", parts);
-            ShowIssues(text, problem, canFix: _status is { NeedsFix: true });
+            // красным: перестановка заблокирована, пока палочка не пронумерует папку заново
+            bool blocked = _scan is { CanEdit: false };
+
+            ShowIssues(string.Join(" · ", resize), resizeProblem, renumber, blocked,
+                       canFix: _status is { NeedsFix: true });
         }
 
-        private void ShowIssues(string text, bool problem, bool canFix)
+        private void ShowIssues(string resize, bool resizeProblem, string renumber, bool renumberProblem, bool canFix)
         {
-            fieldPostersIssues.Text = text;
-            fieldPostersIssues.ForeColor = problem ? Color.Firebrick : SystemColors.ControlText;
+            fieldPostersToResize.Text = resize;
+            fieldPostersToResize.ForeColor = resizeProblem ? Color.Firebrick : SystemColors.ControlText;
+            fieldPostersToRenumber.Text = renumber;
+            fieldPostersToRenumber.ForeColor = renumberProblem ? Color.Firebrick : SystemColors.ControlText;
             btnNormalize.Enabled = canFix;
         }
-
-        // обновляет объект настроек в памяти; некорректные значения не записываются
-        private void StoreSettings()
-        {
-            if (ParseSide(fieldPostersWidth.Text) is int width && ParseSide(fieldPostersHeight.Text) is int height)
-            {
-                _settings.PosterWidth = width;
-                _settings.PosterHeight = height;
-            }
-
-            _settings.KeepProportion = checkProportion.Checked;
-            if (comboProportions.SelectedItem is string proportion)
-                _settings.Proportion = proportion;
-        }
-
-        private static int? ParseSide(string text) =>
-            int.TryParse(text, out int value) && SizeLimits.IsValid(value) ? value : null;
     }
 }

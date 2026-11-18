@@ -43,13 +43,12 @@ public class PosterFolder(string folder)
         var scan = Scan();
         if (!scan.CanEdit)
             throw new InvalidOperationException(
-                "В папке есть файлы без номера или с повторяющимся номером. Сначала выполните нумерацию.");
+                "The folder has files without a number or with repeated numbers. Renumber them first.");
 
         var plan = PosterReorderer.Plan(scan.Files, moves);
         return Apply(plan.Select(r => new FileRename(r.Old.FileName, r.New.FileName)));
     }
 
-    /// <summary>Сплошная нумерация 0001.. : по номеру, затем по имени; файлы без номера в конце.</summary>
     /// <summary>Сплошная нумерация 0001.. : по номеру, затем по имени; файлы без номера в конце.</summary>
     public List<FileRename> PlanNormalize()
     {
@@ -78,7 +77,7 @@ public class PosterFolder(string folder)
         // заранее проверяем все целевые имена, чтобы не начинать, если что-то занято
         foreach (var r in list)
             if (File.Exists(Path.Combine(_folder, r.NewName)))
-                throw new IOException($"Файл {r.NewName} уже существует. Ничего не изменено.");
+                throw new IOException($"File {r.NewName} already exists. Nothing was changed.");
 
         var done = new List<FileRename>();
         try
@@ -96,18 +95,6 @@ public class PosterFolder(string folder)
         }
 
         return new RenameBatch(done);
-    }
-
-    public void Undo(RenameBatch batch)
-    {
-        foreach (var r in batch.Renames)
-        {
-            if (!File.Exists(Path.Combine(_folder, r.NewName)) ||
-                File.Exists(Path.Combine(_folder, r.OldName)))
-                throw new InvalidOperationException(
-                    "Папка изменилась после операции, отмена невозможна.");
-        }
-        Rollback(batch.Renames);
     }
 
     private void Rollback(IEnumerable<FileRename> done)

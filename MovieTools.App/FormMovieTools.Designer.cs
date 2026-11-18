@@ -49,7 +49,7 @@
             panelNavigation.Controls.Add(btnNavSoundtracks, 1, 0);
             panelNavigation.Controls.Add(btnNavPosters, 0, 0);
             panelNavigation.Dock = DockStyle.Bottom;
-            panelNavigation.Location = new Point(0, 333);
+            panelNavigation.Location = new Point(0, 253);
             panelNavigation.Margin = new Padding(4, 3, 4, 3);
             panelNavigation.Name = "panelNavigation";
             panelNavigation.RowCount = 1;
@@ -104,14 +104,14 @@
             panelPages.Dock = DockStyle.Fill;
             panelPages.Location = new Point(0, 0);
             panelPages.Name = "panelPages";
-            panelPages.Size = new Size(432, 333);
+            panelPages.Size = new Size(432, 253);
             panelPages.TabIndex = 5;
             // 
             // FormMovieTools
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(432, 383);
+            ClientSize = new Size(432, 303);
             Controls.Add(panelPages);
             Controls.Add(panelNavigation);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);

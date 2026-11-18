@@ -68,14 +68,14 @@ public static class PosterReorderer
         foreach (var m in unique)
         {
             if (!byNumber.ContainsKey(m.From))
-                throw new ArgumentException($"Постера с номером {m.From} нет в папке.");
+                throw new ArgumentException($"No poster with number {m.From} in the folder.");
             if (m.To < 1)
-                throw new ArgumentException($"Некорректный номер {m.To}.");
+                throw new ArgumentException($"Invalid number {m.To}.");
         }
 
         var conflict = unique.GroupBy(m => m.From).FirstOrDefault(g => g.Count() > 1);
         if (conflict != null)
-            throw new ArgumentException($"Постер {conflict.Key} переносится в несколько мест.");
+            throw new ArgumentException($"Poster {conflict.Key} is moved to several places.");
 
         return [.. unique.Where(m => m.From != m.To)]; // From == To ничего не меняет
     }
@@ -84,10 +84,10 @@ public static class PosterReorderer
     {
         var dupNumber = ordered.GroupBy(f => f.Number).FirstOrDefault(g => g.Count() > 1);
         if (dupNumber != null)
-            throw new InvalidOperationException($"Два файла с номером {dupNumber.Key}.");
+            throw new InvalidOperationException($"Two files have the number {dupNumber.Key}.");
 
         var dupName = ordered.GroupBy(f => f.Rest, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
         if (dupName != null)
-            throw new InvalidOperationException($"Файл «{dupName.Key}» встречается дважды.");
+            throw new InvalidOperationException($"File \"{dupName.Key}\" appears twice.");
     }
 }

@@ -29,14 +29,15 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             panelPostersFolder = new Panel();
             fieldPostersFolder = new Label();
             btnPostersFolder = new FontAwesome.Sharp.IconButton();
             panelPostersSplitTop = new Panel();
             panelStatistics = new TableLayoutPanel();
+            fieldPostersToResize = new Label();
             fieldPostersCount = new Label();
-            fieldPostersIssues = new Label();
+            fieldPostersToRenumber = new Label();
             panelPostersSplitBottom = new Panel();
             groupPosterSize = new GroupBox();
             comboProportions = new ComboBox();
@@ -46,7 +47,6 @@
             fieldPostersWidth = new TextBox();
             panelPostersButtons = new TableLayoutPanel();
             btnReorder = new FontAwesome.Sharp.IconButton();
-            btnUndo = new FontAwesome.Sharp.IconButton();
             btnNormalize = new FontAwesome.Sharp.IconButton();
             btnClear = new FontAwesome.Sharp.IconButton();
             tableRenamePosters = new DataGridView();
@@ -112,18 +112,30 @@
             // 
             // panelStatistics
             // 
-            panelStatistics.ColumnCount = 2;
-            panelStatistics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            panelStatistics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            panelStatistics.ColumnCount = 3;
+            panelStatistics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            panelStatistics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            panelStatistics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            panelStatistics.Controls.Add(fieldPostersToResize, 1, 0);
             panelStatistics.Controls.Add(fieldPostersCount, 0, 0);
-            panelStatistics.Controls.Add(fieldPostersIssues, 1, 0);
+            panelStatistics.Controls.Add(fieldPostersToRenumber, 2, 0);
             panelStatistics.Dock = DockStyle.Bottom;
-            panelStatistics.Location = new Point(0, 275);
+            panelStatistics.Location = new Point(0, 225);
             panelStatistics.Name = "panelStatistics";
             panelStatistics.RowCount = 1;
-            panelStatistics.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            panelStatistics.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelStatistics.Size = new Size(400, 25);
             panelStatistics.TabIndex = 8;
+            // 
+            // fieldPostersToResize
+            // 
+            fieldPostersToResize.AutoEllipsis = true;
+            fieldPostersToResize.Dock = DockStyle.Fill;
+            fieldPostersToResize.Location = new Point(136, 0);
+            fieldPostersToResize.Name = "fieldPostersToResize";
+            fieldPostersToResize.Size = new Size(127, 25);
+            fieldPostersToResize.TabIndex = 2;
+            fieldPostersToResize.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // fieldPostersCount
             // 
@@ -131,27 +143,25 @@
             fieldPostersCount.Dock = DockStyle.Fill;
             fieldPostersCount.Location = new Point(3, 0);
             fieldPostersCount.Name = "fieldPostersCount";
-            fieldPostersCount.Size = new Size(194, 25);
+            fieldPostersCount.Size = new Size(127, 25);
             fieldPostersCount.TabIndex = 0;
-            fieldPostersCount.Text = "Posters: ";
             fieldPostersCount.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // fieldPostersIssues
+            // fieldPostersToRenumber
             // 
-            fieldPostersIssues.AutoEllipsis = true;
-            fieldPostersIssues.Dock = DockStyle.Fill;
-            fieldPostersIssues.Location = new Point(203, 0);
-            fieldPostersIssues.Name = "fieldPostersIssues";
-            fieldPostersIssues.Size = new Size(194, 25);
-            fieldPostersIssues.TabIndex = 1;
-            fieldPostersIssues.Text = "To fix: ";
-            fieldPostersIssues.TextAlign = ContentAlignment.MiddleRight;
+            fieldPostersToRenumber.AutoEllipsis = true;
+            fieldPostersToRenumber.Dock = DockStyle.Fill;
+            fieldPostersToRenumber.Location = new Point(269, 0);
+            fieldPostersToRenumber.Name = "fieldPostersToRenumber";
+            fieldPostersToRenumber.Size = new Size(128, 25);
+            fieldPostersToRenumber.TabIndex = 1;
+            fieldPostersToRenumber.TextAlign = ContentAlignment.MiddleRight;
             // 
             // panelPostersSplitBottom
             // 
             panelPostersSplitBottom.BackColor = Color.FromArgb(64, 64, 64);
             panelPostersSplitBottom.Dock = DockStyle.Bottom;
-            panelPostersSplitBottom.Location = new Point(0, 268);
+            panelPostersSplitBottom.Location = new Point(0, 218);
             panelPostersSplitBottom.Name = "panelPostersSplitBottom";
             panelPostersSplitBottom.Size = new Size(400, 7);
             panelPostersSplitBottom.TabIndex = 13;
@@ -165,7 +175,7 @@
             groupPosterSize.FlatStyle = FlatStyle.Flat;
             groupPosterSize.Location = new Point(0, 37);
             groupPosterSize.Name = "groupPosterSize";
-            groupPosterSize.Size = new Size(151, 231);
+            groupPosterSize.Size = new Size(151, 181);
             groupPosterSize.TabIndex = 14;
             groupPosterSize.TabStop = false;
             groupPosterSize.Text = "Size, px";
@@ -238,18 +248,16 @@
             panelPostersButtons.ColumnCount = 1;
             panelPostersButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             panelPostersButtons.Controls.Add(btnReorder, 0, 0);
-            panelPostersButtons.Controls.Add(btnUndo, 0, 1);
-            panelPostersButtons.Controls.Add(btnNormalize, 0, 2);
-            panelPostersButtons.Controls.Add(btnClear, 0, 3);
+            panelPostersButtons.Controls.Add(btnNormalize, 0, 1);
+            panelPostersButtons.Controls.Add(btnClear, 0, 2);
             panelPostersButtons.Dock = DockStyle.Right;
             panelPostersButtons.Location = new Point(340, 37);
             panelPostersButtons.Name = "panelPostersButtons";
-            panelPostersButtons.RowCount = 4;
+            panelPostersButtons.RowCount = 3;
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            panelPostersButtons.Size = new Size(60, 231);
+            panelPostersButtons.Size = new Size(60, 181);
             panelPostersButtons.TabIndex = 15;
             // 
             // btnReorder
@@ -263,28 +271,11 @@
             btnReorder.Location = new Point(4, 3);
             btnReorder.Margin = new Padding(4, 3, 4, 3);
             btnReorder.Name = "btnReorder";
-            btnReorder.Size = new Size(52, 51);
+            btnReorder.Size = new Size(52, 54);
             btnReorder.TabIndex = 2;
             toolTipHints.SetToolTip(btnReorder, "Reorder posters as set in the table");
             btnReorder.UseVisualStyleBackColor = true;
             btnReorder.Click += BtnReorder_Click;
-            // 
-            // btnUndo
-            // 
-            btnUndo.Dock = DockStyle.Fill;
-            btnUndo.FlatStyle = FlatStyle.Flat;
-            btnUndo.IconChar = FontAwesome.Sharp.IconChar.ArrowRotateLeft;
-            btnUndo.IconColor = Color.Black;
-            btnUndo.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnUndo.IconSize = 30;
-            btnUndo.Location = new Point(4, 60);
-            btnUndo.Margin = new Padding(4, 3, 4, 3);
-            btnUndo.Name = "btnUndo";
-            btnUndo.Size = new Size(52, 51);
-            btnUndo.TabIndex = 8;
-            toolTipHints.SetToolTip(btnUndo, "Undo the last renaming");
-            btnUndo.UseVisualStyleBackColor = true;
-            btnUndo.Click += BtnUndo_Click;
             // 
             // btnNormalize
             // 
@@ -294,10 +285,10 @@
             btnNormalize.IconColor = Color.Black;
             btnNormalize.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNormalize.IconSize = 30;
-            btnNormalize.Location = new Point(4, 117);
+            btnNormalize.Location = new Point(4, 63);
             btnNormalize.Margin = new Padding(4, 3, 4, 3);
             btnNormalize.Name = "btnNormalize";
-            btnNormalize.Size = new Size(52, 51);
+            btnNormalize.Size = new Size(52, 54);
             btnNormalize.TabIndex = 7;
             toolTipHints.SetToolTip(btnNormalize, "Renumber posters and resize them to the set size");
             btnNormalize.UseVisualStyleBackColor = true;
@@ -311,10 +302,10 @@
             btnClear.IconColor = Color.Black;
             btnClear.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnClear.IconSize = 30;
-            btnClear.Location = new Point(4, 174);
+            btnClear.Location = new Point(4, 123);
             btnClear.Margin = new Padding(4, 3, 4, 3);
             btnClear.Name = "btnClear";
-            btnClear.Size = new Size(52, 54);
+            btnClear.Size = new Size(52, 55);
             btnClear.TabIndex = 5;
             toolTipHints.SetToolTip(btnClear, "Clear the table");
             btnClear.UseVisualStyleBackColor = true;
@@ -327,14 +318,14 @@
             tableRenamePosters.BorderStyle = BorderStyle.Fixed3D;
             tableRenamePosters.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             tableRenamePosters.Columns.AddRange(new DataGridViewColumn[] { columnFrom, columnTo });
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = SystemColors.Window;
-            dataGridViewCellStyle2.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
-            dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle2.SelectionBackColor = Color.Gainsboro;
-            dataGridViewCellStyle2.SelectionForeColor = Color.Black;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            tableRenamePosters.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = SystemColors.Window;
+            dataGridViewCellStyle1.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
+            dataGridViewCellStyle1.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle1.SelectionBackColor = Color.Gainsboro;
+            dataGridViewCellStyle1.SelectionForeColor = Color.Black;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
+            tableRenamePosters.DefaultCellStyle = dataGridViewCellStyle1;
             tableRenamePosters.Dock = DockStyle.Fill;
             tableRenamePosters.Location = new Point(151, 37);
             tableRenamePosters.Name = "tableRenamePosters";
@@ -342,7 +333,7 @@
             tableRenamePosters.RowHeadersWidth = 51;
             tableRenamePosters.ScrollBars = ScrollBars.Vertical;
             tableRenamePosters.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            tableRenamePosters.Size = new Size(189, 231);
+            tableRenamePosters.Size = new Size(189, 181);
             tableRenamePosters.TabIndex = 16;
             tableRenamePosters.CellEndEdit += TableRenamePosters_CellEndEdit;
             tableRenamePosters.EditingControlShowing += TableRenamePosters_EditingControlShowing;
@@ -381,7 +372,7 @@
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
             Name = "PostersPage";
-            Size = new Size(400, 300);
+            Size = new Size(400, 250);
             panelPostersFolder.ResumeLayout(false);
             panelStatistics.ResumeLayout(false);
             groupPosterSize.ResumeLayout(false);
@@ -400,7 +391,7 @@
         private Panel panelPostersSplitTop;
         private TableLayoutPanel panelStatistics;
         private Label fieldPostersCount;
-        private Label fieldPostersIssues;
+        private Label fieldPostersToRenumber;
         private Panel panelPostersSplitBottom;
         private GroupBox groupPosterSize;
         private ComboBox comboProportions;
@@ -410,7 +401,6 @@
         private TextBox fieldPostersWidth;
         private TableLayoutPanel panelPostersButtons;
         private FontAwesome.Sharp.IconButton btnReorder;
-        private FontAwesome.Sharp.IconButton btnUndo;
         private FontAwesome.Sharp.IconButton btnNormalize;
         private FontAwesome.Sharp.IconButton btnClear;
         private DataGridView tableRenamePosters;
@@ -418,5 +408,6 @@
         private DataGridViewTextBoxColumn columnTo;
         private ToolTip toolTipHints;
         private System.Windows.Forms.Timer timerSizeScan;
+        private Label fieldPostersToResize;
     }
 }

@@ -42,8 +42,17 @@ namespace MovieTools.App
         private void FormMovieTools_Activated(object sender, EventArgs e) => _postersPage.ReloadFolder();
 
         // единственное место, где настройки пишутся на диск
+        // единственное место, где настройки пишутся на диск
         private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (_postersPage.IsBusy)
+            {
+                e.Cancel = true; // закрытие посреди ресайза оставило бы недописанные файлы
+                MessageBox.Show("Wait until the operation finishes.", "MovieTools",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             try
             {
                 _settingsService.Save(_settings);

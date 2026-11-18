@@ -48,9 +48,12 @@ public class PosterNormalizerTests
 
         var status = new PosterNormalizer(_dir).Inspect(Target);
 
-        Assert.That(status.ToResize, Is.EqualTo(1));
-        Assert.That(status.ToRenumber, Is.EqualTo(2));
-        Assert.That(status.NeedsFix, Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status.ToResize, Is.EqualTo(1));
+            Assert.That(status.ToRenumber, Is.EqualTo(2));
+            Assert.That(status.NeedsFix, Is.True);
+        }
     }
 
     [Test]
@@ -62,11 +65,14 @@ public class PosterNormalizerTests
 
         var result = new PosterNormalizer(_dir).Run(Target);
 
-        Assert.That(Names(), Is.EqualTo(new[] { "0001-a.jpg", "0002-b.jpg", "0003-cover.jpg" }));
-        Assert.That(SizeOf("0002-b.jpg"), Is.EqualTo((100, 150)));
-        Assert.That(result.ResizedLines, Has.Count.EqualTo(1));
-        Assert.That(result.Renames.Renames, Has.Count.EqualTo(2));
-        Assert.That(new PosterNormalizer(_dir).Inspect(Target).NeedsFix, Is.False);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Names(), Is.EqualTo(new[] { "0001-a.jpg", "0002-b.jpg", "0003-cover.jpg" }));
+            Assert.That(SizeOf("0002-b.jpg"), Is.EqualTo((100, 150)));
+            Assert.That(result.ResizedLines, Has.Count.EqualTo(1));
+            Assert.That(result.Renames.Renames, Has.Count.EqualTo(2));
+            Assert.That(new PosterNormalizer(_dir).Inspect(Target).NeedsFix, Is.False);
+        }
     }
 
     [Test]
@@ -78,9 +84,12 @@ public class PosterNormalizerTests
 
         var result = new PosterNormalizer(_dir).Run(Target);
 
-        Assert.That(result.ResizedLines, Is.Empty);
-        Assert.That(result.Renames.Renames, Is.Empty);
-        Assert.That(File.ReadAllBytes(Path.Combine(_dir, "0001-a.jpg")), Is.EqualTo(before));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.ResizedLines, Is.Empty);
+            Assert.That(result.Renames.Renames, Is.Empty);
+            Assert.That(File.ReadAllBytes(Path.Combine(_dir, "0001-a.jpg")), Is.EqualTo(before));
+        }
     }
 
     [Test]
@@ -91,7 +100,31 @@ public class PosterNormalizerTests
 
         var status = new PosterNormalizer(_dir).Inspect(Target);
 
-        Assert.That(status.Unreadable, Is.EqualTo(1));
-        Assert.That(status.NeedsFix, Is.False);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status.Unreadable, Is.EqualTo(1));
+            Assert.That(status.NeedsFix, Is.False);
+        }
+    }
+
+    [Test]
+    public void Run_RenameFailsAfterResize_RestoresNamesButKeepsResize()
+    {
+        MakeJpg("0001-a.jpg", 100, 150);
+        MakeJpg("0003-b.jpg", 50, 60);
+        MakeJpg("cover.jpg", 100, 150);
+
+        // cover.jpg получает номер последним; пока файл занят, переименование упадёт
+        using var locked = new FileStream(
+            Path.Combine(_dir, "cover.jpg"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Assert.Catch<IOException>(() => new PosterNormalizer(_dir).Run(Target));
+
+        locked.Dispose();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Names(), Is.EqualTo(new[] { "0001-a.jpg", "0003-b.jpg", "cover.jpg" }));
+            Assert.That(SizeOf("0003-b.jpg"), Is.EqualTo((100, 150))); // ресайз откатить нельзя
+        }
     }
 }

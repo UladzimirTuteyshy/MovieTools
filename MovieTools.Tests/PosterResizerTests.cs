@@ -1,9 +1,9 @@
-﻿using System.Drawing;
+﻿using MovieTools.Core;
+using NUnit.Framework;
+using System.Drawing;
 using System.Drawing.Imaging;
 using Image = System.Drawing.Image;
 using Path = System.IO.Path;
-using MovieTools.Core;
-using NUnit.Framework;
 
 namespace MovieTools.Tests;
 
@@ -88,6 +88,29 @@ public class PosterResizerTests
 
         Assert.That(Directory.GetFiles(_dir).Select(p => Path.GetFileName(p)),
             Is.EqualTo(new[] { "0001-small.jpg" }));
+    }
+
+    [Test]
+    public void Resize_NonStandardProportions_StretchesWithoutCropping()
+    {
+        // квадратная картинка с чёрными полосами у левого и верхнего краёв
+        using (var bmp = new Bitmap(300, 300))
+        {
+            for (int x = 0; x < 300; x++)
+                for (int y = 0; y < 300; y++)
+                    bmp.SetPixel(x, y, x < 15 || y < 15 ? Color.Black : Color.White);
+
+            bmp.Save(Path.Combine(_dir, "0001-square.jpg"), ImageFormat.Jpeg);
+        }
+
+        var resizer = new PosterResizer(_dir);
+        resizer.Resize(resizer.Scan(Target).Mismatched, Target);
+
+        using var result = new Bitmap(Path.Combine(_dir, "0001-square.jpg"));
+        Assert.That((result.Width, result.Height), Is.EqualTo((100, 150)));
+        Assert.That(result.GetPixel(1, 75).R, Is.LessThan(100));       // левая полоса на месте
+        Assert.That(result.GetPixel(50, 1).R, Is.LessThan(100));       // верхняя полоса на месте
+        Assert.That(result.GetPixel(60, 100).R, Is.GreaterThan(200));  // середина осталась белой
     }
 
     [Test]

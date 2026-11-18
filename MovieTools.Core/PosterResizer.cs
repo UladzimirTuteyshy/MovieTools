@@ -8,6 +8,7 @@ using Rectangle = System.Drawing.Rectangle;
 
 namespace MovieTools.Core;
 
+
 public record PosterSize(int Width, int Height);
 
 public record ResizeCandidate(string FileName, int Width, int Height)
@@ -21,6 +22,8 @@ public record SizeScan(List<ResizeCandidate> Mismatched, List<string> Unreadable
 public class PosterResizer(string folder)
 {
     private readonly string _folder = folder;
+
+    public const int DefaultJpegQuality = 95;
 
     /// <summary>Находит jpg, размер которых не совпадает с целевым. Читает только заголовки.</summary>
     public SizeScan Scan(PosterSize target)
@@ -58,11 +61,11 @@ public class PosterResizer(string folder)
     }
 
     /// <summary>Приводит файлы к целевому размеру (растяжение без кадрирования). Возвращает, сколько изменено.</summary>
-    public int Resize(IEnumerable<ResizeCandidate> items, PosterSize target, int quality = 90)
+    public int Resize(IEnumerable<ResizeCandidate> items, PosterSize target, int quality = DefaultJpegQuality)
     {
         CheckSize(target);
         if (quality is < 1 or > 100)
-            throw new ArgumentOutOfRangeException(nameof(quality), "Качество от 1 до 100.");
+            throw new ArgumentOutOfRangeException(nameof(quality), "Quality must be between 1 and 100.");
 
         var jpeg = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
         using var parameters = new EncoderParameters(1);
@@ -122,6 +125,6 @@ public class PosterResizer(string folder)
     {
         if (!SizeLimits.IsValid(target.Width) || !SizeLimits.IsValid(target.Height))
             throw new ArgumentOutOfRangeException(nameof(target),
-                $"Размер должен быть от {SizeLimits.Min} до {SizeLimits.Max} пикселей.");
+                $"Size must be between {SizeLimits.Min} and {SizeLimits.Max} pixels.");
     }
 }

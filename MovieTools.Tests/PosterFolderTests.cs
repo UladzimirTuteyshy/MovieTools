@@ -1,5 +1,6 @@
 ﻿using MovieTools.Core;
 using NUnit.Framework;
+using Path = System.IO.Path;
 
 namespace MovieTools.Tests;
 
@@ -50,30 +51,6 @@ public class PosterFolderTests
     }
 
     [Test]
-    public void Undo_RestoresNames()
-    {
-        Touch("0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg");
-        var folder = new PosterFolder(_dir);
-
-        var batch = folder.Reorder([new PosterMove(3, 1)]);
-        folder.Undo(batch);
-
-        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg" }));
-    }
-
-    [Test]
-    public void Undo_FolderChanged_Throws()
-    {
-        Touch("0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg");
-        var folder = new PosterFolder(_dir);
-
-        var batch = folder.Reorder([new PosterMove(3, 1)]);
-        File.Delete(Path.Combine(_dir, "0002-f_a.jpg"));
-
-        Assert.Throws<InvalidOperationException>(() => folder.Undo(batch));
-    }
-
-    [Test]
     public void Normalize_NumbersEverythingInRow()
     {
         Touch("0001-f_a.jpg", "0004-f_b.jpg", "c.jpg");
@@ -88,6 +65,41 @@ public class PosterFolderTests
     public void Reorder_BlockedWhenUnnumberedFileExists()
     {
         Touch("0001-f_a.jpg", "c.jpg");
+
+        Assert.Throws<InvalidOperationException>(
+            () => new PosterFolder(_dir).Reorder([new PosterMove(1, 2)]));
+    }
+
+    [Test]
+    public void Reorder_FailureMidway_RollsBackAlreadyRenamedFiles()
+    {
+        Touch("0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg");
+
+        // 0002-f_b.jpg переименовывается последним; пока файл занят, этот шаг упадёт
+        using var locked = new FileStream(
+            Path.Combine(_dir, "0002-f_b.jpg"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Assert.Catch<IOException>(() => new PosterFolder(_dir).Reorder([new PosterMove(3, 1)]));
+
+        locked.Dispose();
+        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg" }));
+    }
+
+    [Test]
+    public void Normalize_RepeatedNumbers_OrdersByName()
+    {
+        Touch("0005-f_b.jpg", "0005-f_a.jpg", "0007-f_c.jpg");
+        var folder = new PosterFolder(_dir);
+
+        folder.Apply(folder.PlanNormalize());
+
+        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg" }));
+    }
+
+    [Test]
+    public void Reorder_BlockedWhenNumbersRepeat()
+    {
+        Touch("0001-f_a.jpg", "0001-f_b.jpg");
 
         Assert.Throws<InvalidOperationException>(
             () => new PosterFolder(_dir).Reorder([new PosterMove(1, 2)]));
