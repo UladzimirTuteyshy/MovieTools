@@ -50,8 +50,9 @@
             btnNormalize = new FontAwesome.Sharp.IconButton();
             btnClear = new FontAwesome.Sharp.IconButton();
             tableRenamePosters = new DataGridView();
-            columnFrom = new DataGridViewTextBoxColumn();
-            columnTo = new DataGridViewTextBoxColumn();
+            columnPoster = new DataGridViewTextBoxColumn();
+            columnBefore = new DataGridViewTextBoxColumn();
+            columnAfter = new DataGridViewTextBoxColumn();
             toolTipHints = new ToolTip(components);
             timerSizeScan = new System.Windows.Forms.Timer(components);
             panelPostersFolder.SuspendLayout();
@@ -69,7 +70,7 @@
             panelPostersFolder.Dock = DockStyle.Top;
             panelPostersFolder.Location = new Point(0, 0);
             panelPostersFolder.Name = "panelPostersFolder";
-            panelPostersFolder.Size = new Size(400, 30);
+            panelPostersFolder.Size = new Size(470, 30);
             panelPostersFolder.TabIndex = 5;
             // 
             // fieldPostersFolder
@@ -80,7 +81,7 @@
             fieldPostersFolder.FlatStyle = FlatStyle.Flat;
             fieldPostersFolder.Location = new Point(30, 0);
             fieldPostersFolder.Name = "fieldPostersFolder";
-            fieldPostersFolder.Size = new Size(370, 30);
+            fieldPostersFolder.Size = new Size(440, 30);
             fieldPostersFolder.TabIndex = 2;
             fieldPostersFolder.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -107,7 +108,7 @@
             panelPostersSplitTop.Dock = DockStyle.Top;
             panelPostersSplitTop.Location = new Point(0, 30);
             panelPostersSplitTop.Name = "panelPostersSplitTop";
-            panelPostersSplitTop.Size = new Size(400, 7);
+            panelPostersSplitTop.Size = new Size(470, 7);
             panelPostersSplitTop.TabIndex = 7;
             // 
             // panelStatistics
@@ -124,16 +125,16 @@
             panelStatistics.Name = "panelStatistics";
             panelStatistics.RowCount = 1;
             panelStatistics.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelStatistics.Size = new Size(400, 25);
+            panelStatistics.Size = new Size(470, 25);
             panelStatistics.TabIndex = 8;
             // 
             // fieldPostersToResize
             // 
             fieldPostersToResize.AutoEllipsis = true;
             fieldPostersToResize.Dock = DockStyle.Fill;
-            fieldPostersToResize.Location = new Point(136, 0);
+            fieldPostersToResize.Location = new Point(159, 0);
             fieldPostersToResize.Name = "fieldPostersToResize";
-            fieldPostersToResize.Size = new Size(127, 25);
+            fieldPostersToResize.Size = new Size(150, 25);
             fieldPostersToResize.TabIndex = 2;
             fieldPostersToResize.TextAlign = ContentAlignment.MiddleCenter;
             // 
@@ -143,7 +144,7 @@
             fieldPostersCount.Dock = DockStyle.Fill;
             fieldPostersCount.Location = new Point(3, 0);
             fieldPostersCount.Name = "fieldPostersCount";
-            fieldPostersCount.Size = new Size(127, 25);
+            fieldPostersCount.Size = new Size(150, 25);
             fieldPostersCount.TabIndex = 0;
             fieldPostersCount.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -151,9 +152,9 @@
             // 
             fieldPostersToRenumber.AutoEllipsis = true;
             fieldPostersToRenumber.Dock = DockStyle.Fill;
-            fieldPostersToRenumber.Location = new Point(269, 0);
+            fieldPostersToRenumber.Location = new Point(315, 0);
             fieldPostersToRenumber.Name = "fieldPostersToRenumber";
-            fieldPostersToRenumber.Size = new Size(128, 25);
+            fieldPostersToRenumber.Size = new Size(152, 25);
             fieldPostersToRenumber.TabIndex = 1;
             fieldPostersToRenumber.TextAlign = ContentAlignment.MiddleRight;
             // 
@@ -163,7 +164,7 @@
             panelPostersSplitBottom.Dock = DockStyle.Bottom;
             panelPostersSplitBottom.Location = new Point(0, 218);
             panelPostersSplitBottom.Name = "panelPostersSplitBottom";
-            panelPostersSplitBottom.Size = new Size(400, 7);
+            panelPostersSplitBottom.Size = new Size(470, 7);
             panelPostersSplitBottom.TabIndex = 13;
             // 
             // groupPosterSize
@@ -182,6 +183,7 @@
             // 
             // comboProportions
             // 
+            comboProportions.Cursor = Cursors.Hand;
             comboProportions.Dock = DockStyle.Fill;
             comboProportions.DropDownStyle = ComboBoxStyle.DropDownList;
             comboProportions.FormattingEnabled = true;
@@ -194,6 +196,7 @@
             // 
             // checkProportion
             // 
+            checkProportion.Cursor = Cursors.Hand;
             checkProportion.Dock = DockStyle.Top;
             checkProportion.Location = new Point(3, 53);
             checkProportion.Name = "checkProportion";
@@ -251,17 +254,18 @@
             panelPostersButtons.Controls.Add(btnNormalize, 0, 1);
             panelPostersButtons.Controls.Add(btnClear, 0, 2);
             panelPostersButtons.Dock = DockStyle.Right;
-            panelPostersButtons.Location = new Point(340, 37);
+            panelPostersButtons.Location = new Point(408, 37);
             panelPostersButtons.Name = "panelPostersButtons";
             panelPostersButtons.RowCount = 3;
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            panelPostersButtons.Size = new Size(60, 181);
+            panelPostersButtons.Size = new Size(62, 181);
             panelPostersButtons.TabIndex = 15;
             // 
             // btnReorder
             // 
+            btnReorder.Cursor = Cursors.Hand;
             btnReorder.Dock = DockStyle.Fill;
             btnReorder.FlatStyle = FlatStyle.Flat;
             btnReorder.IconChar = FontAwesome.Sharp.IconChar.ArrowRightArrowLeft;
@@ -271,7 +275,7 @@
             btnReorder.Location = new Point(4, 3);
             btnReorder.Margin = new Padding(4, 3, 4, 3);
             btnReorder.Name = "btnReorder";
-            btnReorder.Size = new Size(52, 54);
+            btnReorder.Size = new Size(54, 54);
             btnReorder.TabIndex = 2;
             toolTipHints.SetToolTip(btnReorder, "Reorder posters as set in the table");
             btnReorder.UseVisualStyleBackColor = true;
@@ -279,6 +283,7 @@
             // 
             // btnNormalize
             // 
+            btnNormalize.Cursor = Cursors.Hand;
             btnNormalize.Dock = DockStyle.Fill;
             btnNormalize.FlatStyle = FlatStyle.Flat;
             btnNormalize.IconChar = FontAwesome.Sharp.IconChar.WandMagicSparkles;
@@ -288,7 +293,7 @@
             btnNormalize.Location = new Point(4, 63);
             btnNormalize.Margin = new Padding(4, 3, 4, 3);
             btnNormalize.Name = "btnNormalize";
-            btnNormalize.Size = new Size(52, 54);
+            btnNormalize.Size = new Size(54, 54);
             btnNormalize.TabIndex = 7;
             toolTipHints.SetToolTip(btnNormalize, "Renumber posters and resize them to the set size");
             btnNormalize.UseVisualStyleBackColor = true;
@@ -296,6 +301,7 @@
             // 
             // btnClear
             // 
+            btnClear.Cursor = Cursors.Hand;
             btnClear.Dock = DockStyle.Fill;
             btnClear.FlatStyle = FlatStyle.Flat;
             btnClear.IconChar = FontAwesome.Sharp.IconChar.Eraser;
@@ -305,7 +311,7 @@
             btnClear.Location = new Point(4, 123);
             btnClear.Margin = new Padding(4, 3, 4, 3);
             btnClear.Name = "btnClear";
-            btnClear.Size = new Size(52, 55);
+            btnClear.Size = new Size(54, 55);
             btnClear.TabIndex = 5;
             toolTipHints.SetToolTip(btnClear, "Clear the table");
             btnClear.UseVisualStyleBackColor = true;
@@ -317,7 +323,7 @@
             tableRenamePosters.BackgroundColor = Color.White;
             tableRenamePosters.BorderStyle = BorderStyle.Fixed3D;
             tableRenamePosters.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            tableRenamePosters.Columns.AddRange(new DataGridViewColumn[] { columnFrom, columnTo });
+            tableRenamePosters.Columns.AddRange(new DataGridViewColumn[] { columnPoster, columnBefore, columnAfter });
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = SystemColors.Window;
             dataGridViewCellStyle1.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
@@ -329,29 +335,39 @@
             tableRenamePosters.Dock = DockStyle.Fill;
             tableRenamePosters.Location = new Point(151, 37);
             tableRenamePosters.Name = "tableRenamePosters";
-            tableRenamePosters.RowHeadersVisible = false;
-            tableRenamePosters.RowHeadersWidth = 51;
+            tableRenamePosters.RowHeadersWidth = 40;
+            tableRenamePosters.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             tableRenamePosters.ScrollBars = ScrollBars.Vertical;
             tableRenamePosters.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            tableRenamePosters.Size = new Size(189, 181);
+            tableRenamePosters.Size = new Size(257, 181);
             tableRenamePosters.TabIndex = 16;
             tableRenamePosters.CellEndEdit += TableRenamePosters_CellEndEdit;
             tableRenamePosters.EditingControlShowing += TableRenamePosters_EditingControlShowing;
             tableRenamePosters.UserDeletedRow += TableRenamePosters_UserDeletedRow;
             // 
-            // columnFrom
+            // columnPoster
             // 
-            columnFrom.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnFrom.HeaderText = "From";
-            columnFrom.MinimumWidth = 6;
-            columnFrom.Name = "columnFrom";
+            columnPoster.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnPoster.HeaderText = "Poster";
+            columnPoster.MinimumWidth = 6;
+            columnPoster.Name = "columnPoster";
+            columnPoster.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
-            // columnTo
+            // columnBefore
             // 
-            columnTo.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnTo.HeaderText = "To";
-            columnTo.MinimumWidth = 6;
-            columnTo.Name = "columnTo";
+            columnBefore.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnBefore.HeaderText = "Before";
+            columnBefore.MinimumWidth = 6;
+            columnBefore.Name = "columnBefore";
+            columnBefore.SortMode = DataGridViewColumnSortMode.NotSortable;
+            // 
+            // columnAfter
+            // 
+            columnAfter.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnAfter.HeaderText = "After";
+            columnAfter.MinimumWidth = 6;
+            columnAfter.Name = "columnAfter";
+            columnAfter.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // timerSizeScan
             // 
@@ -372,7 +388,7 @@
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
             Name = "PostersPage";
-            Size = new Size(400, 250);
+            Size = new Size(470, 250);
             panelPostersFolder.ResumeLayout(false);
             panelStatistics.ResumeLayout(false);
             groupPosterSize.ResumeLayout(false);
@@ -404,10 +420,11 @@
         private FontAwesome.Sharp.IconButton btnNormalize;
         private FontAwesome.Sharp.IconButton btnClear;
         private DataGridView tableRenamePosters;
-        private DataGridViewTextBoxColumn columnFrom;
-        private DataGridViewTextBoxColumn columnTo;
         private ToolTip toolTipHints;
         private System.Windows.Forms.Timer timerSizeScan;
         private Label fieldPostersToResize;
+        private DataGridViewTextBoxColumn columnPoster;
+        private DataGridViewTextBoxColumn columnBefore;
+        private DataGridViewTextBoxColumn columnAfter;
     }
 }

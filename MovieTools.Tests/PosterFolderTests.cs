@@ -34,10 +34,13 @@ public class PosterFolderTests
 
         var scan = new PosterFolder(_dir).Scan();
 
-        Assert.That(scan.Files, Has.Count.EqualTo(3));
-        Assert.That(scan.Unnumbered, Is.EqualTo(new[] { "c.jpg" }));
-        Assert.That(scan.DuplicateNumbers, Is.EqualTo(new[] { 2 }));
-        Assert.That(scan.CanEdit, Is.False);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(scan.Files, Has.Count.EqualTo(3));
+            Assert.That(scan.Unnumbered, Is.EqualTo(["c.jpg"]));
+            Assert.That(scan.DuplicateNumbers, Is.EqualTo([2]));
+            Assert.That(scan.CanEdit, Is.False);
+        }
     }
 
     [Test]
@@ -45,9 +48,9 @@ public class PosterFolderTests
     {
         Touch("0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg");
 
-        new PosterFolder(_dir).Reorder([new PosterMove(3, 1)]);
+        new PosterFolder(_dir).Reorder([new PosterPlacement(3, Placement.Before, 1)]);
 
-        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_c.jpg", "0002-f_a.jpg", "0003-f_b.jpg" }));
+        Assert.That(Names(), Is.EqualTo(["0001-f_c.jpg", "0002-f_a.jpg", "0003-f_b.jpg"]));
     }
 
     [Test]
@@ -58,7 +61,7 @@ public class PosterFolderTests
 
         folder.Apply(folder.PlanNormalize());
 
-        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_a.jpg", "0002-f_b.jpg", "0003-c.jpg" }));
+        Assert.That(Names(), Is.EqualTo(["0001-f_a.jpg", "0002-f_b.jpg", "0003-c.jpg"]));
     }
 
     [Test]
@@ -67,7 +70,7 @@ public class PosterFolderTests
         Touch("0001-f_a.jpg", "c.jpg");
 
         Assert.Throws<InvalidOperationException>(
-            () => new PosterFolder(_dir).Reorder([new PosterMove(1, 2)]));
+            () => new PosterFolder(_dir).Reorder([new PosterPlacement(1, Placement.After, 2)]));
     }
 
     [Test]
@@ -79,10 +82,10 @@ public class PosterFolderTests
         using var locked = new FileStream(
             Path.Combine(_dir, "0002-f_b.jpg"), FileMode.Open, FileAccess.Read, FileShare.None);
 
-        Assert.Catch<IOException>(() => new PosterFolder(_dir).Reorder([new PosterMove(3, 1)]));
+        Assert.Catch<IOException>(() => new PosterFolder(_dir).Reorder([new PosterPlacement(3, Placement.Before, 1)]));
 
         locked.Dispose();
-        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg" }));
+        Assert.That(Names(), Is.EqualTo(["0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg"]));
     }
 
     [Test]
@@ -93,7 +96,7 @@ public class PosterFolderTests
 
         folder.Apply(folder.PlanNormalize());
 
-        Assert.That(Names(), Is.EqualTo(new[] { "0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg" }));
+        Assert.That(Names(), Is.EqualTo(["0001-f_a.jpg", "0002-f_b.jpg", "0003-f_c.jpg"]));
     }
 
     [Test]
@@ -102,6 +105,6 @@ public class PosterFolderTests
         Touch("0001-f_a.jpg", "0001-f_b.jpg");
 
         Assert.Throws<InvalidOperationException>(
-            () => new PosterFolder(_dir).Reorder([new PosterMove(1, 2)]));
+            () => new PosterFolder(_dir).Reorder([new PosterPlacement(1, Placement.After, 2)]));
     }
 }

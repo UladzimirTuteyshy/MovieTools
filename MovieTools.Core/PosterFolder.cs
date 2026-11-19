@@ -37,15 +37,15 @@ public class PosterFolder(string folder)
             duplicates);
     }
 
-    /// <summary>Применить строки From | To. Бросает исключение, если правка недоступна.</summary>
-    public RenameBatch Reorder(IEnumerable<PosterMove> moves)
+    /// <summary>Применить строки таблицы «сверху вниз». Бросает исключение, если правка недоступна.</summary>
+    public RenameBatch Reorder(IEnumerable<PosterPlacement> placements)
     {
         var scan = Scan();
         if (!scan.CanEdit)
             throw new InvalidOperationException(
                 "The folder has files without a number or with repeated numbers. Renumber them first.");
 
-        var plan = PosterReorderer.Plan(scan.Files, moves);
+        var plan = PlacementReorderer.Plan(scan.Files, placements);
         return Apply(plan.Select(r => new FileRename(r.Old.FileName, r.New.FileName)));
     }
 

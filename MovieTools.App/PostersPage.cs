@@ -1,4 +1,5 @@
-﻿using MovieTools.Core;
+﻿using System.Diagnostics;
+using MovieTools.Core;
 
 namespace MovieTools.App
 {
@@ -20,7 +21,7 @@ namespace MovieTools.App
             RefreshFolder();
         }
 
-        /// <summary>true, пока идёт ресайз или нумерация: окно в это время закрывать нельзя.</summary>
+        /// <summary>true, пока идёт перестановка, ресайз или нумерация: окно в это время закрывать нельзя.</summary>
         public bool IsBusy => _busy;
 
         // вызывается, когда пользователь возвращается в окно: папка могла измениться снаружи
@@ -48,29 +49,43 @@ namespace MovieTools.App
             RefreshFolder();
         }
 
-        private void BtnReorder_Click(object sender, EventArgs e)
+        // перестановка по таблице; тяжёлая часть выполняется в фоне
+        private async void BtnReorder_Click(object sender, EventArgs e)
         {
+            ReloadScan(); // файлы могли измениться снаружи: читаем папку заново
+            var check = ValidateTable();
+            if (!btnReorder.Enabled)
+            {
+                RefreshFolder(clearTable: false);
+                MessageBox.Show("The folder has changed. Check the highlighted cells and try again.",
+                    "Reorder", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var folder = new PosterFolder(_settings.PostersFolder);
+            var placements = check.Placements;
+
+            RenameBatch? batch = null;
+            var timer = Stopwatch.StartNew();
+            SetBusy(true);
             try
             {
-                var folder = new PosterFolder(_settings.PostersFolder);
-
-                RefreshFolder(clearTable: false); // файлы могли измениться снаружи, поэтому читаем папку заново
-                var check = ValidateTable();
-                if (!btnReorder.Enabled)
-                {
-                    MessageBox.Show("The folder has changed. Check the highlighted cells and try again.",
-                        "Reorder", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                folder.Reorder(check.Moves);
-                RefreshFolder();
+                batch = await Task.Run(() => folder.Reorder(placements));
             }
             catch (Exception ex)
             {
                 ShowError(ex);
-                RefreshFolder(clearTable: false); // таблицу не стираем, но папку перечитываем
             }
+            finally
+            {
+                timer.Stop();
+                SetBusy(false); // всё, что обновляет интерфейс, делаем уже после снятия блокировки
+            }
+
+            RefreshFolder(clearTable: batch is not null); // при сбое таблицу не стираем
+
+            if (batch is not null)
+                ShowDone(batch.Renames.Count == 0 ? "No changes" : $"{batch.Renames.Count} renamed", timer.Elapsed);
         }
 
         // ресайз несовпадающих постеров и сплошная нумерация; тяжёлая часть выполняется в фоне
@@ -79,12 +94,12 @@ namespace MovieTools.App
             if (SizeFromFields() is not PosterSize size) return;
             string path = _settings.PostersFolder;
 
-            bool done = false;
+            NormalizeResult? result = null;
+            var timer = Stopwatch.StartNew();
             SetBusy(true);
             try
             {
-                await Task.Run(() => new PosterNormalizer(path).Run(size));
-                done = true;
+                result = await Task.Run(() => new PosterNormalizer(path).Run(size));
             }
             catch (Exception ex)
             {
@@ -92,10 +107,18 @@ namespace MovieTools.App
             }
             finally
             {
-                SetBusy(false); // всё, что обновляет интерфейс, делаем уже после снятия блокировки
+                timer.Stop();
+                SetBusy(false);
             }
 
-            RefreshFolder(clearTable: done);
+            RefreshFolder(clearTable: result is not null);
+
+            if (result is null) return;
+
+            var parts = new List<string>();
+            if (result.ResizedLines.Count > 0) parts.Add($"{result.ResizedLines.Count} resized");
+            if (result.Renames.Renames.Count > 0) parts.Add($"{result.Renames.Renames.Count} renamed");
+            ShowDone(parts.Count == 0 ? "Nothing to fix" : string.Join(", ", parts), timer.Elapsed);
         }
 
         private void BtnClear_Click(object sender, EventArgs e)
@@ -157,9 +180,25 @@ namespace MovieTools.App
 
         private void CellEditor_KeyPress(object? sender, KeyPressEventArgs e) => InputGuards.DigitsOnly(e);
 
-        private void TableRenamePosters_CellEndEdit(object sender, DataGridViewCellEventArgs e) => ValidateTable();
+        private void TableRenamePosters_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+        {
+            KeepSingleAnchor(e.RowIndex, e.ColumnIndex);
+            ValidateTable();
+        }
 
         private void TableRenamePosters_UserDeletedRow(object sender, DataGridViewRowEventArgs e) => ValidateTable();
+
+        // в строке заполняется одна из ячеек Before или After: новая запись вытесняет парную
+        private void KeepSingleAnchor(int rowIndex, int columnIndex)
+        {
+            var row = tableRenamePosters.Rows[rowIndex];
+            if (row.IsNewRow) return;
+
+            if (columnIndex == columnBefore.Index && CellText(row, columnBefore).Trim().Length > 0)
+                row.Cells[columnAfter.Index].Value = null;
+            else if (columnIndex == columnAfter.Index && CellText(row, columnAfter).Trim().Length > 0)
+                row.Cells[columnBefore.Index].Value = null;
+        }
 
         // ===================== Папка =====================
 
@@ -190,6 +229,14 @@ namespace MovieTools.App
             _ = RefreshStatusAsync(); // размеры и нумерацию считаем в фоне
         }
 
+        // только читает папку, без тяжёлой фоновой проверки размеров
+        private void ReloadScan()
+        {
+            string path = _settings.PostersFolder;
+            _scan = Directory.Exists(path) ? new PosterFolder(path).Scan() : null;
+            tableRenamePosters.Enabled = _scan is { CanEdit: true };
+        }
+
         private void SetBusy(bool busy)
         {
             _busy = busy;
@@ -207,26 +254,34 @@ namespace MovieTools.App
         private static void ShowError(Exception ex) =>
             MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
-        // ===================== Таблица From | To =====================
+        private static void ShowDone(string text, TimeSpan elapsed) =>
+            MessageBox.Show($"{text}\nTime: {elapsed.TotalSeconds:0.0} s", "Done",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-        // проверяет все строки, красит ячейки и решает, доступны ли кнопки «Переставить» и «Очистить»
-        private MoveTableCheck ValidateTable()
+        // ===================== Таблица Poster | Before | After =====================
+
+        // проверяет все строки, красит ячейки, нумерует строки и решает, доступны ли кнопки «Переставить» и «Очистить»
+        private PlacementTableCheck ValidateTable()
         {
             var gridRows = tableRenamePosters.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
             var existing = _scan?.Files.Select(f => f.Number).ToHashSet() ?? [];
 
             var input = gridRows
-                .Select(r => new RowInput(CellText(r, columnFrom), CellText(r, columnTo)))
+                .Select(r => new PlacementRowInput(
+                    CellText(r, columnPoster), CellText(r, columnBefore), CellText(r, columnAfter)))
                 .ToList();
-            var check = MoveTableValidator.Check(input, existing);
+            var check = PlacementTableValidator.Check(input, existing);
 
             for (int i = 0; i < gridRows.Count; i++)
             {
-                ApplyCheck(gridRows[i].Cells[columnFrom.Index], check.Rows[i].From);
-                ApplyCheck(gridRows[i].Cells[columnTo.Index], check.Rows[i].To);
+                var row = gridRows[i];
+                row.HeaderCell.Value = (i + 1).ToString(); // строки выполняются сверху вниз, поэтому порядок виден
+                ApplyCheck(row.Cells[columnPoster.Index], check.Rows[i].Poster);
+                ApplyCheck(row.Cells[columnBefore.Index], check.Rows[i].Before);
+                ApplyCheck(row.Cells[columnAfter.Index], check.Rows[i].After);
             }
 
-            btnReorder.Enabled = tableRenamePosters.Enabled && !check.HasErrors && check.Moves.Count > 0;
+            btnReorder.Enabled = tableRenamePosters.Enabled && !check.HasErrors && check.Placements.Count > 0;
             btnClear.Enabled = gridRows.Count > 0; // чистить нечего, пока в таблице нет введённых строк
             return check;
         }

@@ -59,6 +59,7 @@
             // 
             // btnNavQuotes
             // 
+            btnNavQuotes.Cursor = Cursors.Hand;
             btnNavQuotes.Dock = DockStyle.Fill;
             btnNavQuotes.FlatAppearance.BorderSize = 0;
             btnNavQuotes.FlatStyle = FlatStyle.Flat;
@@ -73,6 +74,7 @@
             // 
             // btnNavSoundtracks
             // 
+            btnNavSoundtracks.Cursor = Cursors.Hand;
             btnNavSoundtracks.Dock = DockStyle.Fill;
             btnNavSoundtracks.FlatAppearance.BorderSize = 0;
             btnNavSoundtracks.FlatStyle = FlatStyle.Flat;
@@ -87,6 +89,7 @@
             // 
             // btnNavPosters
             // 
+            btnNavPosters.Cursor = Cursors.Hand;
             btnNavPosters.Dock = DockStyle.Fill;
             btnNavPosters.FlatAppearance.BorderSize = 0;
             btnNavPosters.FlatStyle = FlatStyle.Flat;

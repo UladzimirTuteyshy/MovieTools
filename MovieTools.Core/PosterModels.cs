@@ -22,6 +22,10 @@ public record PosterFile(int Number, string Rest)
     }
 }
 
-public record PosterMove(int From, int To);
 
 public record PosterRename(PosterFile Old, PosterFile New);
+
+public enum Placement { Before, After }
+
+/// <summary>Поставить постер сразу перед или после другого постера (оба заданы номерами файлов).</summary>
+public record PosterPlacement(int Poster, Placement Place, int Anchor);
