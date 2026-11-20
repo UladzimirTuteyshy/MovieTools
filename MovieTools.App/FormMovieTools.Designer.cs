@@ -54,7 +54,7 @@
             panelNavigation.Name = "panelNavigation";
             panelNavigation.RowCount = 1;
             panelNavigation.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelNavigation.Size = new Size(432, 50);
+            panelNavigation.Size = new Size(532, 50);
             panelNavigation.TabIndex = 4;
             // 
             // btnNavQuotes
@@ -63,10 +63,10 @@
             btnNavQuotes.Dock = DockStyle.Fill;
             btnNavQuotes.FlatAppearance.BorderSize = 0;
             btnNavQuotes.FlatStyle = FlatStyle.Flat;
-            btnNavQuotes.Location = new Point(291, 4);
+            btnNavQuotes.Location = new Point(359, 4);
             btnNavQuotes.Margin = new Padding(4, 3, 4, 3);
             btnNavQuotes.Name = "btnNavQuotes";
-            btnNavQuotes.Size = new Size(136, 42);
+            btnNavQuotes.Size = new Size(168, 42);
             btnNavQuotes.TabIndex = 2;
             btnNavQuotes.Text = "Quotes";
             btnNavQuotes.UseVisualStyleBackColor = true;
@@ -78,10 +78,10 @@
             btnNavSoundtracks.Dock = DockStyle.Fill;
             btnNavSoundtracks.FlatAppearance.BorderSize = 0;
             btnNavSoundtracks.FlatStyle = FlatStyle.Flat;
-            btnNavSoundtracks.Location = new Point(148, 4);
+            btnNavSoundtracks.Location = new Point(182, 4);
             btnNavSoundtracks.Margin = new Padding(4, 3, 4, 3);
             btnNavSoundtracks.Name = "btnNavSoundtracks";
-            btnNavSoundtracks.Size = new Size(134, 42);
+            btnNavSoundtracks.Size = new Size(168, 42);
             btnNavSoundtracks.TabIndex = 1;
             btnNavSoundtracks.Text = "Soundtracks";
             btnNavSoundtracks.UseVisualStyleBackColor = true;
@@ -96,7 +96,7 @@
             btnNavPosters.Location = new Point(5, 4);
             btnNavPosters.Margin = new Padding(4, 3, 4, 3);
             btnNavPosters.Name = "btnNavPosters";
-            btnNavPosters.Size = new Size(134, 42);
+            btnNavPosters.Size = new Size(168, 42);
             btnNavPosters.TabIndex = 0;
             btnNavPosters.Text = "Posters";
             btnNavPosters.UseVisualStyleBackColor = true;
@@ -107,14 +107,14 @@
             panelPages.Dock = DockStyle.Fill;
             panelPages.Location = new Point(0, 0);
             panelPages.Name = "panelPages";
-            panelPages.Size = new Size(432, 253);
+            panelPages.Size = new Size(532, 253);
             panelPages.TabIndex = 5;
             // 
             // FormMovieTools
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(432, 303);
+            ClientSize = new Size(532, 303);
             Controls.Add(panelPages);
             Controls.Add(panelNavigation);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);

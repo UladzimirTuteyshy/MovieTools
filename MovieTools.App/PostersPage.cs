@@ -275,7 +275,6 @@ namespace MovieTools.App
             for (int i = 0; i < gridRows.Count; i++)
             {
                 var row = gridRows[i];
-                row.HeaderCell.Value = (i + 1).ToString(); // строки выполняются сверху вниз, поэтому порядок виден
                 ApplyCheck(row.Cells[columnPoster.Index], check.Rows[i].Poster);
                 ApplyCheck(row.Cells[columnBefore.Index], check.Rows[i].Before);
                 ApplyCheck(row.Cells[columnAfter.Index], check.Rows[i].After);
@@ -493,6 +492,18 @@ namespace MovieTools.App
             fieldPostersToRenumber.Text = renumber;
             fieldPostersToRenumber.ForeColor = renumberProblem ? Color.Firebrick : SystemColors.ControlText;
             btnNormalize.Enabled = canFix;
+        }
+
+        // номер строки в заголовке: строки выполняются сверху вниз, поэтому порядок должен быть виден
+        private void TableRenamePosters_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (tableRenamePosters.Rows[e.RowIndex].IsNewRow) return;
+
+            var bounds = new Rectangle(
+                e.RowBounds.Left, e.RowBounds.Top, tableRenamePosters.RowHeadersWidth - 6, e.RowBounds.Height);
+
+            TextRenderer.DrawText(e.Graphics, (e.RowIndex + 1).ToString(), tableRenamePosters.Font,
+                bounds, SystemColors.ControlText, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
         }
     }
 }

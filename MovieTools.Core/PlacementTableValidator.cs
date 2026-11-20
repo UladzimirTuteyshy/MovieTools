@@ -70,6 +70,17 @@ public static class PlacementTableValidator
 
         var valid = Enumerable.Range(0, n).Where(i => parsed[i] is not null).ToList();
 
+        // жёлтое: полностью одинаковые строки подсвечиваются целиком
+        foreach (var group in valid.GroupBy(i => parsed[i]!).Where(g => g.Count() > 1))
+        {
+            foreach (int i in group)
+            {
+                poster[i] = Raise(poster[i], CellState.Warning, "Duplicate row.");
+                before[i] = Raise(before[i], CellState.Warning, "Duplicate row.");
+                after[i] = Raise(after[i], CellState.Warning, "Duplicate row.");
+            }
+        }
+
         // 2. жёлтое: постер переносится в нескольких строках, побеждает последняя
         foreach (var group in valid.GroupBy(i => parsed[i]!.Poster).Where(g => g.Count() > 1))
         {

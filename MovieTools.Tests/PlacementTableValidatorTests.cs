@@ -236,4 +236,31 @@ public class PlacementTableValidatorTests
             Assert.That(check.Placements, Has.Count.EqualTo(2));
         }
     }
+
+    [Test]
+    public void IdenticalRows_AreWarningsInAllCells()
+    {
+        var check = Check(("1", "2", ""), ("1", "2", ""));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(check.HasErrors, Is.False);
+            Assert.That(check.Rows.All(r => r.Poster.State == CellState.Warning
+                                         && r.Before.State == CellState.Warning
+                                         && r.After.State == CellState.Warning), Is.True);
+            Assert.That(check.Rows[0].Poster.Message, Is.EqualTo("Duplicate row."));
+        }
+    }
+
+    [Test]
+    public void SamePosterDifferentPlace_IsNotADuplicate()
+    {
+        var check = Check(("1", "2", ""), ("1", "", "5"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(check.Rows[1].Before.State, Is.EqualTo(CellState.Ok));
+            Assert.That(check.Rows[0].Poster.Message, Does.Contain("moved again"));
+        }
+    }
 }
