@@ -8,51 +8,21 @@ using Rectangle = System.Drawing.Rectangle;
 
 namespace MovieTools.Core;
 
-
-public record PosterSize(int Width, int Height);
-
-public record ResizeCandidate(string FileName, int Width, int Height)
-{
-    public string Describe(PosterSize target) =>
-        $"{FileName}: {Width}×{Height} → {target.Width}×{target.Height}";
-}
-
-public record SizeScan(List<ResizeCandidate> Mismatched, List<string> Unreadable);
-
 public class PosterResizer(string folder)
 {
-    private readonly string _folder = folder;
-
     public const int DefaultJpegQuality = 95;
 
-    /// <summary>Находит jpg, размер которых не совпадает с целевым. Читает только заголовки.</summary>
     public SizeScan Scan(PosterSize target)
     {
-        CheckSize(target);
-
         var mismatched = new List<ResizeCandidate>();
         var unreadable = new List<string>();
 
-        foreach (var path in Directory.EnumerateFiles(_folder))
+        foreach (var name in PosterDirectory.EnumerateJpgNames(folder))
         {
-            var name = Path.GetFileName(path);
-            if (!name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) continue;
-
-            try
-            {
-                // FileShare.Delete: файл можно переименовать, пока читается его заголовок
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
-                    FileShare.ReadWrite | FileShare.Delete);
-                // validateImageData: false: читается только заголовок, картинка не декодируется
-                using var image = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
-
-                if (image.Width != target.Width || image.Height != target.Height)
-                    mismatched.Add(new ResizeCandidate(name, image.Width, image.Height));
-            }
-            catch (Exception)
-            {
-                unreadable.Add(name); // один битый файл не должен ронять проверку всей папки
-            }
+            if (ReadSize(name) is not { } size)
+                unreadable.Add(name);
+            else if (size.Width != target.Width || size.Height != target.Height)
+                mismatched.Add(new ResizeCandidate(name, size.Width, size.Height));
         }
 
         return new SizeScan(
@@ -60,71 +30,75 @@ public class PosterResizer(string folder)
             [.. unreadable.Order(StringComparer.Ordinal)]);
     }
 
-    /// <summary>Приводит файлы к целевому размеру (растяжение без кадрирования). Возвращает, сколько изменено.</summary>
-    public int Resize(IEnumerable<ResizeCandidate> items, PosterSize target, int quality = DefaultJpegQuality)
+    public int Resize(IReadOnlyCollection<ResizeCandidate> items, PosterSize target, int quality = DefaultJpegQuality)
     {
-        CheckSize(target);
-        if (quality is < 1 or > 100)
-            throw new ArgumentOutOfRangeException(nameof(quality), "Quality must be between 1 and 100.");
+        ArgumentOutOfRangeException.ThrowIfLessThan(quality, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(quality, 100);
 
         var jpeg = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
         using var parameters = new EncoderParameters(1);
         parameters.Param[0] = new EncoderParameter(Encoder.Quality, (long)quality);
 
-        int done = 0;
         foreach (var item in items)
         {
             try
             {
-                ResizeOne(Path.Combine(_folder, item.FileName), target, jpeg, parameters);
+                ResizeOne(Path.Combine(folder, item.FileName), target, jpeg, parameters);
             }
             catch (Exception ex)
             {
                 throw new IOException($"{item.FileName}: {ex.Message}", ex);
             }
-            done++;
         }
-        return done;
+
+        return items.Count;
+    }
+
+    private (int Width, int Height)? ReadSize(string name)
+    {
+        try
+        {
+            using var stream = new FileStream(Path.Combine(folder, name), FileMode.Open, FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete);
+            using var image = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
+            return (image.Width, image.Height);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static void ResizeOne(string path, PosterSize target, ImageCodecInfo jpeg, EncoderParameters parameters)
     {
-        var tmp = path + ".tmp";
+        var temp = path + ".tmp";
         try
         {
-            // файл читается в память, чтобы исходник не оставался заблокированным
-            using var ms = new MemoryStream(File.ReadAllBytes(path));
-            using var source = Image.FromStream(ms);
+            using var stream = new MemoryStream(File.ReadAllBytes(path));
+            using var source = Image.FromStream(stream);
             using var result = new Bitmap(target.Width, target.Height);
             result.SetResolution(96, 96);
 
-            using (var g = Graphics.FromImage(result))
-            using (var attrs = new ImageAttributes())
+            using (var graphics = Graphics.FromImage(result))
+            using (var attributes = new ImageAttributes())
             {
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.CompositingQuality = CompositingQuality.HighQuality;
-                g.SmoothingMode = SmoothingMode.HighQuality;
-                attrs.SetWrapMode(WrapMode.TileFlipXY); // без светлой каймы по краям
+                graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                graphics.CompositingQuality = CompositingQuality.HighQuality;
+                graphics.SmoothingMode = SmoothingMode.HighQuality;
+                attributes.SetWrapMode(WrapMode.TileFlipXY);
 
-                g.DrawImage(source, new Rectangle(0, 0, target.Width, target.Height),
-                    0, 0, source.Width, source.Height, GraphicsUnit.Pixel, attrs);
+                graphics.DrawImage(source, new Rectangle(0, 0, target.Width, target.Height),
+                    0, 0, source.Width, source.Height, GraphicsUnit.Pixel, attributes);
             }
 
-            result.Save(tmp, jpeg, parameters);
-            File.Move(tmp, path, overwrite: true); // заменяем исходник готовым файлом
+            result.Save(temp, jpeg, parameters);
+            File.Move(temp, path, overwrite: true);
         }
         catch
         {
-            if (File.Exists(tmp)) File.Delete(tmp);
+            File.Delete(temp);
             throw;
         }
-    }
-
-    private static void CheckSize(PosterSize target)
-    {
-        if (!SizeLimits.IsValid(target.Width) || !SizeLimits.IsValid(target.Height))
-            throw new ArgumentOutOfRangeException(nameof(target),
-                $"Size must be between {SizeLimits.Min} and {SizeLimits.Max} pixels.");
     }
 }

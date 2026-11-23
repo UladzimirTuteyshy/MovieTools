@@ -2,6 +2,7 @@
 
 public class AppSettings
 {
+    public string MovieLogPath { get; set; } = "";
     public string PostersFolder { get; set; } = "";
     public int PosterWidth { get; set; } = 1000;
     public int PosterHeight { get; set; } = 1500;

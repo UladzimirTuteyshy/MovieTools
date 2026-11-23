@@ -34,8 +34,12 @@
             btnNavSoundtracks = new Button();
             btnNavPosters = new Button();
             toolTipHints = new ToolTip(components);
+            btnExcel = new FontAwesome.Sharp.IconButton();
             panelPages = new Panel();
+            panelExcel = new Panel();
+            fieldExcel = new Label();
             panelNavigation.SuspendLayout();
+            panelExcel.SuspendLayout();
             SuspendLayout();
             // 
             // panelNavigation
@@ -49,7 +53,7 @@
             panelNavigation.Controls.Add(btnNavSoundtracks, 1, 0);
             panelNavigation.Controls.Add(btnNavPosters, 0, 0);
             panelNavigation.Dock = DockStyle.Bottom;
-            panelNavigation.Location = new Point(0, 253);
+            panelNavigation.Location = new Point(0, 303);
             panelNavigation.Margin = new Padding(4, 3, 4, 3);
             panelNavigation.Name = "panelNavigation";
             panelNavigation.RowCount = 1;
@@ -102,28 +106,74 @@
             btnNavPosters.UseVisualStyleBackColor = true;
             btnNavPosters.Click += BtnNavPosters_Click;
             // 
+            // btnExcel
+            // 
+            btnExcel.BackColor = Color.White;
+            btnExcel.Cursor = Cursors.Hand;
+            btnExcel.Dock = DockStyle.Left;
+            btnExcel.FlatAppearance.BorderSize = 0;
+            btnExcel.FlatStyle = FlatStyle.Flat;
+            btnExcel.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
+            btnExcel.IconColor = Color.Black;
+            btnExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnExcel.IconSize = 25;
+            btnExcel.Location = new Point(0, 0);
+            btnExcel.Margin = new Padding(4, 3, 4, 3);
+            btnExcel.Name = "btnExcel";
+            btnExcel.Size = new Size(30, 28);
+            btnExcel.TabIndex = 2;
+            toolTipHints.SetToolTip(btnExcel, "Choose excel file");
+            btnExcel.UseVisualStyleBackColor = false;
+            btnExcel.Click += BtnExcel_Click;
+            // 
             // panelPages
             // 
             panelPages.Dock = DockStyle.Fill;
-            panelPages.Location = new Point(0, 0);
+            panelPages.Location = new Point(0, 30);
             panelPages.Name = "panelPages";
-            panelPages.Size = new Size(532, 253);
+            panelPages.Size = new Size(532, 273);
             panelPages.TabIndex = 5;
+            // 
+            // panelExcel
+            // 
+            panelExcel.BorderStyle = BorderStyle.FixedSingle;
+            panelExcel.Controls.Add(fieldExcel);
+            panelExcel.Controls.Add(btnExcel);
+            panelExcel.Dock = DockStyle.Top;
+            panelExcel.Location = new Point(0, 0);
+            panelExcel.Name = "panelExcel";
+            panelExcel.Size = new Size(532, 30);
+            panelExcel.TabIndex = 6;
+            // 
+            // fieldExcel
+            // 
+            fieldExcel.AutoEllipsis = true;
+            fieldExcel.BackColor = Color.White;
+            fieldExcel.Dock = DockStyle.Fill;
+            fieldExcel.FlatStyle = FlatStyle.Flat;
+            fieldExcel.Location = new Point(30, 0);
+            fieldExcel.Name = "fieldExcel";
+            fieldExcel.Size = new Size(500, 28);
+            fieldExcel.TabIndex = 3;
+            fieldExcel.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // FormMovieTools
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(532, 303);
+            ClientSize = new Size(532, 353);
             Controls.Add(panelPages);
+            Controls.Add(panelExcel);
             Controls.Add(panelNavigation);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
             Name = "FormMovieTools";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "MovieTools";
             Activated += FormMovieTools_Activated;
             FormClosing += FormMovieTools_FormClosing;
             panelNavigation.ResumeLayout(false);
+            panelExcel.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -134,5 +184,8 @@
         private Button btnNavPosters;
         private ToolTip toolTipHints;
         private Panel panelPages;
+        private Panel panelExcel;
+        private FontAwesome.Sharp.IconButton btnExcel;
+        private Label fieldExcel;
     }
 }

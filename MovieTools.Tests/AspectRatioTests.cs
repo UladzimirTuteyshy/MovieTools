@@ -16,13 +16,16 @@ public class AspectRatioTests
     {
         var ratio = Ratio("2:3");
 
-        Assert.That(ratio.HeightFor(1000), Is.EqualTo(1500));
-        Assert.That(ratio.WidthFor(1500), Is.EqualTo(1000));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ratio.HeightFor(1000), Is.EqualTo(1500));
+            Assert.That(ratio.WidthFor(1500), Is.EqualTo(1000));
+        }
     }
 
     [Test]
     public void FractionalResult_RoundsAwayFromZero() =>
-        Assert.That(Ratio("2:3").HeightFor(1001), Is.EqualTo(1502)); // 1501.5
+        Assert.That(Ratio("2:3").HeightFor(1001), Is.EqualTo(1502));
 
     [Test]
     public void Wide_SixteenToNine() =>
@@ -51,10 +54,15 @@ public class AspectRatioTests
             Assert.That(AspectRatio.TryParse(preset, out _), Is.True, preset);
     }
 
-    [TestCase(0, false)]
-    [TestCase(1, true)]
-    [TestCase(10000, true)]
-    [TestCase(10001, false)]
-    public void SizeLimits_Boundaries(int side, bool expected) =>
-        Assert.That(SizeLimits.IsValid(side), Is.EqualTo(expected));
+    [TestCase("2:3", 1000, true, 1500)]
+    [TestCase("2:3", 1500, false, 1000)]
+    [TestCase("16:9", 1600, true, 900)]
+    [TestCase("1:1", 777, true, 777)]
+    [TestCase("16:9", 1, true, 1)]
+    [TestCase("16:9", 1, false, 2)]
+    [TestCase("2:3", 10000, true, null)]
+    [TestCase("3:2", 10000, false, null)]
+    [TestCase("1:16", 1, false, null)]
+    public void Counterpart_ReturnsOtherSideOrNullWhenOutOfRange(string ratio, int side, bool sideIsWidth, int? expected) =>
+        Assert.That(Ratio(ratio).Counterpart(side, sideIsWidth), Is.EqualTo(expected));
 }

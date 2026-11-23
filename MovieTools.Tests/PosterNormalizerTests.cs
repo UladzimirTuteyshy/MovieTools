@@ -1,43 +1,13 @@
-﻿using System.Drawing;
-using System.Drawing.Imaging;
-using MovieTools.Core;
+﻿using MovieTools.Core;
 using NUnit.Framework;
-using Image = System.Drawing.Image;
-using Path = System.IO.Path;
 
 namespace MovieTools.Tests;
 
-public class PosterNormalizerTests
+public class PosterNormalizerTests : ImageTempDirTests
 {
     private static readonly PosterSize Target = new(100, 150);
-    private string _dir = "";
 
-    [SetUp]
-    public void SetUp()
-    {
-        _dir = Path.Combine(Path.GetTempPath(), "MovieTools_" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_dir);
-    }
-
-    [TearDown]
-    public void TearDown() => Directory.Delete(_dir, true);
-
-    private void MakeJpg(string name, int w, int h)
-    {
-        using var bmp = new Bitmap(w, h);
-        using (var g = Graphics.FromImage(bmp))
-            g.Clear(Color.SteelBlue);
-        bmp.Save(Path.Combine(_dir, name), ImageFormat.Jpeg);
-    }
-
-    private (int W, int H) SizeOf(string name)
-    {
-        using var img = Image.FromFile(Path.Combine(_dir, name));
-        return (img.Width, img.Height);
-    }
-
-    private string[] Names() =>
-        [.. Directory.GetFiles(_dir).Select(p => Path.GetFileName(p)!).Order(StringComparer.Ordinal)];
+    private PosterNormalizer Normalizer => new(Dir);
 
     [Test]
     public void Inspect_CountsResizeAndRenumber()
@@ -46,7 +16,7 @@ public class PosterNormalizerTests
         MakeJpg("0003-b.jpg", 50, 60);
         MakeJpg("cover.jpg", 100, 150);
 
-        var status = new PosterNormalizer(_dir).Inspect(Target);
+        var status = Normalizer.Inspect(Target);
 
         using (Assert.EnterMultipleScope())
         {
@@ -63,15 +33,15 @@ public class PosterNormalizerTests
         MakeJpg("0003-b.jpg", 50, 60);
         MakeJpg("cover.jpg", 100, 150);
 
-        var result = new PosterNormalizer(_dir).Run(Target);
+        var result = Normalizer.Run(Target);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Names(), Is.EqualTo(new[] { "0001-a.jpg", "0002-b.jpg", "0003-cover.jpg" }));
+            Assert.That(FileNames(), Is.EqualTo(["0001-a.jpg", "0002-b.jpg", "0003-cover.jpg"]));
             Assert.That(SizeOf("0002-b.jpg"), Is.EqualTo((100, 150)));
-            Assert.That(result.ResizedLines, Has.Count.EqualTo(1));
-            Assert.That(result.Renames.Renames, Has.Count.EqualTo(2));
-            Assert.That(new PosterNormalizer(_dir).Inspect(Target).NeedsFix, Is.False);
+            Assert.That(result.ResizedLines, Is.EqualTo(["0003-b.jpg: 50×60 → 100×150"]));
+            Assert.That(result.Renames, Has.Count.EqualTo(2));
+            Assert.That(Normalizer.Inspect(Target).NeedsFix, Is.False);
         }
     }
 
@@ -80,15 +50,15 @@ public class PosterNormalizerTests
     {
         MakeJpg("0001-a.jpg", 100, 150);
         MakeJpg("0002-b.jpg", 100, 150);
-        var before = File.ReadAllBytes(Path.Combine(_dir, "0001-a.jpg"));
+        var before = File.ReadAllBytes(PathOf("0001-a.jpg"));
 
-        var result = new PosterNormalizer(_dir).Run(Target);
+        var result = Normalizer.Run(Target);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.ResizedLines, Is.Empty);
-            Assert.That(result.Renames.Renames, Is.Empty);
-            Assert.That(File.ReadAllBytes(Path.Combine(_dir, "0001-a.jpg")), Is.EqualTo(before));
+            Assert.That(result.Renames, Is.Empty);
+            Assert.That(File.ReadAllBytes(PathOf("0001-a.jpg")), Is.EqualTo(before));
         }
     }
 
@@ -96,9 +66,9 @@ public class PosterNormalizerTests
     public void BrokenJpg_IsReportedButDoesNotNeedFix()
     {
         MakeJpg("0001-a.jpg", 100, 150);
-        File.WriteAllText(Path.Combine(_dir, "0002-bad.jpg"), "not an image");
+        File.WriteAllText(PathOf("0002-bad.jpg"), "not an image");
 
-        var status = new PosterNormalizer(_dir).Inspect(Target);
+        var status = Normalizer.Inspect(Target);
 
         using (Assert.EnterMultipleScope())
         {
@@ -113,18 +83,15 @@ public class PosterNormalizerTests
         MakeJpg("0001-a.jpg", 100, 150);
         MakeJpg("0003-b.jpg", 50, 60);
         MakeJpg("cover.jpg", 100, 150);
+        using var locked = new FileStream(PathOf("cover.jpg"), FileMode.Open, FileAccess.Read, FileShare.None);
 
-        // cover.jpg получает номер последним; пока файл занят, переименование упадёт
-        using var locked = new FileStream(
-            Path.Combine(_dir, "cover.jpg"), FileMode.Open, FileAccess.Read, FileShare.None);
-
-        Assert.Catch<IOException>(() => new PosterNormalizer(_dir).Run(Target));
+        Assert.Catch<IOException>(() => Normalizer.Run(Target));
 
         locked.Dispose();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Names(), Is.EqualTo(new[] { "0001-a.jpg", "0003-b.jpg", "cover.jpg" }));
-            Assert.That(SizeOf("0003-b.jpg"), Is.EqualTo((100, 150))); // ресайз откатить нельзя
+            Assert.That(FileNames(), Is.EqualTo(["0001-a.jpg", "0003-b.jpg", "cover.jpg"]));
+            Assert.That(SizeOf("0003-b.jpg"), Is.EqualTo((100, 150)));
         }
     }
 }

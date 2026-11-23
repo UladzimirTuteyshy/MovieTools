@@ -1,105 +1,91 @@
 ﻿namespace MovieTools.Core;
 
-public record FileRename(string OldName, string NewName);
-
-public record RenameBatch(List<FileRename> Renames);
-
-public record PosterScan(List<PosterFile> Files, List<string> Unnumbered, List<int> DuplicateNumbers)
-{
-    public bool CanEdit => Unnumbered.Count == 0 && DuplicateNumbers.Count == 0;
-    public int Count => Files.Count + Unnumbered.Count;
-}
-
 public class PosterFolder(string folder)
 {
-    private readonly string _folder = folder;
-
     public PosterScan Scan()
     {
         var files = new List<PosterFile>();
         var unnumbered = new List<string>();
 
-        foreach (var path in Directory.EnumerateFiles(_folder))
+        foreach (var name in PosterDirectory.EnumerateJpgNames(folder))
         {
-            var name = Path.GetFileName(path);
-            if (!name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)) continue;
-
-            if (PosterFile.TryParse(name, out var file)) files.Add(file!);
+            if (PosterFile.TryParse(name, out var file)) files.Add(file);
             else unnumbered.Add(name);
         }
 
-        var duplicates = files.GroupBy(f => f.Number)
-            .Where(g => g.Count() > 1).Select(g => g.Key).Order().ToList();
-
         return new PosterScan(
-            [.. files.OrderBy(f => f.Number)],
+            [.. files.OrderBy(f => f.Number).ThenBy(f => f.FileName, StringComparer.Ordinal)],
             [.. unnumbered.Order(StringComparer.Ordinal)],
-            duplicates);
+            [.. files.GroupBy(f => f.Number).Where(g => g.Count() > 1).Select(g => g.Key).Order()]);
     }
 
-    /// <summary>Применить строки таблицы «сверху вниз». Бросает исключение, если правка недоступна.</summary>
-    public RenameBatch Reorder(IEnumerable<PosterPlacement> placements)
+    public List<FileRename> Reorder(IEnumerable<PosterPlacement> placements)
     {
         var scan = Scan();
         if (!scan.CanEdit)
             throw new InvalidOperationException(
                 "The folder has files without a number or with repeated numbers. Renumber them first.");
 
-        var plan = PlacementReorderer.Plan(scan.Files, placements);
-        return Apply(plan.Select(r => new FileRename(r.Old.FileName, r.New.FileName)));
+        return Apply(PlacementReorderer.Plan(scan.Files, placements));
     }
 
-    /// <summary>Сплошная нумерация 0001.. : по номеру, затем по имени; файлы без номера в конце.</summary>
     public List<FileRename> PlanNormalize()
     {
         var scan = Scan();
 
-        var all = scan.Files
-            .OrderBy(f => f.Number).ThenBy(f => f.FileName, StringComparer.Ordinal)
-            .Select(f => (Old: f.FileName, Tail: f.Rest))
-            .Concat(scan.Unnumbered.Select(n => (Old: n, Tail: n)))
-            .ToList();
+        var entries = scan.Files
+            .Select(f => (OldName: f.FileName, f.Tail))
+            .Concat(scan.Unnumbered.Select(name => (OldName: name, Tail: name)));
 
         var renames = new List<FileRename>();
-        for (int i = 0; i < all.Count; i++)
+        int number = 0;
+        foreach (var (oldName, tail) in entries)
         {
-            var newName = $"{i + 1:D4}-{all[i].Tail}";
-            if (!newName.Equals(all[i].Old, StringComparison.Ordinal))
-                renames.Add(new FileRename(all[i].Old, newName));
+            var newName = new PosterFile(++number, tail).FileName;
+            if (newName != oldName) renames.Add(new FileRename(oldName, newName));
         }
         return renames;
     }
 
-    public RenameBatch Apply(IEnumerable<FileRename> renames)
+    public List<FileRename> Apply(IReadOnlyList<FileRename> renames)
     {
-        var list = renames.ToList();
-
-        // заранее проверяем все целевые имена, чтобы не начинать, если что-то занято
-        foreach (var r in list)
-            if (File.Exists(Path.Combine(_folder, r.NewName)))
-                throw new IOException($"File {r.NewName} already exists. Nothing was changed.");
+        EnsureTargetsAreFree(renames);
 
         var done = new List<FileRename>();
         try
         {
-            foreach (var r in list)
+            foreach (var rename in renames)
             {
-                File.Move(Path.Combine(_folder, r.OldName), Path.Combine(_folder, r.NewName));
-                done.Add(r);
+                Move(rename.OldName, rename.NewName);
+                done.Add(rename);
             }
         }
         catch
         {
-            Rollback(done); // сбой посередине: возвращаем уже переименованное
+            Rollback(done);
             throw;
         }
 
-        return new RenameBatch(done);
+        return done;
     }
 
-    private void Rollback(IEnumerable<FileRename> done)
+    // A target may be a name vacated by an earlier rename in the same list, so the order of renames matters.
+    private void EnsureTargetsAreFree(IReadOnlyList<FileRename> renames)
     {
-        foreach (var r in done.Reverse())
-            File.Move(Path.Combine(_folder, r.NewName), Path.Combine(_folder, r.OldName));
+        var vacated = renames.Select(r => r.OldName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var occupied = renames.FirstOrDefault(r => !vacated.Contains(r.NewName) && File.Exists(PathOf(r.NewName)));
+
+        if (occupied is not null)
+            throw new IOException($"File {occupied.NewName} already exists. Nothing was changed.");
     }
+
+    private void Rollback(List<FileRename> done)
+    {
+        foreach (var rename in Enumerable.Reverse(done))
+            Move(rename.NewName, rename.OldName);
+    }
+
+    private void Move(string from, string to) => File.Move(PathOf(from), PathOf(to));
+
+    private string PathOf(string name) => Path.Combine(folder, name);
 }

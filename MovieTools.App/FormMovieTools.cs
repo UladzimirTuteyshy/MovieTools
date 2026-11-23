@@ -1,77 +1,99 @@
 using MovieTools.Core;
 
-namespace MovieTools.App
+namespace MovieTools.App;
+
+public partial class FormMovieTools : Form
 {
-    public partial class FormMovieTools : Form
+    private readonly SettingsService _settingsService = new();
+    private readonly AppSettings _settings;
+    private readonly PostersPage _postersPage;
+    private readonly Dictionary<Button, UserControl> _pages;
+
+    public FormMovieTools()
     {
-        private readonly SettingsService _settingsService = new();
-        private readonly AppSettings _settings;
-        private readonly PostersPage _postersPage;
-        private readonly Dictionary<Button, UserControl> _pages;
+        InitializeComponent();
+        _settings = _settingsService.Load();
+        _postersPage = new PostersPage(_settings);
 
-        public FormMovieTools()
+        _pages = new()
         {
-            InitializeComponent();
-            _settings = _settingsService.Load();
-            _postersPage = new PostersPage(_settings);
+            [btnNavPosters] = _postersPage,
+            [btnNavSoundtracks] = new SoundtracksPage(),
+            [btnNavQuotes] = new QuotesPage(),
+        };
 
-            _pages = new()
-            {
-                [btnNavPosters] = _postersPage,
-                [btnNavSoundtracks] = new SoundtracksPage(),
-                [btnNavQuotes] = new QuotesPage(),
-            };
-
-            foreach (var page in _pages.Values)
-            {
-                page.Dock = DockStyle.Fill;
-                page.Visible = false;
-                panelPages.Controls.Add(page);
-            }
-
-            ShowPage(btnNavPosters);
+        foreach (var page in _pages.Values)
+        {
+            page.Dock = DockStyle.Fill;
+            page.Visible = false;
+            panelPages.Controls.Add(page);
         }
 
-        private void BtnNavPosters_Click(object sender, EventArgs e) => ShowPage(btnNavPosters);
+        ShowMovieLogPath();
+        ShowPage(btnNavPosters);
+    }
 
-        private void BtnNavSoundtracks_Click(object sender, EventArgs e) => ShowPage(btnNavSoundtracks);
-
-        private void BtnNavQuotes_Click(object sender, EventArgs e) => ShowPage(btnNavQuotes);
-
-        // возврат в окно: папка постеров могла измениться снаружи
-        private void FormMovieTools_Activated(object sender, EventArgs e) => _postersPage.ReloadFolder();
-
-        // единственное место, где настройки пишутся на диск
-        // единственное место, где настройки пишутся на диск
-        private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
+    private void BtnExcel_Click(object sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog
         {
-            if (_postersPage.IsBusy)
-            {
-                e.Cancel = true; // закрытие посреди ресайза оставило бы недописанные файлы
-                MessageBox.Show("Wait until the operation finishes.", "MovieTools",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+            Title = "Select the movie log",
+            Filter = "Excel workbooks (*.xlsx)|*.xlsx",
+            CheckFileExists = true,
+            InitialDirectory = Path.GetDirectoryName(_settings.MovieLogPath) ?? ""
+        };
 
-            try
-            {
-                _settingsService.Save(_settings);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Settings were not saved: {ex.Message}", "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        _settings.MovieLogPath = dialog.FileName;
+        ShowMovieLogPath();
+    }
+
+    private void BtnNavPosters_Click(object sender, EventArgs e) => ShowPage(btnNavPosters);
+
+    private void BtnNavSoundtracks_Click(object sender, EventArgs e) => ShowPage(btnNavSoundtracks);
+
+    private void BtnNavQuotes_Click(object sender, EventArgs e) => ShowPage(btnNavQuotes);
+
+    private void FormMovieTools_Activated(object sender, EventArgs e) => _postersPage.ReloadFolder();
+
+    private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
+    {
+        if (_postersPage.IsBusy)
+        {
+            e.Cancel = true;
+            MessageBox.Show("Wait until the operation finishes.", "MovieTools",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
 
-        private void ShowPage(Button active)
+        SaveSettings();
+    }
+
+    private void ShowMovieLogPath() =>
+        PathLabels.Show(fieldExcel, _settings.MovieLogPath, "Select the movie log (xlsx)",
+            File.Exists(_settings.MovieLogPath));
+
+    private void SaveSettings()
+    {
+        try
         {
-            foreach (var (button, page) in _pages)
-            {
-                bool isActive = button == active;
-                page.Visible = isActive;
-                button.Enabled = !isActive;
-            }
+            _settingsService.Save(_settings);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Settings were not saved: {ex.Message}", "Error",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void ShowPage(Button active)
+    {
+        foreach (var (button, page) in _pages)
+        {
+            bool isActive = button == active;
+            page.Visible = isActive;
+            button.Enabled = !isActive;
         }
     }
 }

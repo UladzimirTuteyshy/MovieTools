@@ -1,31 +1,61 @@
-﻿namespace MovieTools.Core;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
-/// <summary>Постер: номер из имени файла и остаток имени (id + расширение).</summary>
-public record PosterFile(int Number, string Rest)
+namespace MovieTools.Core;
+
+public enum Placement { Before, After }
+
+public record PosterPlacement(int Poster, Placement Place, int Anchor);
+
+public record FileRename(string OldName, string NewName);
+
+public record PosterScan(List<PosterFile> Files, List<string> Unnumbered, List<int> DuplicateNumbers)
 {
-    public string FileName => $"{Number:D4}-{Rest}";
+    public bool CanEdit => Unnumbered.Count == 0 && DuplicateNumbers.Count == 0;
+    public int Count => Files.Count + Unnumbered.Count;
+}
 
-    public static bool TryParse(string fileName, out PosterFile? file)
+public record PosterFile(int Number, string Tail)
+{
+    private const int NumberLength = 4;
+    private const char Separator = '-';
+
+    public string FileName => Number.ToString().PadLeft(NumberLength, '0') + Separator + Tail;
+
+    public static bool TryParse(string fileName, [NotNullWhen(true)] out PosterFile? file)
     {
         file = null;
-        int dash = fileName.IndexOf('-');
-        if (dash != 4 || fileName.Length == 5) return false;
+        if (fileName.Length <= NumberLength + 1 || fileName[NumberLength] != Separator) return false;
 
-        var prefix = fileName.AsSpan(0, dash);
-        foreach (var c in prefix)
-            if (!char.IsAsciiDigit(c)) return false;
+        var digits = fileName.AsSpan(0, NumberLength);
+        if (!int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number < 1)
+            return false;
 
-        if (!int.TryParse(prefix, out int number) || number < 1) return false;
-
-        file = new PosterFile(number, fileName[(dash + 1)..]);
+        file = new PosterFile(number, fileName[(NumberLength + 1)..]);
         return true;
     }
 }
 
+public record PosterSize(int Width, int Height)
+{
+    public int Width { get; } = SizeLimits.Require(Width, nameof(Width));
+    public int Height { get; } = SizeLimits.Require(Height, nameof(Height));
+}
 
-public record PosterRename(PosterFile Old, PosterFile New);
+public record ResizeCandidate(string FileName, int Width, int Height)
+{
+    public string Describe(PosterSize target) =>
+        $"{FileName}: {Width}×{Height} → {target.Width}×{target.Height}";
+}
 
-public enum Placement { Before, After }
+public record SizeScan(List<ResizeCandidate> Mismatched, List<string> Unreadable);
 
-/// <summary>Поставить постер сразу перед или после другого постера (оба заданы номерами файлов).</summary>
-public record PosterPlacement(int Poster, Placement Place, int Anchor);
+public record NormalizeStatus(SizeScan Size, List<FileRename> Renames)
+{
+    public int ToResize => Size.Mismatched.Count;
+    public int ToRenumber => Renames.Count;
+    public int Unreadable => Size.Unreadable.Count;
+    public bool NeedsFix => ToResize > 0 || ToRenumber > 0;
+}
+
+public record NormalizeResult(List<string> ResizedLines, List<FileRename> Renames);

@@ -1,509 +1,451 @@
 ﻿using System.Diagnostics;
 using MovieTools.Core;
 
-namespace MovieTools.App
+namespace MovieTools.App;
+
+public partial class PostersPage : UserControl
 {
-    public partial class PostersPage : UserControl
+    private readonly AppSettings _settings;
+    private bool _updating;
+    private bool _busy;
+    private PosterScan? _scan;
+    private NormalizeStatus? _status;
+    private int _statusRequestId;
+
+    public PostersPage(AppSettings settings)
     {
-        private readonly AppSettings _settings;
-        private bool _updating;           // true, пока значения в полях меняет сама программа
-        private bool _busy;               // true, пока выполняется длинная операция
-        private PosterScan? _scan;        // результат чтения папки; null, если папки нет
-        private NormalizeStatus? _status; // что нужно исправить; null, пока не посчитано
-        private int _statusVersion;       // номер последнего запроса: старые результаты отбрасываются
+        InitializeComponent();
+        _settings = settings;
 
-        public PostersPage(AppSettings settings)
+        LoadSizeSettings();
+        RefreshFolder();
+    }
+
+    public bool IsBusy => _busy;
+
+    public void ReloadFolder()
+    {
+        if (Visible && !_busy)
+            RefreshFolder(clearTable: false);
+    }
+
+    private void BtnPostersFolder_Click(object sender, EventArgs e)
+    {
+        using var dialog = new FolderBrowserDialog
         {
-            InitializeComponent();
-            _settings = settings;
+            Description = "Select the posters folder",
+            UseDescriptionForTitle = true,
+            ShowNewFolderButton = false,
+            InitialDirectory = Directory.Exists(_settings.PostersFolder) ? _settings.PostersFolder : ""
+        };
 
-            LoadSizeSettings();
-            RefreshFolder();
+        if (dialog.ShowDialog() != DialogResult.OK) return;
+
+        _settings.PostersFolder = dialog.SelectedPath;
+        RefreshFolder();
+    }
+
+    private async void BtnReorder_Click(object sender, EventArgs e)
+    {
+        ReloadScan();
+        var check = ValidateTable();
+        if (!CanReorder(check))
+        {
+            RefreshFolder(clearTable: false);
+            MessageBox.Show("The folder has changed. Check the highlighted cells and try again.",
+                "Reorder", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
 
-        /// <summary>true, пока идёт перестановка, ресайз или нумерация: окно в это время закрывать нельзя.</summary>
-        public bool IsBusy => _busy;
+        var folder = new PosterFolder(_settings.PostersFolder);
+        var (renames, elapsed) = await RunBusyAsync(() => folder.Reorder(check.Placements));
 
-        // вызывается, когда пользователь возвращается в окно: папка могла измениться снаружи
-        public void ReloadFolder()
-        {
-            if (!Visible || _busy) return;
-            RefreshFolder(clearTable: false); // введённые строки остаются, их проверка пересчитывается
-        }
+        RefreshFolder(clearTable: renames is not null);
 
-        // ===================== События: папка и действия =====================
+        if (renames is not null)
+            ShowDone(renames.Count == 0 ? "No changes" : $"{renames.Count} renamed", elapsed);
+    }
 
-        private void BtnPostersFolder_Click(object sender, EventArgs e)
-        {
-            using var dialog = new FolderBrowserDialog
-            {
-                Description = "Select the posters folder",
-                UseDescriptionForTitle = true,
-                ShowNewFolderButton = false,
-                InitialDirectory = Directory.Exists(_settings.PostersFolder) ? _settings.PostersFolder : ""
-            };
+    private async void BtnNormalize_Click(object sender, EventArgs e)
+    {
+        if (SizeFromFields() is not PosterSize size) return;
+        string path = _settings.PostersFolder;
 
-            if (dialog.ShowDialog() != DialogResult.OK) return;
+        var (result, elapsed) = await RunBusyAsync(() => new PosterNormalizer(path).Run(size));
 
-            _settings.PostersFolder = dialog.SelectedPath; // на диск попадёт при закрытии программы
-            RefreshFolder();
-        }
+        RefreshFolder(clearTable: result is not null);
 
-        // перестановка по таблице; тяжёлая часть выполняется в фоне
-        private async void BtnReorder_Click(object sender, EventArgs e)
-        {
-            ReloadScan(); // файлы могли измениться снаружи: читаем папку заново
-            var check = ValidateTable();
-            if (!btnReorder.Enabled)
-            {
-                RefreshFolder(clearTable: false);
-                MessageBox.Show("The folder has changed. Check the highlighted cells and try again.",
-                    "Reorder", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+        if (result is not null)
+            ShowDone(Describe(result), elapsed);
+    }
 
-            var folder = new PosterFolder(_settings.PostersFolder);
-            var placements = check.Placements;
+    private void BtnClear_Click(object sender, EventArgs e)
+    {
+        tableRenamePosters.Rows.Clear();
+        ValidateTable();
+    }
 
-            RenameBatch? batch = null;
-            var timer = Stopwatch.StartNew();
-            SetBusy(true);
-            try
-            {
-                batch = await Task.Run(() => folder.Reorder(placements));
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
-            finally
-            {
-                timer.Stop();
-                SetBusy(false); // всё, что обновляет интерфейс, делаем уже после снятия блокировки
-            }
+    private void FieldPostersWidth_KeyPress(object sender, KeyPressEventArgs e) => HandleSizeKey(e);
 
-            RefreshFolder(clearTable: batch is not null); // при сбое таблицу не стираем
+    private void FieldPostersHeight_KeyPress(object sender, KeyPressEventArgs e) => HandleSizeKey(e);
 
-            if (batch is not null)
-                ShowDone(batch.Renames.Count == 0 ? "No changes" : $"{batch.Renames.Count} renamed", timer.Elapsed);
-        }
+    private void FieldPostersWidth_TextChanged(object sender, EventArgs e) => OnSideChanged(widthChanged: true);
 
-        // ресайз несовпадающих постеров и сплошная нумерация; тяжёлая часть выполняется в фоне
-        private async void BtnNormalize_Click(object sender, EventArgs e)
-        {
-            if (SizeFromFields() is not PosterSize size) return;
-            string path = _settings.PostersFolder;
+    private void FieldPostersHeight_TextChanged(object sender, EventArgs e) => OnSideChanged(widthChanged: false);
 
-            NormalizeResult? result = null;
-            var timer = Stopwatch.StartNew();
-            SetBusy(true);
-            try
-            {
-                result = await Task.Run(() => new PosterNormalizer(path).Run(size));
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
-            finally
-            {
-                timer.Stop();
-                SetBusy(false);
-            }
+    private void CheckProportion_CheckedChanged(object sender, EventArgs e)
+    {
+        comboProportions.Enabled = checkProportion.Checked;
+        OnSideChanged(widthChanged: true);
+    }
 
-            RefreshFolder(clearTable: result is not null);
+    private void ComboProportions_SelectedIndexChanged(object sender, EventArgs e) =>
+        OnSideChanged(widthChanged: true);
 
-            if (result is null) return;
+    private void TimerSizeScan_Tick(object sender, EventArgs e)
+    {
+        timerSizeScan.Stop();
+        if (!_busy)
+            _ = RefreshStatusAsync();
+    }
 
-            var parts = new List<string>();
-            if (result.ResizedLines.Count > 0) parts.Add($"{result.ResizedLines.Count} resized");
-            if (result.Renames.Renames.Count > 0) parts.Add($"{result.Renames.Renames.Count} renamed");
-            ShowDone(parts.Count == 0 ? "Nothing to fix" : string.Join(", ", parts), timer.Elapsed);
-        }
+    private void TableRenamePosters_EditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)
+    {
+        if (e.Control is not TextBox box) return;
 
-        private void BtnClear_Click(object sender, EventArgs e)
+        box.MaxLength = 5;
+        box.ShortcutsEnabled = false;
+        box.KeyPress -= CellEditor_KeyPress;
+        box.KeyPress += CellEditor_KeyPress;
+    }
+
+    private void CellEditor_KeyPress(object? sender, KeyPressEventArgs e) => InputGuards.DigitsOnly(e);
+
+    private void TableRenamePosters_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+    {
+        KeepSingleAnchor(e.RowIndex, e.ColumnIndex);
+        ValidateTable();
+    }
+
+    private void TableRenamePosters_UserDeletedRow(object sender, DataGridViewRowEventArgs e) => ValidateTable();
+
+    private void TableRenamePosters_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+    {
+        if (tableRenamePosters.Rows[e.RowIndex].IsNewRow) return;
+
+        var bounds = new Rectangle(
+            e.RowBounds.Left, e.RowBounds.Top, tableRenamePosters.RowHeadersWidth - 6, e.RowBounds.Height);
+
+        TextRenderer.DrawText(e.Graphics, (e.RowIndex + 1).ToString(), tableRenamePosters.Font,
+            bounds, SystemColors.ControlText, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+    }
+
+    private void KeepSingleAnchor(int rowIndex, int columnIndex)
+    {
+        var row = tableRenamePosters.Rows[rowIndex];
+        if (row.IsNewRow) return;
+
+        if (columnIndex == columnBefore.Index && CellText(row, columnBefore).Trim().Length > 0)
+            row.Cells[columnAfter.Index].Value = null;
+        else if (columnIndex == columnAfter.Index && CellText(row, columnAfter).Trim().Length > 0)
+            row.Cells[columnBefore.Index].Value = null;
+    }
+
+    private void RefreshFolder(bool clearTable = true)
+    {
+        string path = _settings.PostersFolder;
+        PathLabels.Show(fieldPostersFolder, path, "Select the posters folder", Directory.Exists(path));
+
+        ReloadScan();
+        fieldPostersCount.Text = CountText(path);
+
+        if (clearTable)
         {
             tableRenamePosters.Rows.Clear();
-            ValidateTable();
+            _status = null;
         }
 
-        // ===================== События: размер =====================
+        ValidateTable();
+        UpdateIssues();
+        _ = RefreshStatusAsync();
+    }
 
-        private void FieldPostersWidth_KeyPress(object sender, KeyPressEventArgs e) => HandleSizeKey(e);
+    private void ReloadScan()
+    {
+        _scan = ReadScan();
+        tableRenamePosters.Enabled = _scan is { CanEdit: true };
+    }
 
-        private void FieldPostersHeight_KeyPress(object sender, KeyPressEventArgs e) => HandleSizeKey(e);
+    private PosterScan? ReadScan()
+    {
+        string path = _settings.PostersFolder;
+        if (!Directory.Exists(path)) return null;
 
-        private void FieldPostersWidth_TextChanged(object sender, EventArgs e) => OnSideChanged(widthChanged: true);
-
-        private void FieldPostersHeight_TextChanged(object sender, EventArgs e) => OnSideChanged(widthChanged: false);
-
-        private void CheckProportion_CheckedChanged(object sender, EventArgs e)
+        try
         {
-            comboProportions.Enabled = checkProportion.Checked;
-            if (_updating) return;
+            return new PosterFolder(path).Scan();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
-            SyncSides(widthChanged: true); // ширина остаётся, высота пересчитывается
-            UpdateSizeState();
-            StoreSettings();
-            ScheduleStatusRefresh();
+    private string CountText(string path) =>
+        _scan is not null ? $"Posters: {_scan.Count}"
+        : string.IsNullOrEmpty(path) ? "Choose a folder"
+        : "Folder not found";
+
+    private async Task<(T? Result, TimeSpan Elapsed)> RunBusyAsync<T>(Func<T> work) where T : class
+    {
+        var timer = Stopwatch.StartNew();
+        SetBusy(true);
+        try
+        {
+            return (await Task.Run(work), timer.Elapsed);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+            return (null, timer.Elapsed);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        Enabled = !busy;
+        UseWaitCursor = busy;
+
+        if (busy)
+        {
+            fieldPostersToResize.Text = "Working…";
+            fieldPostersToResize.ForeColor = SystemColors.ControlText;
+            fieldPostersToRenumber.Text = "";
+        }
+    }
+
+    private static void ShowError(Exception ex) =>
+        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+    private static void ShowDone(string text, TimeSpan elapsed) =>
+        MessageBox.Show($"{text}\nTime: {elapsed.TotalSeconds:0.0} s", "Done",
+            MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    private static string Describe(NormalizeResult result)
+    {
+        var parts = new List<string>();
+        if (result.ResizedLines.Count > 0) parts.Add($"{result.ResizedLines.Count} resized");
+        if (result.Renames.Count > 0) parts.Add($"{result.Renames.Count} renamed");
+
+        return parts.Count == 0 ? "Nothing to fix" : string.Join(", ", parts);
+    }
+
+    private PlacementTableCheck ValidateTable()
+    {
+        var rows = tableRenamePosters.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
+        var existing = _scan?.Files.Select(f => f.Number).ToHashSet() ?? [];
+
+        var input = rows
+            .Select(r => new PlacementRowInput(
+                CellText(r, columnPoster), CellText(r, columnBefore), CellText(r, columnAfter)))
+            .ToList();
+        var check = PlacementTableValidator.Check(input, existing);
+
+        for (int i = 0; i < rows.Count; i++)
+        {
+            var cells = rows[i].Cells;
+            ApplyCheck(cells[columnPoster.Index], check.Rows[i].Poster);
+            ApplyCheck(cells[columnBefore.Index], check.Rows[i].Before);
+            ApplyCheck(cells[columnAfter.Index], check.Rows[i].After);
         }
 
-        private void ComboProportions_SelectedIndexChanged(object sender, EventArgs e)
+        btnReorder.Enabled = CanReorder(check);
+        btnClear.Enabled = rows.Count > 0;
+        return check;
+    }
+
+    private bool CanReorder(PlacementTableCheck check) =>
+        tableRenamePosters.Enabled && !check.HasErrors && check.Placements.Count > 0;
+
+    private static string CellText(DataGridViewRow row, DataGridViewColumn column) =>
+        Convert.ToString(row.Cells[column.Index].Value) ?? "";
+
+    private static void ApplyCheck(DataGridViewCell cell, CellCheck check)
+    {
+        cell.Style.BackColor = check.State switch
         {
-            if (_updating) return;
+            CellState.Error => Color.LightCoral,
+            CellState.Warning => Color.Khaki,
+            _ => Color.Empty
+        };
+        cell.ToolTipText = check.Message ?? "";
+    }
 
-            SyncSides(widthChanged: true);
-            UpdateSizeState();
-            StoreSettings();
-            ScheduleStatusRefresh();
-        }
+    private PosterSize? SizeFromFields() =>
+        SizeLimits.Parse(fieldPostersWidth.Text) is int width && SizeLimits.Parse(fieldPostersHeight.Text) is int height
+            ? new PosterSize(width, height)
+            : null;
 
-        private void TimerSizeScan_Tick(object sender, EventArgs e)
+    private void HandleSizeKey(KeyPressEventArgs e)
+    {
+        if (e.KeyChar != (char)Keys.Enter)
         {
-            timerSizeScan.Stop();
-            if (_busy) return;
-
-            _ = RefreshStatusAsync();
-        }
-
-        // ===================== События: таблица =====================
-
-        private void TableRenamePosters_EditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)
-        {
-            if (e.Control is not TextBox box) return;
-
-            box.MaxLength = 5;
-            box.ShortcutsEnabled = false; // без вставки из буфера и контекстного меню
-            box.KeyPress -= CellEditor_KeyPress; // редактор один на всю таблицу, подписываемся один раз
-            box.KeyPress += CellEditor_KeyPress;
-        }
-
-        private void CellEditor_KeyPress(object? sender, KeyPressEventArgs e) => InputGuards.DigitsOnly(e);
-
-        private void TableRenamePosters_CellEndEdit(object sender, DataGridViewCellEventArgs e)
-        {
-            KeepSingleAnchor(e.RowIndex, e.ColumnIndex);
-            ValidateTable();
-        }
-
-        private void TableRenamePosters_UserDeletedRow(object sender, DataGridViewRowEventArgs e) => ValidateTable();
-
-        // в строке заполняется одна из ячеек Before или After: новая запись вытесняет парную
-        private void KeepSingleAnchor(int rowIndex, int columnIndex)
-        {
-            var row = tableRenamePosters.Rows[rowIndex];
-            if (row.IsNewRow) return;
-
-            if (columnIndex == columnBefore.Index && CellText(row, columnBefore).Trim().Length > 0)
-                row.Cells[columnAfter.Index].Value = null;
-            else if (columnIndex == columnAfter.Index && CellText(row, columnAfter).Trim().Length > 0)
-                row.Cells[columnBefore.Index].Value = null;
-        }
-
-        // ===================== Папка =====================
-
-        // читает папку и обновляет путь и счётчик.
-        // clearTable = true означает, что содержимое папки поменялось по нашей вине: таблица и результат проверки сбрасываются
-        private void RefreshFolder(bool clearTable = true)
-        {
-            string path = _settings.PostersFolder;
-            bool exists = Directory.Exists(path);
-
-            fieldPostersFolder.Text = path;
-            fieldPostersFolder.ForeColor = exists ? SystemColors.ControlText : Color.Firebrick;
-
-            _scan = exists ? new PosterFolder(path).Scan() : null;
-            fieldPostersCount.Text = _scan is not null
-                ? $"Posters: {_scan.Count}"
-                : string.IsNullOrEmpty(path) ? "Choose a folder" : "Folder not found";
-
-            if (clearTable)
-            {
-                tableRenamePosters.Rows.Clear(); // номера прежней папки больше не годятся
-                _status = null;
-            }
-            tableRenamePosters.Enabled = _scan is { CanEdit: true };
-            ValidateTable();
-            UpdateIssues();
-
-            _ = RefreshStatusAsync(); // размеры и нумерацию считаем в фоне
-        }
-
-        // только читает папку, без тяжёлой фоновой проверки размеров
-        private void ReloadScan()
-        {
-            string path = _settings.PostersFolder;
-            _scan = Directory.Exists(path) ? new PosterFolder(path).Scan() : null;
-            tableRenamePosters.Enabled = _scan is { CanEdit: true };
-        }
-
-        private void SetBusy(bool busy)
-        {
-            _busy = busy;
-            Enabled = !busy; // у дочерних элементов собственное состояние Enabled сохраняется
-            UseWaitCursor = busy;
-
-            if (busy)
-            {
-                fieldPostersToResize.Text = "Working…";
-                fieldPostersToResize.ForeColor = SystemColors.ControlText;
-                fieldPostersToRenumber.Text = "";
-            }
-        }
-
-        private static void ShowError(Exception ex) =>
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-        private static void ShowDone(string text, TimeSpan elapsed) =>
-            MessageBox.Show($"{text}\nTime: {elapsed.TotalSeconds:0.0} s", "Done",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-        // ===================== Таблица Poster | Before | After =====================
-
-        // проверяет все строки, красит ячейки, нумерует строки и решает, доступны ли кнопки «Переставить» и «Очистить»
-        private PlacementTableCheck ValidateTable()
-        {
-            var gridRows = tableRenamePosters.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
-            var existing = _scan?.Files.Select(f => f.Number).ToHashSet() ?? [];
-
-            var input = gridRows
-                .Select(r => new PlacementRowInput(
-                    CellText(r, columnPoster), CellText(r, columnBefore), CellText(r, columnAfter)))
-                .ToList();
-            var check = PlacementTableValidator.Check(input, existing);
-
-            for (int i = 0; i < gridRows.Count; i++)
-            {
-                var row = gridRows[i];
-                ApplyCheck(row.Cells[columnPoster.Index], check.Rows[i].Poster);
-                ApplyCheck(row.Cells[columnBefore.Index], check.Rows[i].Before);
-                ApplyCheck(row.Cells[columnAfter.Index], check.Rows[i].After);
-            }
-
-            btnReorder.Enabled = tableRenamePosters.Enabled && !check.HasErrors && check.Placements.Count > 0;
-            btnClear.Enabled = gridRows.Count > 0; // чистить нечего, пока в таблице нет введённых строк
-            return check;
-        }
-
-        private static string CellText(DataGridViewRow row, DataGridViewColumn column) =>
-            Convert.ToString(row.Cells[column.Index].Value) ?? "";
-
-        // подсказка с причиной показывается при наведении на ячейку
-        private static void ApplyCheck(DataGridViewCell cell, CellCheck check)
-        {
-            cell.Style.BackColor = check.State switch
-            {
-                CellState.Error => Color.LightCoral,
-                CellState.Warning => Color.Khaki,
-                _ => Color.Empty
-            };
-            cell.ToolTipText = check.Message ?? "";
-        }
-
-        // ===================== Размер постеров =====================
-
-        private PosterSize? SizeFromFields() =>
-            ParseSide(fieldPostersWidth.Text) is int width && ParseSide(fieldPostersHeight.Text) is int height
-                ? new PosterSize(width, height)
-                : null;
-
-        private void HandleSizeKey(KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                e.Handled = true; // без звукового сигнала
-
-                // уходим из поля ввода; у отключённого элемента фокус не принимается, поэтому запасной вариант
-                Control next = tableRenamePosters.Enabled ? tableRenamePosters : btnPostersFolder;
-                next.Focus();
-                return;
-            }
-
             InputGuards.DigitsOnly(e);
+            return;
         }
 
-        private void LoadSizeSettings()
-        {
-            _updating = true;
-            try
-            {
-                int index = comboProportions.Items.IndexOf(_settings.Proportion);
-                if (comboProportions.Items.Count > 0)
-                    comboProportions.SelectedIndex = index >= 0 ? index : 0;
+        e.Handled = true;
+        Control next = tableRenamePosters.Enabled ? tableRenamePosters : btnPostersFolder;
+        next.Focus();
+    }
 
-                checkProportion.Checked = _settings.KeepProportion;
-                comboProportions.Enabled = checkProportion.Checked;
-                fieldPostersWidth.Text = _settings.PosterWidth.ToString();
-                fieldPostersHeight.Text = _settings.PosterHeight.ToString();
-            }
-            finally
-            {
-                _updating = false;
-            }
-            UpdateSizeState();
+    private void LoadSizeSettings()
+    {
+        WithoutEvents(() =>
+        {
+            comboProportions.SelectedIndex = Math.Max(comboProportions.Items.IndexOf(_settings.Proportion), 0);
+            checkProportion.Checked = _settings.KeepProportion;
+            comboProportions.Enabled = checkProportion.Checked;
+            fieldPostersWidth.Text = _settings.PosterWidth.ToString();
+            fieldPostersHeight.Text = _settings.PosterHeight.ToString();
+        });
+        UpdateSizeState();
+    }
+
+    private void OnSideChanged(bool widthChanged)
+    {
+        if (_updating) return;
+
+        SyncSides(widthChanged);
+        UpdateSizeState();
+        StoreSettings();
+        ScheduleStatusRefresh();
+    }
+
+    private void SyncSides(bool widthChanged)
+    {
+        if (!checkProportion.Checked) return;
+        if (!AspectRatio.TryParse(comboProportions.SelectedItem as string, out var ratio)) return;
+
+        var source = widthChanged ? fieldPostersWidth : fieldPostersHeight;
+        var target = widthChanged ? fieldPostersHeight : fieldPostersWidth;
+
+        int? side = SizeLimits.Parse(source.Text) is int value ? ratio.Counterpart(value, widthChanged) : null;
+        WithoutEvents(() => target.Text = side?.ToString() ?? "");
+    }
+
+    private void WithoutEvents(Action action)
+    {
+        _updating = true;
+        try { action(); }
+        finally { _updating = false; }
+    }
+
+    private void UpdateSizeState()
+    {
+        bool widthOk = SizeLimits.Parse(fieldPostersWidth.Text) is not null;
+        bool heightOk = SizeLimits.Parse(fieldPostersHeight.Text) is not null;
+        bool linked = checkProportion.Checked;
+
+        fieldPostersWidth.ForeColor = IsBad(fieldPostersWidth.Text, widthOk, heightOk, linked)
+            ? Color.Firebrick : SystemColors.WindowText;
+        fieldPostersHeight.ForeColor = IsBad(fieldPostersHeight.Text, heightOk, widthOk, linked)
+            ? Color.Firebrick : SystemColors.WindowText;
+
+        UpdateIssues();
+    }
+
+    private static bool IsBad(string text, bool selfOk, bool otherOk, bool linked) =>
+        text.Length > 0 && (!selfOk || (linked && !otherOk));
+
+    private void StoreSettings()
+    {
+        if (SizeFromFields() is { } size)
+        {
+            _settings.PosterWidth = size.Width;
+            _settings.PosterHeight = size.Height;
         }
 
-        private void OnSideChanged(bool widthChanged)
+        _settings.KeepProportion = checkProportion.Checked;
+        if (comboProportions.SelectedItem is string proportion)
+            _settings.Proportion = proportion;
+    }
+
+    private void ScheduleStatusRefresh()
+    {
+        timerSizeScan.Stop();
+        timerSizeScan.Start();
+    }
+
+    private async Task RefreshStatusAsync()
+    {
+        int requestId = ++_statusRequestId;
+        string path = _settings.PostersFolder;
+
+        if (!Directory.Exists(path) || SizeFromFields() is not PosterSize size)
         {
-            if (_updating) return;
-
-            SyncSides(widthChanged);
-            UpdateSizeState();
-            StoreSettings();
-            ScheduleStatusRefresh();
-        }
-
-        // второе поле считается из того, которое меняет пользователь
-        private void SyncSides(bool widthChanged)
-        {
-            if (!checkProportion.Checked) return;
-            if (!AspectRatio.TryParse(comboProportions.SelectedItem as string, out var ratio)) return;
-
-            var source = widthChanged ? fieldPostersWidth : fieldPostersHeight;
-            var target = widthChanged ? fieldPostersHeight : fieldPostersWidth;
-
-            string result = "";
-            if (ParseSide(source.Text) is int value)
-            {
-                int computed = widthChanged ? ratio.HeightFor(value) : ratio.WidthFor(value);
-                if (SizeLimits.IsValid(computed))
-                    result = computed.ToString();
-            }
-
-            SetText(target, result);
-        }
-
-        // без этого пересчёт второго поля снова запустил бы пересчёт первого
-        private void SetText(TextBox box, string text)
-        {
-            _updating = true;
-            try { box.Text = text; }
-            finally { _updating = false; }
-        }
-
-        // подсветка полей размера
-        private void UpdateSizeState()
-        {
-            bool widthOk = ParseSide(fieldPostersWidth.Text) is not null;
-            bool heightOk = ParseSide(fieldPostersHeight.Text) is not null;
-            bool linked = checkProportion.Checked;
-
-            fieldPostersWidth.ForeColor = IsBad(fieldPostersWidth.Text, widthOk, heightOk, linked)
-                ? Color.Firebrick : SystemColors.WindowText;
-            fieldPostersHeight.ForeColor = IsBad(fieldPostersHeight.Text, heightOk, widthOk, linked)
-                ? Color.Firebrick : SystemColors.WindowText;
-
+            _status = null;
             UpdateIssues();
+            return;
         }
 
-        // красным: значение вне 1..10000, либо пропорция включена, а второе поле не удалось посчитать
-        private static bool IsBad(string text, bool selfOk, bool otherOk, bool linked) =>
-            text.Length > 0 && (!selfOk || (linked && !otherOk));
-
-        // обновляет объект настроек в памяти; некорректные значения не записываются
-        private void StoreSettings()
+        NormalizeStatus? status;
+        try
         {
-            if (SizeFromFields() is { } size)
-            {
-                _settings.PosterWidth = size.Width;
-                _settings.PosterHeight = size.Height;
-            }
-
-            _settings.KeepProportion = checkProportion.Checked;
-            if (comboProportions.SelectedItem is string proportion)
-                _settings.Proportion = proportion;
+            status = await Task.Run(() => new PosterNormalizer(path).Inspect(size));
         }
-
-        private static int? ParseSide(string text) =>
-            int.TryParse(text, out int value) && SizeLimits.IsValid(value) ? value : null;
-
-        // ===================== Что нужно исправить =====================
-
-        // пересчёт после паузы в вводе, а не на каждую цифру
-        private void ScheduleStatusRefresh()
+        catch (Exception)
         {
-            timerSizeScan.Stop();
-            timerSizeScan.Start();
+            status = null;
         }
 
-        // читает размеры и считает нумерацию в фоне, чтобы окно не замирало
-        private async Task RefreshStatusAsync()
+        if (requestId != _statusRequestId || IsDisposed) return;
+
+        _status = status;
+        UpdateIssues();
+    }
+
+    private void UpdateIssues()
+    {
+        if (_busy) return;
+
+        if (SizeFromFields() is null)
         {
-            int version = ++_statusVersion;
-            string path = _settings.PostersFolder;
-
-            if (!Directory.Exists(path) || SizeFromFields() is not PosterSize size)
-            {
-                _status = null;
-                UpdateIssues();
-                return;
-            }
-
-            NormalizeStatus? status;
-            try
-            {
-                status = await Task.Run(() => new PosterNormalizer(path).Inspect(size));
-            }
-            catch (Exception)
-            {
-                status = null; // папка могла исчезнуть во время чтения
-            }
-
-            // пока считали, мог появиться более свежий запрос или закрыться окно
-            if (version != _statusVersion || IsDisposed) return;
-
-            _status = status;
-            UpdateIssues();
+            ShowIssues("Invalid size", resizeProblem: true, renumber: "", renumberProblem: false, canFix: false);
+            return;
         }
 
-        // единственное место, где пишутся подписи внизу и включается кнопка-палочка
-        private void UpdateIssues()
+        var resize = new List<string>();
+        string renumber = "";
+        bool resizeProblem = false;
+
+        if (_status is { } status)
         {
-            if (_busy) return; // во время операции подписи показывают «Working…»
-
-            if (SizeFromFields() is null)
+            if (status.ToResize > 0) resize.Add($"To resize: {status.ToResize}");
+            if (status.Unreadable > 0)
             {
-                ShowIssues("Invalid size", resizeProblem: true, renumber: "", renumberProblem: false, canFix: false);
-                return;
+                resize.Add($"Unreadable: {status.Unreadable}");
+                resizeProblem = true;
             }
-
-            var resize = new List<string>();
-            string renumber = "";
-            bool resizeProblem = false;
-
-            if (_status is { } status)
-            {
-                if (status.ToResize > 0) resize.Add($"To resize: {status.ToResize}");
-                if (status.Unreadable > 0) { resize.Add($"Unreadable: {status.Unreadable}"); resizeProblem = true; }
-                if (status.ToRenumber > 0) renumber = $"To renumber: {status.ToRenumber}";
-            }
-
-            // красным: перестановка заблокирована, пока палочка не пронумерует папку заново
-            bool blocked = _scan is { CanEdit: false };
-
-            ShowIssues(string.Join(" · ", resize), resizeProblem, renumber, blocked,
-                       canFix: _status is { NeedsFix: true });
+            if (status.ToRenumber > 0) renumber = $"To renumber: {status.ToRenumber}";
         }
 
-        private void ShowIssues(string resize, bool resizeProblem, string renumber, bool renumberProblem, bool canFix)
-        {
-            fieldPostersToResize.Text = resize;
-            fieldPostersToResize.ForeColor = resizeProblem ? Color.Firebrick : SystemColors.ControlText;
-            fieldPostersToRenumber.Text = renumber;
-            fieldPostersToRenumber.ForeColor = renumberProblem ? Color.Firebrick : SystemColors.ControlText;
-            btnNormalize.Enabled = canFix;
-        }
+        bool renumberBlocked = _scan is { CanEdit: false };
+        ShowIssues(string.Join(" · ", resize), resizeProblem, renumber, renumberBlocked,
+            canFix: _status is { NeedsFix: true });
+    }
 
-        // номер строки в заголовке: строки выполняются сверху вниз, поэтому порядок должен быть виден
-        private void TableRenamePosters_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
-        {
-            if (tableRenamePosters.Rows[e.RowIndex].IsNewRow) return;
-
-            var bounds = new Rectangle(
-                e.RowBounds.Left, e.RowBounds.Top, tableRenamePosters.RowHeadersWidth - 6, e.RowBounds.Height);
-
-            TextRenderer.DrawText(e.Graphics, (e.RowIndex + 1).ToString(), tableRenamePosters.Font,
-                bounds, SystemColors.ControlText, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
-        }
+    private void ShowIssues(string resize, bool resizeProblem, string renumber, bool renumberProblem, bool canFix)
+    {
+        fieldPostersToResize.Text = resize;
+        fieldPostersToResize.ForeColor = resizeProblem ? Color.Firebrick : SystemColors.ControlText;
+        fieldPostersToRenumber.Text = renumber;
+        fieldPostersToRenumber.ForeColor = renumberProblem ? Color.Firebrick : SystemColors.ControlText;
+        btnNormalize.Enabled = canFix;
     }
 }

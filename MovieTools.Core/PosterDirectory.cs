@@ -1,0 +1,11 @@
+﻿namespace MovieTools.Core;
+
+internal static class PosterDirectory
+{
+    private const string Extension = ".jpg";
+
+    public static IEnumerable<string> EnumerateJpgNames(string folder) =>
+        Directory.EnumerateFiles(folder)
+            .Select(path => Path.GetFileName(path)!)
+            .Where(name => name.EndsWith(Extension, StringComparison.OrdinalIgnoreCase));
+}

@@ -2,7 +2,6 @@
 
 namespace MovieTools.Core;
 
-/// <summary>Текст трёх ячеек строки таблицы как есть.</summary>
 public record PlacementRowInput(string? Poster, string? Before, string? After);
 
 public record PlacementRowCheck(CellCheck Poster, CellCheck Before, CellCheck After);
@@ -18,97 +17,64 @@ public static class PlacementTableValidator
 {
     public static PlacementTableCheck Check(IReadOnlyList<PlacementRowInput> rows, IReadOnlySet<int> existingNumbers)
     {
-        int n = rows.Count;
-        var poster = Enumerable.Repeat(CellCheck.Valid, n).ToArray();
-        var before = Enumerable.Repeat(CellCheck.Valid, n).ToArray();
-        var after = Enumerable.Repeat(CellCheck.Valid, n).ToArray();
-        var parsed = new PosterPlacement?[n]; // заполняется только для строк без ошибок
+        RowCells[] cells = [.. rows.Select(_ => new RowCells())];
+        var parsed = new PosterPlacement?[rows.Count];
 
-        // 1. каждая строка отдельно
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < rows.Count; i++)
+            parsed[i] = ParseRow(rows[i], existingNumbers, cells[i]);
+
+        var valid = Enumerable.Range(0, rows.Count).Where(i => parsed[i] is not null).ToList();
+        WarnAboutDuplicateRows(valid, parsed, cells);
+        WarnAboutRepeatedPosters(valid, parsed, cells);
+        WarnAboutMovedAnchors(valid, parsed, cells);
+
+        return new PlacementTableCheck(
+            [.. cells.Select(c => new PlacementRowCheck(c.Poster, c.Before, c.After))],
+            [.. valid.Select(i => parsed[i]!)]);
+    }
+
+    private static PosterPlacement? ParseRow(PlacementRowInput input, IReadOnlySet<int> existing, RowCells cells)
+    {
+        string posterText = input.Poster?.Trim() ?? "";
+        string beforeText = input.Before?.Trim() ?? "";
+        string afterText = input.After?.Trim() ?? "";
+        if (posterText.Length == 0 && beforeText.Length == 0 && afterText.Length == 0) return null;
+
+        int? poster;
+        (poster, cells.Poster) = ParseCell(posterText, existing);
+
+        int? anchor = null;
+        var place = Placement.Before;
+
+        if (beforeText.Length > 0 && afterText.Length > 0)
         {
-            string posterText = rows[i].Poster?.Trim() ?? "";
-            string beforeText = rows[i].Before?.Trim() ?? "";
-            string afterText = rows[i].After?.Trim() ?? "";
-            if (posterText.Length == 0 && beforeText.Length == 0 && afterText.Length == 0) continue; // пустая строка
-
-            int? posterValue;
-            (posterValue, poster[i]) = ParseCell(posterText, existingNumbers);
-
-            int? anchorValue = null;
-            var place = Placement.Before;
-
-            if (beforeText.Length > 0 && afterText.Length > 0)
-            {
-                before[i] = after[i] = new CellCheck(CellState.Error, "Fill only one: Before or After.");
-            }
-            else if (beforeText.Length == 0 && afterText.Length == 0)
-            {
-                before[i] = after[i] = new CellCheck(CellState.Error, "Fill Before or After.");
-            }
-            else if (beforeText.Length > 0)
-            {
-                (anchorValue, before[i]) = ParseCell(beforeText, existingNumbers);
-            }
-            else
-            {
-                place = Placement.After;
-                (anchorValue, after[i]) = ParseCell(afterText, existingNumbers);
-            }
-
-            if (posterValue is not int p || anchorValue is not int a) continue;
-
-            if (p == a)
-            {
-                var itself = new CellCheck(CellState.Error, "A poster cannot be placed next to itself.");
-                if (place == Placement.Before) before[i] = itself; else after[i] = itself;
-                continue;
-            }
-
-            parsed[i] = new PosterPlacement(p, place, a);
+            cells.Before = cells.After = new CellCheck(CellState.Error, "Fill only one: Before or After.");
+        }
+        else if (beforeText.Length == 0 && afterText.Length == 0)
+        {
+            cells.Before = cells.After = new CellCheck(CellState.Error, "Fill Before or After.");
+        }
+        else if (beforeText.Length > 0)
+        {
+            (anchor, cells.Before) = ParseCell(beforeText, existing);
+        }
+        else
+        {
+            place = Placement.After;
+            (anchor, cells.After) = ParseCell(afterText, existing);
         }
 
-        var valid = Enumerable.Range(0, n).Where(i => parsed[i] is not null).ToList();
+        if (poster is not int posterNumber || anchor is not int anchorNumber) return null;
 
-        // жёлтое: полностью одинаковые строки подсвечиваются целиком
-        foreach (var group in valid.GroupBy(i => parsed[i]!).Where(g => g.Count() > 1))
+        if (posterNumber == anchorNumber)
         {
-            foreach (int i in group)
-            {
-                poster[i] = Raise(poster[i], CellState.Warning, "Duplicate row.");
-                before[i] = Raise(before[i], CellState.Warning, "Duplicate row.");
-                after[i] = Raise(after[i], CellState.Warning, "Duplicate row.");
-            }
+            var itself = new CellCheck(CellState.Error, "A poster cannot be placed next to itself.");
+            if (place == Placement.Before) cells.Before = itself;
+            else cells.After = itself;
+            return null;
         }
 
-        // 2. жёлтое: постер переносится в нескольких строках, побеждает последняя
-        foreach (var group in valid.GroupBy(i => parsed[i]!.Poster).Where(g => g.Count() > 1))
-        {
-            int last = group.Max();
-            foreach (int i in group.Where(i => i != last))
-                poster[i] = Raise(poster[i], CellState.Warning,
-                    $"Poster {group.Key} is moved again in row {last + 1}; the last move wins.");
-        }
-
-        // 3. жёлтое: поздняя строка двигает постер, рядом с которым ранее ставили другой
-        foreach (int j in valid)
-        {
-            foreach (int i in valid.Where(i => i < j && parsed[i]!.Anchor == parsed[j]!.Poster))
-            {
-                var early = parsed[i]!;
-                poster[j] = Raise(poster[j], CellState.Warning,
-                    $"Row {i + 1} put {early.Poster} next to {early.Anchor}. Moving {early.Anchor} " +
-                    $"leaves {early.Poster} behind. To move both, put this row first.");
-                break;
-            }
-        }
-
-        var checks = Enumerable.Range(0, n)
-            .Select(i => new PlacementRowCheck(poster[i], before[i], after[i]))
-            .ToList();
-        var placements = valid.Select(i => parsed[i]!).ToList();
-
-        return new PlacementTableCheck(checks, placements);
+        return new PosterPlacement(posterNumber, place, anchorNumber);
     }
 
     private static (int? Value, CellCheck Check) ParseCell(string text, IReadOnlySet<int> existing)
@@ -125,7 +91,55 @@ public static class PlacementTableValidator
         return (value, CellCheck.Valid);
     }
 
-    // более серьёзное состояние вытесняет менее серьёзное, наоборот нет
+    private static void WarnAboutDuplicateRows(List<int> valid, PosterPlacement?[] parsed, RowCells[] cells)
+    {
+        foreach (var group in valid.GroupBy(i => parsed[i]!).Where(g => g.Count() > 1))
+        {
+            foreach (int row in group)
+            {
+                cells[row].Poster = Raise(cells[row].Poster, CellState.Warning, "Duplicate row.");
+                cells[row].Before = Raise(cells[row].Before, CellState.Warning, "Duplicate row.");
+                cells[row].After = Raise(cells[row].After, CellState.Warning, "Duplicate row.");
+            }
+        }
+    }
+
+    private static void WarnAboutRepeatedPosters(List<int> valid, PosterPlacement?[] parsed, RowCells[] cells)
+    {
+        foreach (var group in valid.GroupBy(i => parsed[i]!.Poster).Where(g => g.Count() > 1))
+        {
+            int last = group.Max();
+            foreach (int row in group.Where(i => i != last))
+                cells[row].Poster = Raise(cells[row].Poster, CellState.Warning,
+                    $"Poster {group.Key} is moved again in row {last + 1}; the last move wins.");
+        }
+    }
+
+    private static void WarnAboutMovedAnchors(List<int> valid, PosterPlacement?[] parsed, RowCells[] cells)
+    {
+        foreach (int row in valid)
+        {
+            int moved = parsed[row]!.Poster;
+            int? earlierRow = valid
+                .Where(i => i < row && parsed[i]!.Anchor == moved)
+                .Select(i => (int?)i)
+                .FirstOrDefault();
+            if (earlierRow is not int earlier) continue;
+
+            var placement = parsed[earlier]!;
+            cells[row].Poster = Raise(cells[row].Poster, CellState.Warning,
+                $"Row {earlier + 1} put {placement.Poster} next to {placement.Anchor}. Moving {placement.Anchor} " +
+                $"leaves {placement.Poster} behind. To move both, put this row first.");
+        }
+    }
+
     private static CellCheck Raise(CellCheck current, CellState state, string message) =>
         state > current.State ? new CellCheck(state, message) : current;
+
+    private sealed class RowCells
+    {
+        public CellCheck Poster { get; set; } = CellCheck.Valid;
+        public CellCheck Before { get; set; } = CellCheck.Valid;
+        public CellCheck After { get; set; } = CellCheck.Valid;
+    }
 }

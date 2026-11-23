@@ -9,34 +9,26 @@ public class SettingsService(string? filePath = null)
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping // кириллица в путях читаема
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
     public string FilePath { get; } = filePath ?? Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "MovieTools", "settings.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MovieTools", "settings.json");
 
     public AppSettings Load()
     {
         if (!File.Exists(FilePath))
-        {
-            var defaults = new AppSettings();
-            Save(defaults);
-            return defaults;
-        }
+            return CreateDefaults();
 
         try
         {
-            return JsonSerializer.Deserialize<AppSettings>(
-                File.ReadAllText(FilePath, Encoding.UTF8), Options) ?? new AppSettings();
+            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath, Encoding.UTF8), Options)
+                ?? new AppSettings();
         }
         catch (JsonException)
         {
-            // файл испорчен вручную: оставляем его копию и начинаем с умолчаний
             File.Move(FilePath, FilePath + ".bad", overwrite: true);
-            var defaults = new AppSettings();
-            Save(defaults);
-            return defaults;
+            return CreateDefaults();
         }
     }
 
@@ -44,9 +36,15 @@ public class SettingsService(string? filePath = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
 
-        // сначала временный файл, потом замена: сбой посреди записи не испортит настройки
-        var tmp = FilePath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(settings, Options), new UTF8Encoding(false));
-        File.Move(tmp, FilePath, overwrite: true);
+        var temp = FilePath + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(settings, Options), new UTF8Encoding(false));
+        File.Move(temp, FilePath, overwrite: true);
+    }
+
+    private AppSettings CreateDefaults()
+    {
+        var defaults = new AppSettings();
+        Save(defaults);
+        return defaults;
     }
 }

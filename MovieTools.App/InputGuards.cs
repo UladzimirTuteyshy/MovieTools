@@ -1,12 +1,10 @@
-﻿namespace MovieTools.App
+﻿namespace MovieTools.App;
+
+internal static class InputGuards
 {
-    internal static class InputGuards
+    public static void DigitsOnly(KeyPressEventArgs e)
     {
-        // пропускает только цифры и управляющие клавиши (Backspace и т.д.)
-        public static void DigitsOnly(KeyPressEventArgs e)
-        {
-            if (!char.IsControl(e.KeyChar) && !char.IsAsciiDigit(e.KeyChar))
-                e.Handled = true;
-        }
+        if (!char.IsControl(e.KeyChar) && !char.IsAsciiDigit(e.KeyChar))
+            e.Handled = true;
     }
 }

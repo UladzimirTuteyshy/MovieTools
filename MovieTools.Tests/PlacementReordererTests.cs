@@ -7,14 +7,16 @@ public class PlacementReordererTests
 {
     private static int[] Seq(int from, int to) => [.. Enumerable.Range(from, to - from + 1)];
 
-    private static List<PosterFile> Files(params int[] numbers) =>
-        [.. numbers.Select(n => new PosterFile(n, $"f_{n}.jpg"))];
+    private static PosterFile Poster(int number) => new(number, $"f_{number}.jpg");
+
+    private static List<PosterFile> Files(params int[] numbers) => [.. numbers.Select(Poster)];
+
+    private static string[] Names(params int[] numbers) => [.. numbers.Select(n => Poster(n).FileName)];
 
     private static PosterPlacement Before(int poster, int anchor) => new(poster, Placement.Before, anchor);
 
     private static PosterPlacement After(int poster, int anchor) => new(poster, Placement.After, anchor);
 
-    // порядок исходных номеров после перестановки, строкой "1,4,5,..."
     private static string Order(int[] numbers, params PosterPlacement[] rows) =>
         string.Join(",", PlacementReorderer.Reorder(Files(numbers), rows).Select(f => f.Number));
 
@@ -88,25 +90,9 @@ public class PlacementReordererTests
             PlacementReorderer.Reorder([new PosterFile(1, "a.jpg"), new PosterFile(1, "b.jpg")], [After(1, 2)]));
 
     [Test]
-    public void Plan_RenamesOnlyAffectedRange()
-    {
-        var renames = PlacementReorderer.Plan(Files(Seq(1, 10)), [After(6, 8)]);
-
-        Assert.That(renames.Select(r => r.Old.Number), Is.EquivalentTo([6, 7, 8]));
-    }
-
-    [Test]
-    public void Plan_UserExample_RenamesNineFiles()
-    {
-        var renames = PlacementReorderer.Plan(Files(Seq(1, 15)),
-            [Before(3, 8), Before(2, 3), After(14, 12), After(13, 15)]);
-
-        Assert.That(renames.Select(r => r.Old.Number), Is.EquivalentTo([2, 3, 4, 5, 6, 7, 13, 14, 15]));
-    }
-
-    [Test]
-    public void Plan_NoChange_IsEmpty() =>
-        Assert.That(PlacementReorderer.Plan(Files(Seq(1, 5)), [After(3, 2)]), Is.Empty);
+    public void DuplicateTails_Throws() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            PlacementReorderer.Reorder([new PosterFile(1, "a.jpg"), new PosterFile(2, "A.jpg")], [After(1, 2)]));
 
     [Test]
     public void Reorder_DoesNotModifyInput()
@@ -117,4 +103,30 @@ public class PlacementReordererTests
 
         Assert.That(files.Select(f => f.Number), Is.EqualTo([1, 2, 3, 4, 5]));
     }
+
+    [Test]
+    public void Plan_RenamesOnlyAffectedRange() =>
+        Assert.That(PlacementReorderer.Plan(Files(Seq(1, 10)), [After(6, 8)]).Select(r => r.OldName),
+            Is.EquivalentTo(Names(6, 7, 8)));
+
+    [Test]
+    public void Plan_MapsEachFileToItsNewNumber() =>
+        Assert.That(PlacementReorderer.Plan(Files(Seq(1, 10)), [After(6, 8)]),
+            Is.EqualTo(
+            [
+                new FileRename("0007-f_7.jpg", "0006-f_7.jpg"),
+                new FileRename("0008-f_8.jpg", "0007-f_8.jpg"),
+                new FileRename("0006-f_6.jpg", "0008-f_6.jpg"),
+            ]));
+
+    [Test]
+    public void Plan_UserExample_RenamesNineFiles() =>
+        Assert.That(
+            PlacementReorderer.Plan(Files(Seq(1, 15)),
+                [Before(3, 8), Before(2, 3), After(14, 12), After(13, 15)]).Select(r => r.OldName),
+            Is.EquivalentTo(Names(2, 3, 4, 5, 6, 7, 13, 14, 15)));
+
+    [Test]
+    public void Plan_NoChange_IsEmpty() =>
+        Assert.That(PlacementReorderer.Plan(Files(Seq(1, 5)), [After(3, 2)]), Is.Empty);
 }

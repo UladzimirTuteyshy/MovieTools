@@ -10,7 +10,7 @@ public static class OrphanMatcher
             .GroupBy(Key)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        return scan.Orphans.Select(file =>
+        return [.. scan.Orphans.Select(file =>
         {
             var key = Key(file);
 
@@ -22,12 +22,13 @@ public static class OrphanMatcher
                 return new OrphanMatch(file, found);
 
             return new OrphanMatch(file, []);
-        }).ToList();
+        })];
     }
 
-    private static string Key(string s) =>
-        new(s.ToLowerInvariant()
+    private static string Key(string s)
+    {
+        return new([.. s.ToLowerInvariant()
             .Replace('ё', 'е')
-            .Where(char.IsLetterOrDigit)
-            .ToArray());
+            .Where(char.IsLetterOrDigit)]);
+    }
 }

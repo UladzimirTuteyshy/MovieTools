@@ -12,10 +12,10 @@ public record AspectRatio(int Width, int Height)
         var parts = text?.Split(':');
         if (parts is not { Length: 2 }) return false;
 
-        if (!int.TryParse(parts[0], out int w) || !int.TryParse(parts[1], out int h)) return false;
-        if (w < 1 || h < 1) return false;
+        if (!int.TryParse(parts[0], out int width) || !int.TryParse(parts[1], out int height)) return false;
+        if (width < 1 || height < 1) return false;
 
-        ratio = new AspectRatio(w, h);
+        ratio = new AspectRatio(width, height);
         return true;
     }
 
@@ -24,4 +24,10 @@ public record AspectRatio(int Width, int Height)
 
     public int WidthFor(int height) =>
         (int)Math.Round(height * (double)Width / Height, MidpointRounding.AwayFromZero);
+
+    public int? Counterpart(int side, bool sideIsWidth)
+    {
+        int other = sideIsWidth ? HeightFor(side) : WidthFor(side);
+        return SizeLimits.IsValid(other) ? other : null;
+    }
 }

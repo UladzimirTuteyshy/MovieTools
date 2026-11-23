@@ -6,47 +6,45 @@ public record MovieEntry(string Kind, string Id, string Original, string Year);
 
 public class MovieRepository(string xlsxPath)
 {
-    private readonly string _xlsxPath = xlsxPath;
+    private const string FilmsTable = "Table_Films";
+    private const string SeriesTable = "Table_Series";
 
     public List<MovieEntry> GetEntries()
     {
-        using var stream = new FileStream(
-            _xlsxPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var wb = new XLWorkbook(stream);
+        using var stream = new FileStream(xlsxPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var workbook = new XLWorkbook(stream);
 
-        return [.. ReadTable(wb, "Table_Films", "f"),
-                .. ReadTable(wb, "Table_Series", "s")];
+        return [.. ReadTable(workbook, FilmsTable, "f"), .. ReadTable(workbook, SeriesTable, "s")];
     }
 
     public List<string> GetAllIds() => [.. GetEntries().Select(e => e.Id)];
 
-    private static List<MovieEntry> ReadTable(XLWorkbook wb, string tableName, string kind)
+    private static List<MovieEntry> ReadTable(XLWorkbook workbook, string tableName, string kind)
     {
-        var table = wb.Worksheets
-            .SelectMany(ws => ws.Tables)
-            .First(t => t.Name == tableName);
+        var table = workbook.Worksheets
+            .SelectMany(sheet => sheet.Tables)
+            .FirstOrDefault(t => t.Name == tableName)
+            ?? throw new InvalidOperationException($"The workbook has no table {tableName}.");
 
-        int idCol = FindColumn(table, "🆔");
-        int originalCol = FindColumn(table, "[Original]");
-        int yearCol = FindColumn(table, "🗓");
+        int idColumn = FindColumn(table, "🆔");
+        int originalColumn = FindColumn(table, "[Original]");
+        int yearColumn = FindColumn(table, "🗓");
 
         return [.. table.DataRange.Rows()
-            .Select(r => new MovieEntry(
+            .Select(row => new MovieEntry(
                 kind,
-                r.Cell(idCol).GetString().Trim(),
-                r.Cell(originalCol).GetString().Trim(),
-                r.Cell(yearCol).GetString().Trim()))
-            .Where(e => e.Id.Length > 0)];
+                row.Cell(idColumn).GetString().Trim(),
+                row.Cell(originalColumn).GetString().Trim(),
+                row.Cell(yearColumn).GetString().Trim()))
+            .Where(entry => entry.Id.Length > 0)];
     }
 
-    // Сравнение без невидимого символа U+FE0F, который Excel добавляет к некоторым эмодзи
     private static int FindColumn(IXLTable table, string header)
     {
-        static string Clean(string s) => s.Replace("\uFE0F", "").Trim();
+        static string Clean(string text) => text.Replace("\uFE0F", "").Trim();
 
         var field = table.Fields.FirstOrDefault(f => Clean(f.Name) == Clean(header))
-            ?? throw new InvalidOperationException(
-                $"В таблице {table.Name} нет столбца «{header}»");
+            ?? throw new InvalidOperationException($"Table {table.Name} has no column \"{header}\".");
 
         return field.Index + 1;
     }

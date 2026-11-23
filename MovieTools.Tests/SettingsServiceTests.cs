@@ -1,32 +1,23 @@
 ﻿using MovieTools.Core;
 using NUnit.Framework;
-using Path = System.IO.Path;
 
 namespace MovieTools.Tests;
 
-public class SettingsServiceTests
+public class SettingsServiceTests : TempDirTests
 {
-    private string _dir = "";
-    private string SettingsPath => Path.Combine(_dir, "settings.json");
-
-    [SetUp]
-    public void SetUp()
-    {
-        _dir = Path.Combine(Path.GetTempPath(), "MovieTools_" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_dir);
-    }
-
-    [TearDown]
-    public void TearDown() => Directory.Delete(_dir, true);
+    private string SettingsPath => PathOf("settings.json");
 
     [Test]
     public void Load_NoFile_CreatesDefaults()
     {
         var settings = new SettingsService(SettingsPath).Load();
 
-        Assert.That(settings.PosterWidth, Is.EqualTo(1000));
-        Assert.That(settings.PosterHeight, Is.EqualTo(1500));
-        Assert.That(File.Exists(SettingsPath), Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.PosterWidth, Is.EqualTo(1000));
+            Assert.That(settings.PosterHeight, Is.EqualTo(1500));
+            Assert.That(File.Exists(SettingsPath), Is.True);
+        }
     }
 
     [Test]
@@ -36,12 +27,17 @@ public class SettingsServiceTests
         var settings = service.Load();
         settings.PostersFolder = @"D:\Фильмы\Постеры";
         settings.PosterWidth = 800;
+        settings.MovieLogPath = @"D:\Collections\Movies\movie_log.xlsx";
         service.Save(settings);
 
         var loaded = new SettingsService(SettingsPath).Load();
 
-        Assert.That(loaded.PostersFolder, Is.EqualTo(@"D:\Фильмы\Постеры"));
-        Assert.That(loaded.PosterWidth, Is.EqualTo(800));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(loaded.PostersFolder, Is.EqualTo(@"D:\Фильмы\Постеры"));
+            Assert.That(loaded.MovieLogPath, Is.EqualTo(@"D:\Collections\Movies\movie_log.xlsx"));
+            Assert.That(loaded.PosterWidth, Is.EqualTo(800));
+        }
     }
 
     [Test]
@@ -51,8 +47,20 @@ public class SettingsServiceTests
 
         var settings = new SettingsService(SettingsPath).Load();
 
-        Assert.That(settings.PosterWidth, Is.EqualTo(1000));
-        Assert.That(File.Exists(SettingsPath + ".bad"), Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.PosterWidth, Is.EqualTo(1000));
+            Assert.That(File.ReadAllText(SettingsPath + ".bad"), Is.EqualTo("{ not json"));
+        }
+    }
+
+    [Test]
+    public void Load_BrokenFile_ReplacesItWithDefaults()
+    {
+        File.WriteAllText(SettingsPath, "{ not json");
+        new SettingsService(SettingsPath).Load();
+
+        Assert.That(new SettingsService(SettingsPath).Load().PosterHeight, Is.EqualTo(1500));
     }
 
     [Test]
@@ -62,8 +70,11 @@ public class SettingsServiceTests
 
         var settings = new SettingsService(SettingsPath).Load();
 
-        Assert.That(settings.PosterWidth, Is.EqualTo(500));
-        Assert.That(settings.PosterHeight, Is.EqualTo(1500));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.PosterWidth, Is.EqualTo(500));
+            Assert.That(settings.PosterHeight, Is.EqualTo(1500));
+        }
     }
 
     [Test]
@@ -71,7 +82,16 @@ public class SettingsServiceTests
     {
         new SettingsService(SettingsPath).Save(new AppSettings());
 
-        Assert.That(Directory.GetFiles(_dir).Select(p => Path.GetFileName(p)),
-            Is.EqualTo(new[] { "settings.json" }));
+        Assert.That(FileNames(), Is.EqualTo(["settings.json"]));
+    }
+
+    [Test]
+    public void Save_CreatesMissingDirectory()
+    {
+        var path = PathOf(Path.Combine("nested", "settings.json"));
+
+        new SettingsService(path).Save(new AppSettings());
+
+        Assert.That(File.Exists(path), Is.True);
     }
 }
