@@ -75,6 +75,7 @@
             btnSoundtracksFolder.Name = "btnSoundtracksFolder";
             btnSoundtracksFolder.Size = new Size(30, 30);
             btnSoundtracksFolder.TabIndex = 1;
+            btnSoundtracksFolder.TabStop = false;
             btnSoundtracksFolder.UseVisualStyleBackColor = true;
             // 
             // btnSoundtracksCreate
@@ -86,6 +87,7 @@
             btnSoundtracksCreate.Name = "btnSoundtracksCreate";
             btnSoundtracksCreate.Size = new Size(94, 29);
             btnSoundtracksCreate.TabIndex = 19;
+            btnSoundtracksCreate.TabStop = false;
             btnSoundtracksCreate.Text = "iconButton1";
             btnSoundtracksCreate.UseVisualStyleBackColor = true;
             // 
@@ -116,6 +118,7 @@
             btnSoundtracksAdd.Name = "btnSoundtracksAdd";
             btnSoundtracksAdd.Size = new Size(94, 29);
             btnSoundtracksAdd.TabIndex = 16;
+            btnSoundtracksAdd.TabStop = false;
             btnSoundtracksAdd.Text = "iconButton1";
             btnSoundtracksAdd.UseVisualStyleBackColor = true;
             // 
@@ -126,6 +129,7 @@
             comboSoundtracksIds.Name = "comboSoundtracksIds";
             comboSoundtracksIds.Size = new Size(151, 29);
             comboSoundtracksIds.TabIndex = 15;
+            comboSoundtracksIds.TabStop = false;
             // 
             // checkSoundtracksAll
             // 
@@ -134,6 +138,7 @@
             checkSoundtracksAll.Name = "checkSoundtracksAll";
             checkSoundtracksAll.Size = new Size(126, 25);
             checkSoundtracksAll.TabIndex = 14;
+            checkSoundtracksAll.TabStop = false;
             checkSoundtracksAll.Text = "checkBox1";
             checkSoundtracksAll.UseVisualStyleBackColor = true;
             // 

@@ -107,6 +107,7 @@
             btnPostersFolder.Name = "btnPostersFolder";
             btnPostersFolder.Size = new Size(30, 28);
             btnPostersFolder.TabIndex = 1;
+            btnPostersFolder.TabStop = false;
             toolTipHints.SetToolTip(btnPostersFolder, "Choose the posters folder");
             btnPostersFolder.UseVisualStyleBackColor = false;
             btnPostersFolder.Click += BtnPostersFolder_Click;
@@ -201,6 +202,7 @@
             comboProportions.Name = "comboProportions";
             comboProportions.Size = new Size(145, 29);
             comboProportions.TabIndex = 3;
+            comboProportions.TabStop = false;
             comboProportions.SelectedIndexChanged += ComboProportions_SelectedIndexChanged;
             // 
             // checkProportion
@@ -211,6 +213,7 @@
             checkProportion.Name = "checkProportion";
             checkProportion.Size = new Size(145, 28);
             checkProportion.TabIndex = 2;
+            checkProportion.TabStop = false;
             checkProportion.Text = "Proportion";
             checkProportion.UseVisualStyleBackColor = true;
             checkProportion.CheckedChanged += CheckProportion_CheckedChanged;
@@ -290,6 +293,7 @@
             btnReorder.Name = "btnReorder";
             btnReorder.Size = new Size(52, 53);
             btnReorder.TabIndex = 2;
+            btnReorder.TabStop = false;
             toolTipHints.SetToolTip(btnReorder, "Reorder posters as set in the table");
             btnReorder.UseVisualStyleBackColor = false;
             btnReorder.Click += BtnReorder_Click;
@@ -310,6 +314,7 @@
             btnNormalize.Name = "btnNormalize";
             btnNormalize.Size = new Size(52, 53);
             btnNormalize.TabIndex = 7;
+            btnNormalize.TabStop = false;
             toolTipHints.SetToolTip(btnNormalize, "Renumber posters and resize them to the set size");
             btnNormalize.UseVisualStyleBackColor = false;
             btnNormalize.Click += BtnNormalize_Click;
@@ -330,6 +335,7 @@
             btnClear.Name = "btnClear";
             btnClear.Size = new Size(52, 53);
             btnClear.TabIndex = 5;
+            btnClear.TabStop = false;
             toolTipHints.SetToolTip(btnClear, "Clear the table");
             btnClear.UseVisualStyleBackColor = false;
             btnClear.Click += BtnClear_Click;

@@ -75,6 +75,7 @@
             btnQuotesFolder.Name = "btnQuotesFolder";
             btnQuotesFolder.Size = new Size(30, 30);
             btnQuotesFolder.TabIndex = 1;
+            btnQuotesFolder.TabStop = false;
             btnQuotesFolder.UseVisualStyleBackColor = true;
             // 
             // checkQuotesAll
@@ -84,6 +85,7 @@
             checkQuotesAll.Name = "checkQuotesAll";
             checkQuotesAll.Size = new Size(126, 25);
             checkQuotesAll.TabIndex = 8;
+            checkQuotesAll.TabStop = false;
             checkQuotesAll.Text = "checkBox1";
             checkQuotesAll.UseVisualStyleBackColor = true;
             // 
@@ -94,6 +96,7 @@
             comboQuotesIds.Name = "comboQuotesIds";
             comboQuotesIds.Size = new Size(151, 29);
             comboQuotesIds.TabIndex = 9;
+            comboQuotesIds.TabStop = false;
             // 
             // btnQuotesAdd
             // 
@@ -105,13 +108,13 @@
             btnQuotesAdd.Name = "btnQuotesAdd";
             btnQuotesAdd.Size = new Size(94, 29);
             btnQuotesAdd.TabIndex = 10;
-            btnQuotesAdd.Text = "iconButton1";
+            btnQuotesAdd.TabStop = false;
             btnQuotesAdd.UseVisualStyleBackColor = true;
             // 
             // listQuotesQueue
             // 
             listQuotesQueue.FormattingEnabled = true;
-            listQuotesQueue.Location = new Point(246, 126);
+            listQuotesQueue.Location = new Point(175, 89);
             listQuotesQueue.Name = "listQuotesQueue";
             listQuotesQueue.Size = new Size(150, 109);
             listQuotesQueue.TabIndex = 11;
@@ -134,7 +137,7 @@
             btnQuotesCreate.Name = "btnQuotesCreate";
             btnQuotesCreate.Size = new Size(94, 29);
             btnQuotesCreate.TabIndex = 13;
-            btnQuotesCreate.Text = "iconButton1";
+            btnQuotesCreate.TabStop = false;
             btnQuotesCreate.UseVisualStyleBackColor = true;
             // 
             // QuotesPage

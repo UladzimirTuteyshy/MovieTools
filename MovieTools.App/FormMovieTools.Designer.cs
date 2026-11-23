@@ -72,6 +72,7 @@
             btnNavQuotes.Name = "btnNavQuotes";
             btnNavQuotes.Size = new Size(168, 42);
             btnNavQuotes.TabIndex = 2;
+            btnNavQuotes.TabStop = false;
             btnNavQuotes.Text = "Quotes";
             btnNavQuotes.UseVisualStyleBackColor = true;
             btnNavQuotes.Click += BtnNavQuotes_Click;
@@ -87,6 +88,7 @@
             btnNavSoundtracks.Name = "btnNavSoundtracks";
             btnNavSoundtracks.Size = new Size(168, 42);
             btnNavSoundtracks.TabIndex = 1;
+            btnNavSoundtracks.TabStop = false;
             btnNavSoundtracks.Text = "Soundtracks";
             btnNavSoundtracks.UseVisualStyleBackColor = true;
             btnNavSoundtracks.Click += BtnNavSoundtracks_Click;
@@ -102,6 +104,7 @@
             btnNavPosters.Name = "btnNavPosters";
             btnNavPosters.Size = new Size(168, 42);
             btnNavPosters.TabIndex = 0;
+            btnNavPosters.TabStop = false;
             btnNavPosters.Text = "Posters";
             btnNavPosters.UseVisualStyleBackColor = true;
             btnNavPosters.Click += BtnNavPosters_Click;
@@ -122,6 +125,7 @@
             btnExcel.Name = "btnExcel";
             btnExcel.Size = new Size(30, 28);
             btnExcel.TabIndex = 2;
+            btnExcel.TabStop = false;
             toolTipHints.SetToolTip(btnExcel, "Choose excel file");
             btnExcel.UseVisualStyleBackColor = false;
             btnExcel.Click += BtnExcel_Click;

@@ -95,5 +95,6 @@ public partial class FormMovieTools : Form
             page.Visible = isActive;
             button.Enabled = !isActive;
         }
+        ActiveControl = null;
     }
 }
