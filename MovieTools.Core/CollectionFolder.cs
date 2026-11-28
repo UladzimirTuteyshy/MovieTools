@@ -8,15 +8,17 @@ public class CollectionFolder(string folder, string extension)
 {
     private static readonly UTF8Encoding Utf8 = new(false);
 
-    public ScanResult Scan(IEnumerable<string> ids)
+    public static ScanResult Compare(IEnumerable<string> existingIds, IEnumerable<string> wantedIds)
     {
-        var wanted = ids.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var existing = EnumerateIds().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var existing = existingIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var wanted = wantedIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         return new ScanResult(
             [.. wanted.Where(id => !existing.Contains(id)).Order(StringComparer.OrdinalIgnoreCase)],
             [.. existing.Where(id => !wanted.Contains(id)).Order(StringComparer.OrdinalIgnoreCase)]);
     }
+
+    public ScanResult Scan(IEnumerable<string> ids) => Compare(EnumerateIds(), ids);
 
     public List<string> Create(IEnumerable<string> ids, string content)
     {

@@ -38,6 +38,7 @@
             panelPages = new Panel();
             panelExcel = new Panel();
             fieldExcel = new Label();
+            btnFixIds = new FontAwesome.Sharp.IconButton();
             panelNavigation.SuspendLayout();
             panelExcel.SuspendLayout();
             SuspendLayout();
@@ -142,6 +143,7 @@
             // 
             panelExcel.BorderStyle = BorderStyle.FixedSingle;
             panelExcel.Controls.Add(fieldExcel);
+            panelExcel.Controls.Add(btnFixIds);
             panelExcel.Controls.Add(btnExcel);
             panelExcel.Dock = DockStyle.Top;
             panelExcel.Location = new Point(0, 0);
@@ -157,9 +159,28 @@
             fieldExcel.FlatStyle = FlatStyle.Flat;
             fieldExcel.Location = new Point(30, 0);
             fieldExcel.Name = "fieldExcel";
-            fieldExcel.Size = new Size(500, 28);
+            fieldExcel.Size = new Size(470, 28);
             fieldExcel.TabIndex = 3;
             fieldExcel.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // btnFixIds
+            // 
+            btnFixIds.BackColor = Color.White;
+            btnFixIds.Cursor = Cursors.Hand;
+            btnFixIds.Dock = DockStyle.Right;
+            btnFixIds.FlatAppearance.BorderSize = 0;
+            btnFixIds.IconChar = FontAwesome.Sharp.IconChar.Wrench;
+            btnFixIds.IconColor = Color.Black;
+            btnFixIds.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFixIds.IconSize = 25;
+            btnFixIds.Location = new Point(500, 0);
+            btnFixIds.Margin = new Padding(4, 3, 4, 3);
+            btnFixIds.Name = "btnFixIds";
+            btnFixIds.Size = new Size(30, 28);
+            btnFixIds.TabIndex = 4;
+            btnFixIds.TabStop = false;
+            toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
+            btnFixIds.UseVisualStyleBackColor = false;
             // 
             // FormMovieTools
             // 
@@ -191,5 +212,6 @@
         private Panel panelExcel;
         private FontAwesome.Sharp.IconButton btnExcel;
         private Label fieldExcel;
+        private FontAwesome.Sharp.IconButton btnFixIds;
     }
 }
