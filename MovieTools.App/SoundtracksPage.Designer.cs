@@ -77,6 +77,7 @@
             btnSoundtracksFolder.TabIndex = 1;
             btnSoundtracksFolder.TabStop = false;
             btnSoundtracksFolder.UseVisualStyleBackColor = true;
+            btnSoundtracksFolder.Click += BtnSoundtracksFolder_Click;
             // 
             // btnSoundtracksCreate
             // 

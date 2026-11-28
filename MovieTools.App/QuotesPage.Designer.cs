@@ -77,6 +77,7 @@
             btnQuotesFolder.TabIndex = 1;
             btnQuotesFolder.TabStop = false;
             btnQuotesFolder.UseVisualStyleBackColor = true;
+            btnQuotesFolder.Click += BtnQuotesFolder_Click;
             // 
             // checkQuotesAll
             // 

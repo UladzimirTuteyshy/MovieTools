@@ -31,17 +31,9 @@ public partial class PostersPage : UserControl
 
     private void BtnPostersFolder_Click(object sender, EventArgs e)
     {
-        using var dialog = new FolderBrowserDialog
-        {
-            Description = "Select the posters folder",
-            UseDescriptionForTitle = true,
-            ShowNewFolderButton = false,
-            InitialDirectory = Directory.Exists(_settings.PostersFolder) ? _settings.PostersFolder : ""
-        };
+        if (FolderDialog.Choose("Select the posters folder", _settings.PostersFolder) is not { } folder) return;
 
-        if (dialog.ShowDialog() != DialogResult.OK) return;
-
-        _settings.PostersFolder = dialog.SelectedPath;
+        _settings.PostersFolder = folder;
         RefreshFolder();
     }
 

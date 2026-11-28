@@ -18,8 +18,8 @@ public partial class FormMovieTools : Form
         _pages = new()
         {
             [btnNavPosters] = _postersPage,
-            [btnNavSoundtracks] = new SoundtracksPage(),
-            [btnNavQuotes] = new QuotesPage(),
+            [btnNavSoundtracks] = new SoundtracksPage(_settings),
+            [btnNavQuotes] = new QuotesPage(_settings),
         };
 
         foreach (var page in _pages.Values)
