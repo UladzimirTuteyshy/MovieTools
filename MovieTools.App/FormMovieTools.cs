@@ -18,8 +18,9 @@ public partial class FormMovieTools : Form
         _pages = new()
         {
             [btnNavPosters] = _postersPage,
-            [btnNavSoundtracks] = new SoundtracksPage(_settings),
-            [btnNavQuotes] = new QuotesPage(_settings),
+            [btnNavSoundtracks] = new SoundtracksPage(),
+            [btnNavQuotes] = new QuotesPage(),
+            [btnNavSettings] = new SettingsPage(_settings),
         };
 
         foreach (var page in _pages.Values)
@@ -29,24 +30,7 @@ public partial class FormMovieTools : Form
             panelPages.Controls.Add(page);
         }
 
-        ShowMovieLogPath();
         ShowPage(btnNavPosters);
-    }
-
-    private void BtnExcel_Click(object sender, EventArgs e)
-    {
-        using var dialog = new OpenFileDialog
-        {
-            Title = "Select the movie log",
-            Filter = "Excel workbooks (*.xlsx)|*.xlsx",
-            CheckFileExists = true,
-            InitialDirectory = Path.GetDirectoryName(_settings.MovieLogPath) ?? ""
-        };
-
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-
-        _settings.MovieLogPath = dialog.FileName;
-        ShowMovieLogPath();
     }
 
     private void BtnNavPosters_Click(object sender, EventArgs e) => ShowPage(btnNavPosters);
@@ -54,6 +38,8 @@ public partial class FormMovieTools : Form
     private void BtnNavSoundtracks_Click(object sender, EventArgs e) => ShowPage(btnNavSoundtracks);
 
     private void BtnNavQuotes_Click(object sender, EventArgs e) => ShowPage(btnNavQuotes);
+
+    private void BtnNavSettings_Click(object sender, EventArgs e) => ShowPage(btnNavSettings);
 
     private void FormMovieTools_Activated(object sender, EventArgs e) => _postersPage.ReloadFolder();
 
@@ -69,10 +55,6 @@ public partial class FormMovieTools : Form
 
         SaveSettings();
     }
-
-    private void ShowMovieLogPath() =>
-        PathLabels.Show(fieldExcel, _settings.MovieLogPath, "Select the movie log (xlsx)",
-            File.Exists(_settings.MovieLogPath));
 
     private void SaveSettings()
     {
@@ -95,6 +77,8 @@ public partial class FormMovieTools : Form
             page.Visible = isActive;
             button.Enabled = !isActive;
         }
-        ActiveControl = null;
+
+        if (active == btnNavPosters)
+            _postersPage.OnShown();
     }
 }

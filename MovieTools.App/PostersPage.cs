@@ -11,6 +11,7 @@ public partial class PostersPage : UserControl
     private PosterScan? _scan;
     private NormalizeStatus? _status;
     private int _statusRequestId;
+    private string _shownFolder = "";
 
     public PostersPage(AppSettings settings)
     {
@@ -29,12 +30,10 @@ public partial class PostersPage : UserControl
             RefreshFolder(clearTable: false);
     }
 
-    private void BtnPostersFolder_Click(object sender, EventArgs e)
+    public void OnShown()
     {
-        if (FolderDialog.Choose("Select the posters folder", _settings.PostersFolder) is not { } folder) return;
-
-        _settings.PostersFolder = folder;
-        RefreshFolder();
+        if (!_busy && _settings.PostersFolder != _shownFolder)
+            RefreshFolder();
     }
 
     private async void BtnReorder_Click(object sender, EventArgs e)
@@ -145,11 +144,10 @@ public partial class PostersPage : UserControl
 
     private void RefreshFolder(bool clearTable = true)
     {
-        string path = _settings.PostersFolder;
-        PathLabels.Show(fieldPostersFolder, path, "Select the posters folder", Directory.Exists(path));
+        _shownFolder = _settings.PostersFolder;
 
         ReloadScan();
-        fieldPostersCount.Text = CountText(path);
+        ShowCount();
 
         if (clearTable)
         {
@@ -183,10 +181,16 @@ public partial class PostersPage : UserControl
         }
     }
 
-    private string CountText(string path) =>
-        _scan is not null ? $"Posters: {_scan.Count}"
-        : string.IsNullOrEmpty(path) ? "Choose a folder"
-        : "Folder not found";
+    private void ShowCount()
+    {
+        string path = _settings.PostersFolder;
+
+        (fieldPostersCount.Text, fieldPostersCount.ForeColor) = _scan is not null
+            ? ($"Posters: {_scan.Count}", SystemColors.ControlText)
+            : string.IsNullOrEmpty(path)
+                ? ("Set the folder in Settings", SystemColors.GrayText)
+                : ("Folder not found", Color.Firebrick);
+    }
 
     private async Task<(T? Result, TimeSpan Elapsed)> RunBusyAsync<T>(Func<T> work) where T : class
     {
@@ -292,8 +296,8 @@ public partial class PostersPage : UserControl
         }
 
         e.Handled = true;
-        Control next = tableRenamePosters.Enabled ? tableRenamePosters : btnPostersFolder;
-        next.Focus();
+        if (tableRenamePosters.Enabled)
+            tableRenamePosters.Focus();
     }
 
     private void LoadSizeSettings()
