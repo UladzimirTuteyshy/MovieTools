@@ -9,7 +9,10 @@ public record IdFixReport(List<IdFixRow> Rows, int NoMatch, List<string> Skipped
 
 public record IdFixChange(string Collection, string Folder, string OldName, string NewName);
 
-public record IdFixOutcome(int Renamed, List<string> Errors);
+public record IdFixOutcome(List<IdFixChange> Done, List<string> Errors)
+{
+    public int Renamed => Done.Count;
+}
 
 public static class IdFixService
 {
@@ -42,7 +45,7 @@ public static class IdFixService
 
     public static IdFixOutcome Apply(IEnumerable<IdFixChange> changes)
     {
-        int renamed = 0;
+        var done = new List<IdFixChange>();
         var errors = new List<string>();
 
         foreach (var group in changes.GroupBy(change => (change.Collection, change.Folder)))
@@ -57,7 +60,8 @@ public static class IdFixService
 
             try
             {
-                renamed += new FileRenamer(group.Key.Folder).Apply(renames).Count;
+                new FileRenamer(group.Key.Folder).Apply(renames);
+                done.AddRange(group);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -65,8 +69,43 @@ public static class IdFixService
             }
         }
 
-        return new IdFixOutcome(renamed, errors);
+        return new IdFixOutcome(done, errors);
     }
+
+    public static IdFixOutcome Apply(IEnumerable<IdFixChange> changes, IdFixJournal journal)
+    {
+        var outcome = Apply(changes);
+        if (outcome.Done.Count > 0)
+            TrySave(journal, outcome.Done, outcome.Errors);
+
+        return outcome;
+    }
+
+    public static IdFixOutcome Undo(IdFixJournal journal)
+    {
+        var changes = journal.Load();
+        var outcome = Apply(changes.Select(Reverse));
+
+        var undone = outcome.Done.Select(Reverse).ToHashSet();
+        TrySave(journal, [.. changes.Where(change => !undone.Contains(change))], outcome.Errors);
+
+        return outcome;
+    }
+
+    private static void TrySave(IdFixJournal journal, IReadOnlyCollection<IdFixChange> changes, List<string> errors)
+    {
+        try
+        {
+            journal.Save(changes);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            errors.Add($"The undo history was not saved: {ex.Message}");
+        }
+    }
+
+    private static IdFixChange Reverse(IdFixChange change) =>
+        change with { OldName = change.NewName, NewName = change.OldName };
 
     private static bool TryListNames(string folder, out List<string> names)
     {

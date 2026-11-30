@@ -37,7 +37,9 @@
             toolTipHints = new ToolTip(components);
             btnFixIds = new FontAwesome.Sharp.IconButton();
             panelPages = new Panel();
+            panel1 = new Panel();
             panelNavigation.SuspendLayout();
+            panel1.SuspendLayout();
             SuspendLayout();
             // 
             // panelNavigation
@@ -138,7 +140,7 @@
             btnFixIds.Location = new Point(552, 0);
             btnFixIds.Margin = new Padding(4, 3, 4, 3);
             btnFixIds.Name = "btnFixIds";
-            btnFixIds.Size = new Size(30, 31);
+            btnFixIds.Size = new Size(30, 30);
             btnFixIds.TabIndex = 7;
             btnFixIds.TabStop = false;
             toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
@@ -147,19 +149,28 @@
             // 
             // panelPages
             // 
-            panelPages.Dock = DockStyle.Bottom;
-            panelPages.Location = new Point(0, 31);
+            panelPages.Dock = DockStyle.Fill;
+            panelPages.Location = new Point(0, 30);
             panelPages.Name = "panelPages";
-            panelPages.Size = new Size(582, 272);
+            panelPages.Size = new Size(582, 273);
             panelPages.TabIndex = 5;
+            // 
+            // panel1
+            // 
+            panel1.Controls.Add(btnFixIds);
+            panel1.Dock = DockStyle.Top;
+            panel1.Location = new Point(0, 0);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(582, 30);
+            panel1.TabIndex = 8;
             // 
             // FormMovieTools
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(582, 353);
-            Controls.Add(btnFixIds);
             Controls.Add(panelPages);
+            Controls.Add(panel1);
             Controls.Add(panelNavigation);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
@@ -169,6 +180,7 @@
             Activated += FormMovieTools_Activated;
             FormClosing += FormMovieTools_FormClosing;
             panelNavigation.ResumeLayout(false);
+            panel1.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -181,5 +193,6 @@
         private Panel panelPages;
         private Button btnNavSettings;
         private FontAwesome.Sharp.IconButton btnFixIds;
+        private Panel panel1;
     }
 }

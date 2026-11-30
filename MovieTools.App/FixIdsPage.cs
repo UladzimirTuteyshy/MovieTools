@@ -6,6 +6,7 @@ public partial class FixIdsPage : UserControl
 {
     private readonly AppSettings _settings;
     private readonly MovieCatalog _catalog;
+    private readonly IdFixJournal _journal = new(IdFixJournal.DefaultPath);
     private List<string> _skipped = [];
     private int _noMatch;
     private bool _filling;
@@ -16,6 +17,7 @@ public partial class FixIdsPage : UserControl
         InitializeComponent();
         _settings = settings;
         _catalog = catalog;
+        btnFixUndo.Enabled = _journal.HasEntries;
     }
 
     public event EventHandler? Back;
@@ -73,11 +75,31 @@ public partial class FixIdsPage : UserControl
             return;
         }
 
+        await RunAsync("Renaming…", "renamed", () => IdFixService.Apply(changes, _journal));
+    }
+
+    private async void BtnFixUndo_Click(object sender, EventArgs e) =>
+        await RunAsync("Undoing…", "restored", () => IdFixService.Undo(_journal));
+
+    private void TableFixes_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+    {
+        if (tableFixes.IsCurrentCellDirty)
+            tableFixes.CommitEdit(DataGridViewDataErrorContexts.Commit);
+    }
+
+    private void TableFixes_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+    {
+        if (!_filling && e.ColumnIndex == columnApply.Index)
+            UpdateStatus();
+    }
+
+    private async Task RunAsync(string statusText, string verb, Func<IdFixOutcome> work)
+    {
         IdFixOutcome? outcome = null;
-        SetBusy(true, "Renaming…");
+        SetBusy(true, statusText);
         try
         {
-            outcome = await Task.Run(() => IdFixService.Apply(changes));
+            outcome = await Task.Run(work);
         }
         catch (Exception ex)
         {
@@ -91,20 +113,8 @@ public partial class FixIdsPage : UserControl
         if (outcome is null) return;
 
         FilesChanged?.Invoke(this, EventArgs.Empty);
-        ShowOutcome(outcome);
+        ShowOutcome(outcome, verb);
         await LoadAsync();
-    }
-
-    private void TableFixes_CurrentCellDirtyStateChanged(object sender, EventArgs e)
-    {
-        if (tableFixes.IsCurrentCellDirty)
-            tableFixes.CommitEdit(DataGridViewDataErrorContexts.Commit);
-    }
-
-    private void TableFixes_CellValueChanged(object sender, DataGridViewCellEventArgs e)
-    {
-        if (!_filling && e.ColumnIndex == columnApply.Index)
-            UpdateStatus();
     }
 
     private List<CollectionSource> Sources() =>
@@ -180,15 +190,16 @@ public partial class FixIdsPage : UserControl
         _busy = busy;
         tableFixes.Enabled = !busy;
         btnFixApply.Enabled = !busy;
+        btnFixUndo.Enabled = !busy && _journal.HasEntries;
         UseWaitCursor = busy;
 
         if (text is not null)
             ShowStatus(text);
     }
 
-    private static void ShowOutcome(IdFixOutcome outcome)
+    private static void ShowOutcome(IdFixOutcome outcome, string verb)
     {
-        string text = $"{outcome.Renamed} renamed";
+        string text = $"{outcome.Renamed} {verb}";
         if (outcome.Errors.Count > 0)
             text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, outcome.Errors);
 

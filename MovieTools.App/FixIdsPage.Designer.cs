@@ -38,6 +38,7 @@
             btnFixApply = new FontAwesome.Sharp.IconButton();
             btnFixBack = new FontAwesome.Sharp.IconButton();
             fieldFixStatus = new Label();
+            btnFixUndo = new FlatIconButton();
             ((System.ComponentModel.ISupportInitialize)tableFixes).BeginInit();
             panelFixActions.SuspendLayout();
             SuspendLayout();
@@ -101,6 +102,7 @@
             // 
             // panelFixActions
             // 
+            panelFixActions.Controls.Add(btnFixUndo);
             panelFixActions.Controls.Add(btnFixApply);
             panelFixActions.Controls.Add(btnFixBack);
             panelFixActions.Controls.Add(fieldFixStatus);
@@ -119,7 +121,7 @@
             btnFixApply.Name = "btnFixApply";
             btnFixApply.Size = new Size(54, 29);
             btnFixApply.TabIndex = 2;
-            btnFixApply.Text = "iconButton2";
+            btnFixApply.Text = "Apply";
             btnFixApply.UseVisualStyleBackColor = true;
             btnFixApply.Click += BtnFixApply_Click;
             // 
@@ -132,7 +134,7 @@
             btnFixBack.Name = "btnFixBack";
             btnFixBack.Size = new Size(54, 29);
             btnFixBack.TabIndex = 1;
-            btnFixBack.Text = "iconButton1";
+            btnFixBack.Text = "Back";
             btnFixBack.UseVisualStyleBackColor = true;
             btnFixBack.Click += BtnFixBack_Click;
             // 
@@ -144,6 +146,20 @@
             fieldFixStatus.Size = new Size(158, 25);
             fieldFixStatus.TabIndex = 0;
             fieldFixStatus.Text = "label1";
+            // 
+            // btnFixUndo
+            // 
+            btnFixUndo.IconChar = FontAwesome.Sharp.IconChar.None;
+            btnFixUndo.IconColor = Color.Black;
+            btnFixUndo.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFixUndo.Location = new Point(165, 7);
+            btnFixUndo.Name = "btnFixUndo";
+            btnFixUndo.Size = new Size(94, 29);
+            btnFixUndo.TabIndex = 3;
+            btnFixUndo.TabStop = false;
+            btnFixUndo.Text = "Undo";
+            btnFixUndo.UseVisualStyleBackColor = true;
+            btnFixUndo.Click += BtnFixUndo_Click;
             // 
             // FixIdsPage
             // 
@@ -170,5 +186,6 @@
         private FontAwesome.Sharp.IconButton btnFixApply;
         private FontAwesome.Sharp.IconButton btnFixBack;
         private Label fieldFixStatus;
+        private FlatIconButton btnFixUndo;
     }
 }
