@@ -32,7 +32,14 @@
             columnApply = new DataGridViewCheckBoxColumn();
             columnCollection = new DataGridViewTextBoxColumn();
             columnOld = new DataGridViewTextBoxColumn();
+            columnNew = new DataGridViewComboBoxColumn();
+            columnDiff = new DataGridViewTextBoxColumn();
+            panelFixActions = new Panel();
+            btnFixApply = new FontAwesome.Sharp.IconButton();
+            btnFixBack = new FontAwesome.Sharp.IconButton();
+            fieldFixStatus = new Label();
             ((System.ComponentModel.ISupportInitialize)tableFixes).BeginInit();
+            panelFixActions.SuspendLayout();
             SuspendLayout();
             // 
             // tableFixes
@@ -40,7 +47,7 @@
             tableFixes.AllowUserToAddRows = false;
             tableFixes.AllowUserToDeleteRows = false;
             tableFixes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            tableFixes.Columns.AddRange(new DataGridViewColumn[] { columnApply, columnCollection, columnOld });
+            tableFixes.Columns.AddRange(new DataGridViewColumn[] { columnApply, columnCollection, columnOld, columnNew, columnDiff });
             tableFixes.Dock = DockStyle.Fill;
             tableFixes.Location = new Point(0, 0);
             tableFixes.MultiSelect = false;
@@ -48,38 +55,106 @@
             tableFixes.RowHeadersVisible = false;
             tableFixes.RowHeadersWidth = 51;
             tableFixes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            tableFixes.Size = new Size(421, 339);
+            tableFixes.Size = new Size(421, 295);
             tableFixes.TabIndex = 0;
+            tableFixes.CellValueChanged += TableFixes_CellValueChanged;
+            tableFixes.CurrentCellDirtyStateChanged += TableFixes_CurrentCellDirtyStateChanged;
             // 
             // columnApply
             // 
             columnApply.HeaderText = "Apply";
             columnApply.MinimumWidth = 6;
             columnApply.Name = "columnApply";
-            columnApply.Width = 125;
+            columnApply.Width = 60;
             // 
             // columnCollection
             // 
             columnCollection.HeaderText = "Collection";
             columnCollection.MinimumWidth = 6;
             columnCollection.Name = "columnCollection";
-            columnCollection.Width = 125;
+            columnCollection.ReadOnly = true;
+            columnCollection.Width = 90;
             // 
             // columnOld
             // 
+            columnOld.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             columnOld.HeaderText = "Current Name";
             columnOld.MinimumWidth = 6;
             columnOld.Name = "columnOld";
-            columnOld.Width = 125;
+            columnOld.ReadOnly = true;
+            // 
+            // columnNew
+            // 
+            columnNew.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnNew.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
+            columnNew.HeaderText = "New name";
+            columnNew.MinimumWidth = 6;
+            columnNew.Name = "columnNew";
+            // 
+            // columnDiff
+            // 
+            columnDiff.HeaderText = "Diff";
+            columnDiff.MinimumWidth = 6;
+            columnDiff.Name = "columnDiff";
+            columnDiff.ReadOnly = true;
+            columnDiff.Width = 60;
+            // 
+            // panelFixActions
+            // 
+            panelFixActions.Controls.Add(btnFixApply);
+            panelFixActions.Controls.Add(btnFixBack);
+            panelFixActions.Controls.Add(fieldFixStatus);
+            panelFixActions.Dock = DockStyle.Bottom;
+            panelFixActions.Location = new Point(0, 295);
+            panelFixActions.Name = "panelFixActions";
+            panelFixActions.Size = new Size(421, 44);
+            panelFixActions.TabIndex = 1;
+            // 
+            // btnFixApply
+            // 
+            btnFixApply.IconChar = FontAwesome.Sharp.IconChar.None;
+            btnFixApply.IconColor = Color.Black;
+            btnFixApply.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFixApply.Location = new Point(265, 7);
+            btnFixApply.Name = "btnFixApply";
+            btnFixApply.Size = new Size(54, 29);
+            btnFixApply.TabIndex = 2;
+            btnFixApply.Text = "iconButton2";
+            btnFixApply.UseVisualStyleBackColor = true;
+            btnFixApply.Click += BtnFixApply_Click;
+            // 
+            // btnFixBack
+            // 
+            btnFixBack.IconChar = FontAwesome.Sharp.IconChar.None;
+            btnFixBack.IconColor = Color.Black;
+            btnFixBack.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFixBack.Location = new Point(344, 7);
+            btnFixBack.Name = "btnFixBack";
+            btnFixBack.Size = new Size(54, 29);
+            btnFixBack.TabIndex = 1;
+            btnFixBack.Text = "iconButton1";
+            btnFixBack.UseVisualStyleBackColor = true;
+            btnFixBack.Click += BtnFixBack_Click;
+            // 
+            // fieldFixStatus
+            // 
+            fieldFixStatus.AutoEllipsis = true;
+            fieldFixStatus.Location = new Point(49, 11);
+            fieldFixStatus.Name = "fieldFixStatus";
+            fieldFixStatus.Size = new Size(158, 25);
+            fieldFixStatus.TabIndex = 0;
+            fieldFixStatus.Text = "label1";
             // 
             // FixIdsPage
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(tableFixes);
+            Controls.Add(panelFixActions);
             Name = "FixIdsPage";
             Size = new Size(421, 339);
             ((System.ComponentModel.ISupportInitialize)tableFixes).EndInit();
+            panelFixActions.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -89,5 +164,11 @@
         private DataGridViewCheckBoxColumn columnApply;
         private DataGridViewTextBoxColumn columnCollection;
         private DataGridViewTextBoxColumn columnOld;
+        private DataGridViewComboBoxColumn columnNew;
+        private DataGridViewTextBoxColumn columnDiff;
+        private Panel panelFixActions;
+        private FontAwesome.Sharp.IconButton btnFixApply;
+        private FontAwesome.Sharp.IconButton btnFixBack;
+        private Label fieldFixStatus;
     }
 }

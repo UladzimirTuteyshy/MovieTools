@@ -9,6 +9,7 @@ public partial class PostersPage : UserControl
     private bool _updating;
     private bool _busy;
     private PosterScan? _scan;
+    private bool _stale;
     private NormalizeStatus? _status;
     private int _statusRequestId;
     private string _shownFolder = "";
@@ -32,9 +33,12 @@ public partial class PostersPage : UserControl
 
     public void OnShown()
     {
-        if (!_busy && _settings.PostersFolder != _shownFolder)
-            RefreshFolder();
+        bool folderChanged = _settings.PostersFolder != _shownFolder;
+        if (!_busy && (folderChanged || _stale))
+            RefreshFolder(clearTable: folderChanged);
     }
+
+    public void MarkStale() => _stale = true;
 
     private async void BtnReorder_Click(object sender, EventArgs e)
     {
@@ -145,6 +149,7 @@ public partial class PostersPage : UserControl
     private void RefreshFolder(bool clearTable = true)
     {
         _shownFolder = _settings.PostersFolder;
+        _stale = false;
 
         ReloadScan();
         ShowCount();

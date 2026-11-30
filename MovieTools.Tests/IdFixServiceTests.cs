@@ -1,5 +1,4 @@
 ﻿using MovieTools.Core;
-using NUnit.Framework;
 
 namespace MovieTools.Tests;
 
@@ -30,11 +29,11 @@ public class IdFixServiceTests : TempDirTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(report.Rows.Select(r => (r.Collection, r.OldName, r.NewNames[0], r.Confident)),
-                Is.EqualTo(new[]
-                {
+                Is.EqualTo(
+                [
                     ("Posters", "0001-f_Елки_2010.jpg", "0001-f_Ёлки_2010.jpg", true),
                     ("Quotes", "f_Gladiater_2000.md", "f_Gladiator_2000.md", true),
-                }));
+                ]));
             Assert.That(report.Rows.Select(r => r.Distance), Is.EqualTo(new int?[] { 0, 1 }));
             Assert.That(report.NoMatch, Is.EqualTo(1));
             Assert.That(report.Skipped, Is.Empty);

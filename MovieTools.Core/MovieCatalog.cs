@@ -2,18 +2,22 @@
 
 public class MovieCatalog
 {
+    private readonly Lock _gate = new();
     private FileStamp? _stamp;
 
     public List<MovieEntry> Entries { get; private set; } = [];
 
     public bool Refresh(string path)
     {
-        var stamp = FileStamp.Of(path);
-        if (stamp == _stamp) return false;
+        lock (_gate)
+        {
+            var stamp = FileStamp.Of(path);
+            if (stamp == _stamp) return false;
 
-        Entries = stamp is null ? new List<MovieEntry>() : new MovieRepository(path).GetEntries();
-        _stamp = stamp;
-        return true;
+            Entries = stamp is null ? [] : new MovieRepository(path).GetEntries();
+            _stamp = stamp;
+            return true;
+        }
     }
 
     private record FileStamp(string Path, DateTime LastWriteUtc, long Length)

@@ -35,8 +35,8 @@
             btnNavSoundtracks = new Button();
             btnNavPosters = new Button();
             toolTipHints = new ToolTip(components);
-            panelPages = new Panel();
             btnFixIds = new FontAwesome.Sharp.IconButton();
+            panelPages = new Panel();
             panelNavigation.SuspendLayout();
             SuspendLayout();
             // 
@@ -125,14 +125,6 @@
             btnNavPosters.UseVisualStyleBackColor = true;
             btnNavPosters.Click += BtnNavPosters_Click;
             // 
-            // panelPages
-            // 
-            panelPages.Dock = DockStyle.Bottom;
-            panelPages.Location = new Point(0, 31);
-            panelPages.Name = "panelPages";
-            panelPages.Size = new Size(582, 272);
-            panelPages.TabIndex = 5;
-            // 
             // btnFixIds
             // 
             btnFixIds.BackColor = Color.White;
@@ -151,6 +143,15 @@
             btnFixIds.TabStop = false;
             toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
             btnFixIds.UseVisualStyleBackColor = false;
+            btnFixIds.Click += BtnFixIds_Click;
+            // 
+            // panelPages
+            // 
+            panelPages.Dock = DockStyle.Bottom;
+            panelPages.Location = new Point(0, 31);
+            panelPages.Name = "panelPages";
+            panelPages.Size = new Size(582, 272);
+            panelPages.TabIndex = 5;
             // 
             // FormMovieTools
             // 
