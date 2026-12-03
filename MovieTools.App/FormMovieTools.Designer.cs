@@ -35,11 +35,11 @@
             btnNavSoundtracks = new Button();
             btnNavPosters = new Button();
             toolTipHints = new ToolTip(components);
-            btnFixIds = new FontAwesome.Sharp.IconButton();
             panelPages = new Panel();
-            panel1 = new Panel();
+            panelTop = new Panel();
+            btnFixIds = new FlatIconButton();
             panelNavigation.SuspendLayout();
-            panel1.SuspendLayout();
+            panelTop.SuspendLayout();
             SuspendLayout();
             // 
             // panelNavigation
@@ -127,26 +127,6 @@
             btnNavPosters.UseVisualStyleBackColor = true;
             btnNavPosters.Click += BtnNavPosters_Click;
             // 
-            // btnFixIds
-            // 
-            btnFixIds.BackColor = Color.White;
-            btnFixIds.Cursor = Cursors.Hand;
-            btnFixIds.Dock = DockStyle.Right;
-            btnFixIds.FlatAppearance.BorderSize = 0;
-            btnFixIds.IconChar = FontAwesome.Sharp.IconChar.Wrench;
-            btnFixIds.IconColor = Color.Black;
-            btnFixIds.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnFixIds.IconSize = 25;
-            btnFixIds.Location = new Point(552, 0);
-            btnFixIds.Margin = new Padding(4, 3, 4, 3);
-            btnFixIds.Name = "btnFixIds";
-            btnFixIds.Size = new Size(30, 30);
-            btnFixIds.TabIndex = 7;
-            btnFixIds.TabStop = false;
-            toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
-            btnFixIds.UseVisualStyleBackColor = false;
-            btnFixIds.Click += BtnFixIds_Click;
-            // 
             // panelPages
             // 
             panelPages.Dock = DockStyle.Fill;
@@ -155,14 +135,32 @@
             panelPages.Size = new Size(582, 273);
             panelPages.TabIndex = 5;
             // 
-            // panel1
+            // panelTop
             // 
-            panel1.Controls.Add(btnFixIds);
-            panel1.Dock = DockStyle.Top;
-            panel1.Location = new Point(0, 0);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(582, 30);
-            panel1.TabIndex = 8;
+            panelTop.Controls.Add(btnFixIds);
+            panelTop.Dock = DockStyle.Top;
+            panelTop.Location = new Point(0, 0);
+            panelTop.Name = "panelTop";
+            panelTop.Size = new Size(582, 30);
+            panelTop.TabIndex = 8;
+            // 
+            // btnFixIds
+            // 
+            btnFixIds.BackColor = Color.White;
+            btnFixIds.Cursor = Cursors.Hand;
+            btnFixIds.Dock = DockStyle.Right;
+            btnFixIds.IconChar = FontAwesome.Sharp.IconChar.Wrench;
+            btnFixIds.IconColor = Color.Black;
+            btnFixIds.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFixIds.IconSize = 25;
+            btnFixIds.Location = new Point(552, 0);
+            btnFixIds.Name = "btnFixIds";
+            btnFixIds.Size = new Size(30, 30);
+            btnFixIds.TabIndex = 0;
+            btnFixIds.TabStop = false;
+            toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
+            btnFixIds.UseVisualStyleBackColor = false;
+            btnFixIds.Click += BtnFixIds_Click;
             // 
             // FormMovieTools
             // 
@@ -170,7 +168,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(582, 353);
             Controls.Add(panelPages);
-            Controls.Add(panel1);
+            Controls.Add(panelTop);
             Controls.Add(panelNavigation);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
@@ -180,7 +178,7 @@
             Activated += FormMovieTools_Activated;
             FormClosing += FormMovieTools_FormClosing;
             panelNavigation.ResumeLayout(false);
-            panel1.ResumeLayout(false);
+            panelTop.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -192,7 +190,7 @@
         private ToolTip toolTipHints;
         private Panel panelPages;
         private Button btnNavSettings;
-        private FontAwesome.Sharp.IconButton btnFixIds;
-        private Panel panel1;
+        private Panel panelTop;
+        private FlatIconButton btnFixIds;
     }
 }

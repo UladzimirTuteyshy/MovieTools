@@ -90,4 +90,14 @@ public class IdFixJournalTests : TempDirTests
             Assert.That(Journal.HasEntries, Is.False);
         }
     }
+
+    [Test]
+    public void Clear_RemovesFile()
+    {
+        Journal.Save([Change("a")]);
+
+        Journal.Clear();
+
+        Assert.That(File.Exists(PathOf("last_fix.json")), Is.False);
+    }
 }

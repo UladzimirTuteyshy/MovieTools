@@ -17,7 +17,7 @@ public partial class FixIdsPage : UserControl
         InitializeComponent();
         _settings = settings;
         _catalog = catalog;
-        btnFixUndo.Enabled = _journal.HasEntries;
+        UpdateButtons();
     }
 
     public event EventHandler? Back;
@@ -26,11 +26,25 @@ public partial class FixIdsPage : UserControl
 
     public bool IsBusy => _busy;
 
+    public void ClearHistory()
+    {
+        try
+        {
+            _journal.Clear();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+    }
+
     public async Task LoadAsync()
     {
         if (_busy) return;
 
         tableFixes.Rows.Clear();
+        UpdateButtons();
+
         string movieLog = _settings.MovieLogPath;
         if (!File.Exists(movieLog))
         {
@@ -148,6 +162,9 @@ public partial class FixIdsPage : UserControl
             _filling = false;
         }
 
+        tableFixes.ClearSelection();
+        tableFixes.CurrentCell = null;
+
         _noMatch = report.NoMatch;
         _skipped = report.Skipped;
         UpdateStatus();
@@ -185,13 +202,18 @@ public partial class FixIdsPage : UserControl
         fieldFixStatus.ForeColor = problem ? Color.Firebrick : SystemColors.ControlText;
     }
 
+    private void UpdateButtons()
+    {
+        btnFixApply.Enabled = !_busy && tableFixes.Rows.Count > 0;
+        btnFixUndo.Enabled = !_busy && _journal.HasEntries;
+    }
+
     private void SetBusy(bool busy, string? text = null)
     {
         _busy = busy;
         tableFixes.Enabled = !busy;
-        btnFixApply.Enabled = !busy;
-        btnFixUndo.Enabled = !busy && _journal.HasEntries;
         UseWaitCursor = busy;
+        UpdateButtons();
 
         if (text is not null)
             ShowStatus(text);

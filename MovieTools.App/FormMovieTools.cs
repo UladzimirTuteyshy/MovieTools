@@ -56,19 +56,6 @@ public partial class FormMovieTools : Form
 
     private void BtnNavSettings_Click(object sender, EventArgs e) => ShowPage(btnNavSettings);
 
-    private void BtnFixIds_Click(object sender, EventArgs e)
-    {
-        foreach (var (button, page) in _pages)
-        {
-            page.Visible = false;
-            button.Enabled = true;
-        }
-
-        _fixIdsPage.Visible = true;
-        ActiveControl = null;
-        _ = _fixIdsPage.LoadAsync();
-    }
-
     private void FormMovieTools_Activated(object sender, EventArgs e)
     {
         _postersPage.ReloadFolder();
@@ -86,6 +73,7 @@ public partial class FormMovieTools : Form
         }
 
         SaveSettings();
+        _fixIdsPage.ClearHistory();
     }
 
     private async Task RefreshCatalogAsync()
@@ -137,5 +125,18 @@ public partial class FormMovieTools : Form
 
         if (active == btnNavPosters)
             _postersPage.OnShown();
+    }
+
+    private void BtnFixIds_Click(object sender, EventArgs e)
+    {
+        foreach (var (button, page) in _pages)
+        {
+            page.Visible = false;
+            button.Enabled = true;
+        }
+
+        _fixIdsPage.Visible = true;
+        ActiveControl = null;
+        _ = _fixIdsPage.LoadAsync();
     }
 }

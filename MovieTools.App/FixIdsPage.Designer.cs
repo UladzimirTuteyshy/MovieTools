@@ -35,10 +35,10 @@
             columnNew = new DataGridViewComboBoxColumn();
             columnDiff = new DataGridViewTextBoxColumn();
             panelFixActions = new Panel();
+            btnFixUndo = new FlatIconButton();
             btnFixApply = new FontAwesome.Sharp.IconButton();
             btnFixBack = new FontAwesome.Sharp.IconButton();
             fieldFixStatus = new Label();
-            btnFixUndo = new FlatIconButton();
             ((System.ComponentModel.ISupportInitialize)tableFixes).BeginInit();
             panelFixActions.SuspendLayout();
             SuspendLayout();
@@ -47,6 +47,7 @@
             // 
             tableFixes.AllowUserToAddRows = false;
             tableFixes.AllowUserToDeleteRows = false;
+            tableFixes.BackgroundColor = Color.White;
             tableFixes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             tableFixes.Columns.AddRange(new DataGridViewColumn[] { columnApply, columnCollection, columnOld, columnNew, columnDiff });
             tableFixes.Dock = DockStyle.Fill;
@@ -56,7 +57,7 @@
             tableFixes.RowHeadersVisible = false;
             tableFixes.RowHeadersWidth = 51;
             tableFixes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            tableFixes.Size = new Size(421, 295);
+            tableFixes.Size = new Size(500, 256);
             tableFixes.TabIndex = 0;
             tableFixes.CellValueChanged += TableFixes_CellValueChanged;
             tableFixes.CurrentCellDirtyStateChanged += TableFixes_CurrentCellDirtyStateChanged;
@@ -107,10 +108,24 @@
             panelFixActions.Controls.Add(btnFixBack);
             panelFixActions.Controls.Add(fieldFixStatus);
             panelFixActions.Dock = DockStyle.Bottom;
-            panelFixActions.Location = new Point(0, 295);
+            panelFixActions.Location = new Point(0, 256);
             panelFixActions.Name = "panelFixActions";
-            panelFixActions.Size = new Size(421, 44);
+            panelFixActions.Size = new Size(500, 44);
             panelFixActions.TabIndex = 1;
+            // 
+            // btnFixUndo
+            // 
+            btnFixUndo.IconChar = FontAwesome.Sharp.IconChar.None;
+            btnFixUndo.IconColor = Color.Black;
+            btnFixUndo.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFixUndo.Location = new Point(165, 7);
+            btnFixUndo.Name = "btnFixUndo";
+            btnFixUndo.Size = new Size(94, 29);
+            btnFixUndo.TabIndex = 3;
+            btnFixUndo.TabStop = false;
+            btnFixUndo.Text = "Undo";
+            btnFixUndo.UseVisualStyleBackColor = true;
+            btnFixUndo.Click += BtnFixUndo_Click;
             // 
             // btnFixApply
             // 
@@ -147,20 +162,6 @@
             fieldFixStatus.TabIndex = 0;
             fieldFixStatus.Text = "label1";
             // 
-            // btnFixUndo
-            // 
-            btnFixUndo.IconChar = FontAwesome.Sharp.IconChar.None;
-            btnFixUndo.IconColor = Color.Black;
-            btnFixUndo.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnFixUndo.Location = new Point(165, 7);
-            btnFixUndo.Name = "btnFixUndo";
-            btnFixUndo.Size = new Size(94, 29);
-            btnFixUndo.TabIndex = 3;
-            btnFixUndo.TabStop = false;
-            btnFixUndo.Text = "Undo";
-            btnFixUndo.UseVisualStyleBackColor = true;
-            btnFixUndo.Click += BtnFixUndo_Click;
-            // 
             // FixIdsPage
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -168,7 +169,7 @@
             Controls.Add(tableFixes);
             Controls.Add(panelFixActions);
             Name = "FixIdsPage";
-            Size = new Size(421, 339);
+            Size = new Size(500, 300);
             ((System.ComponentModel.ISupportInitialize)tableFixes).EndInit();
             panelFixActions.ResumeLayout(false);
             ResumeLayout(false);

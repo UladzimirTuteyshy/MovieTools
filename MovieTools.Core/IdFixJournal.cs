@@ -11,8 +11,7 @@ public class IdFixJournal(string filePath)
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    public static string DefaultPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MovieTools", "last_fix.json");
+    public static string DefaultPath { get; } = Path.Combine(Path.GetTempPath(), "MovieTools_last_fix.json");
 
     public bool HasEntries => Load().Count > 0;
 
@@ -44,4 +43,6 @@ public class IdFixJournal(string filePath)
         File.WriteAllText(temp, JsonSerializer.Serialize(changes, Options), new UTF8Encoding(false));
         File.Move(temp, filePath, overwrite: true);
     }
+
+    public void Clear() => Save([]);
 }
