@@ -10,17 +10,14 @@ public partial class FormMovieTools : Form
     private readonly PostersPage _postersPage;
     private readonly FixIdsPage _fixIdsPage;
     private readonly Dictionary<Button, UserControl> _pages;
-    private Button _activeButton;
     private bool _refreshingCatalog;
 
     public FormMovieTools()
     {
         InitializeComponent();
-        _activeButton = btnNavPosters;
         _settings = _settingsService.Load();
         _postersPage = new PostersPage(_settings);
         _fixIdsPage = new FixIdsPage(_settings, _catalog);
-        _fixIdsPage.Back += (_, _) => ShowPage(_activeButton);
         _fixIdsPage.FilesChanged += (_, _) => _postersPage.MarkStale();
 
         _pages = new()
@@ -111,7 +108,6 @@ public partial class FormMovieTools : Form
 
     private void ShowPage(Button active)
     {
-        _activeButton = active;
         _fixIdsPage.Visible = false;
 
         foreach (var (button, page) in _pages)

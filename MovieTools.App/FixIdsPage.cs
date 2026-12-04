@@ -20,8 +20,6 @@ public partial class FixIdsPage : UserControl
         UpdateButtons();
     }
 
-    public event EventHandler? Back;
-
     public event EventHandler? FilesChanged;
 
     public bool IsBusy => _busy;
@@ -77,8 +75,6 @@ public partial class FixIdsPage : UserControl
         }
     }
 
-    private void BtnFixBack_Click(object sender, EventArgs e) => Back?.Invoke(this, EventArgs.Empty);
-
     private async void BtnFixApply_Click(object sender, EventArgs e)
     {
         tableFixes.EndEdit();
@@ -122,6 +118,7 @@ public partial class FixIdsPage : UserControl
         finally
         {
             SetBusy(false);
+            ActiveControl = null;
         }
 
         if (outcome is null) return;
@@ -148,12 +145,18 @@ public partial class FixIdsPage : UserControl
                 var tableRow = tableFixes.Rows[tableFixes.Rows.Add()];
                 tableRow.Cells[columnApply.Index].Value = row.Confident;
                 tableRow.Cells[columnCollection.Index].Value = row.Collection;
-                tableRow.Cells[columnOld.Index].Value = row.OldName;
-                tableRow.Cells[columnDiff.Index].Value = row.Distance?.ToString() ?? "";
+                tableRow.Cells[columnCurrentName.Index].Value = row.OldName;
 
-                var combo = (DataGridViewComboBoxCell)tableRow.Cells[columnNew.Index];
+                var combo = (DataGridViewComboBoxCell)tableRow.Cells[columnNewName.Index];
                 combo.Items.AddRange([.. row.NewNames]);
                 combo.Value = row.NewNames[0];
+
+                if (HintFor(row) is { } hint)
+                {
+                    tableRow.DefaultCellStyle.BackColor = Color.Khaki;
+                    tableRow.Cells[columnCurrentName.Index].ToolTipText = hint;
+                }
+
                 tableRow.Tag = row;
             }
         }
@@ -170,11 +173,16 @@ public partial class FixIdsPage : UserControl
         UpdateStatus();
     }
 
+    private static string? HintFor(IdFixRow row) =>
+        !row.Confident ? "Several possible matches: pick the right name and tick the row."
+        : row.Distance > 0 ? "The names differ by letters, not only by punctuation: check before applying."
+        : null;
+
     private List<IdFixChange> SelectedChanges() =>
     [
         .. tableFixes.Rows.Cast<DataGridViewRow>()
             .Where(IsChecked)
-            .Select(row => (Row: (IdFixRow)row.Tag!, NewName: Convert.ToString(row.Cells[columnNew.Index].Value)))
+            .Select(row => (Row: (IdFixRow)row.Tag!, NewName: Convert.ToString(row.Cells[columnNewName.Index].Value)))
             .Where(item => !string.IsNullOrEmpty(item.NewName))
             .Select(item => new IdFixChange(item.Row.Collection, item.Row.Folder, item.Row.OldName, item.NewName!))
     ];
@@ -198,14 +206,14 @@ public partial class FixIdsPage : UserControl
 
     private void ShowStatus(string text, bool problem = false)
     {
-        fieldFixStatus.Text = text;
-        fieldFixStatus.ForeColor = problem ? Color.Firebrick : SystemColors.ControlText;
+        fieldStatus.Text = text;
+        fieldStatus.ForeColor = problem ? Color.Firebrick : SystemColors.ControlText;
     }
 
     private void UpdateButtons()
     {
-        btnFixApply.Enabled = !_busy && tableFixes.Rows.Count > 0;
-        btnFixUndo.Enabled = !_busy && _journal.HasEntries;
+        btnApply.Enabled = !_busy && tableFixes.Rows.Count > 0;
+        btnUndo.Enabled = !_busy && _journal.HasEntries;
     }
 
     private void SetBusy(bool busy, string? text = null)
