@@ -17,7 +17,7 @@ public class IdFixServiceTests : TempDirTests
         [.. Directory.GetFiles(folder).Select(path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
 
     [Test]
-    public void Build_CollectsConfidentRowsAcrossCollections()
+    public void Build_CollectsConfidentRowsAndFilesWithoutMatch()
     {
         string posters = Make("Posters", "0001-f_Елки_2010.jpg", "0002-f_B_2000.jpg");
         string quotes = Make("Quotes", "f_Gladiater_2000.md", "cover.md", "f_B_2000.md");
@@ -28,13 +28,14 @@ public class IdFixServiceTests : TempDirTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(report.Rows.Select(r => (r.Collection, r.OldName, r.NewNames[0], r.Confident)),
-                Is.EqualTo(
-                [
+            Assert.That(report.Rows.Select(r => (r.Collection, r.OldName, r.NewNames.FirstOrDefault(), r.Confident)),
+                Is.EqualTo(new (string, string, string?, bool)[]
+                {
                     ("Posters", "0001-f_Елки_2010.jpg", "0001-f_Ёлки_2010.jpg", true),
                     ("Quotes", "f_Gladiater_2000.md", "f_Gladiator_2000.md", true),
-                ]));
-            Assert.That(report.Rows.Select(r => r.Distance), Is.EqualTo(new int?[] { 0, 1 }));
+                    ("Quotes", "cover.md", null, false),
+                }));
+            Assert.That(report.Rows.Select(r => r.Distance), Is.EqualTo(new int?[] { 0, 1, null }));
             Assert.That(report.NoMatch, Is.EqualTo(1));
             Assert.That(report.Skipped, Is.Empty);
         }

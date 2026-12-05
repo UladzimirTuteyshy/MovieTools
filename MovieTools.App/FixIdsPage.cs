@@ -11,6 +11,7 @@ public partial class FixIdsPage : UserControl
     private int _noMatch;
     private bool _filling;
     private bool _busy;
+    private int _fixable;
 
     public FixIdsPage(AppSettings settings, MovieCatalog catalog)
     {
@@ -41,6 +42,7 @@ public partial class FixIdsPage : UserControl
         if (_busy) return;
 
         tableFixes.Rows.Clear();
+        _fixable = 0;
         UpdateButtons();
 
         string movieLog = _settings.MovieLogPath;
@@ -141,30 +143,14 @@ public partial class FixIdsPage : UserControl
         try
         {
             foreach (var row in report.Rows)
-            {
-                var tableRow = tableFixes.Rows[tableFixes.Rows.Add()];
-                tableRow.Cells[columnApply.Index].Value = row.Confident;
-                tableRow.Cells[columnCollection.Index].Value = row.Collection;
-                tableRow.Cells[columnCurrentName.Index].Value = row.OldName;
-
-                var combo = (DataGridViewComboBoxCell)tableRow.Cells[columnNewName.Index];
-                combo.Items.AddRange([.. row.NewNames]);
-                combo.Value = row.NewNames[0];
-
-                if (HintFor(row) is { } hint)
-                {
-                    tableRow.DefaultCellStyle.BackColor = Color.Khaki;
-                    tableRow.Cells[columnCurrentName.Index].ToolTipText = hint;
-                }
-
-                tableRow.Tag = row;
-            }
+                AddRow(row);
         }
         finally
         {
             _filling = false;
         }
 
+        _fixable = report.Rows.Count(row => row.NewNames.Count > 0);
         tableFixes.ClearSelection();
         tableFixes.CurrentCell = null;
 
@@ -173,8 +159,35 @@ public partial class FixIdsPage : UserControl
         UpdateStatus();
     }
 
+    private void AddRow(IdFixRow row)
+    {
+        var tableRow = tableFixes.Rows[tableFixes.Rows.Add()];
+        tableRow.Tag = row;
+        tableRow.Cells[columnCollection.Index].Value = row.Collection;
+        tableRow.Cells[columnCurrentName.Index].Value = row.OldName;
+        tableRow.Cells[columnCurrentName.Index].ToolTipText = HintFor(row) ?? "";
+
+        if (row.NewNames.Count == 0)
+        {
+            tableRow.Cells[columnApply.Index] = new DataGridViewTextBoxCell { ReadOnly = true };
+            tableRow.Cells[columnNewName.Index] = new DataGridViewTextBoxCell { ReadOnly = true };
+            tableRow.DefaultCellStyle.ForeColor = SystemColors.GrayText;
+            return;
+        }
+
+        tableRow.Cells[columnApply.Index].Value = row.Confident;
+
+        var combo = (DataGridViewComboBoxCell)tableRow.Cells[columnNewName.Index];
+        combo.Items.AddRange([.. row.NewNames]);
+        combo.Value = row.NewNames[0];
+
+        if (!row.Confident || row.Distance > 0)
+            tableRow.DefaultCellStyle.BackColor = Color.Khaki;
+    }
+
     private static string? HintFor(IdFixRow row) =>
-        !row.Confident ? "Several possible matches: pick the right name and tick the row."
+        row.NewNames.Count == 0 ? "No matching id was found in the movie log."
+        : !row.Confident ? "Several possible matches: pick the right name and tick the row."
         : row.Distance > 0 ? "The names differ by letters, not only by punctuation: check before applying."
         : null;
 
@@ -187,15 +200,15 @@ public partial class FixIdsPage : UserControl
             .Select(item => new IdFixChange(item.Row.Collection, item.Row.Folder, item.Row.OldName, item.NewName!))
     ];
 
-    private bool IsChecked(DataGridViewRow row) => Convert.ToBoolean(row.Cells[columnApply.Index].Value);
+    private bool IsChecked(DataGridViewRow row) => row.Cells[columnApply.Index].Value is true;
 
     private void UpdateStatus()
     {
         var parts = new List<string>
         {
-            tableFixes.Rows.Count == 0
+            _fixable == 0
                 ? "Nothing to fix"
-                : $"To rename: {tableFixes.Rows.Cast<DataGridViewRow>().Count(IsChecked)} of {tableFixes.Rows.Count}"
+                : $"To rename: {tableFixes.Rows.Cast<DataGridViewRow>().Count(IsChecked)} of {_fixable}"
         };
 
         if (_noMatch > 0) parts.Add($"No match: {_noMatch}");
@@ -204,16 +217,16 @@ public partial class FixIdsPage : UserControl
         ShowStatus(string.Join(" · ", parts), problem: _skipped.Count > 0);
     }
 
+    private void UpdateButtons()
+    {
+        btnApply.Enabled = !_busy && _fixable > 0;
+        btnUndo.Enabled = !_busy && _journal.HasEntries;
+    }
+
     private void ShowStatus(string text, bool problem = false)
     {
         fieldStatus.Text = text;
         fieldStatus.ForeColor = problem ? Color.Firebrick : SystemColors.ControlText;
-    }
-
-    private void UpdateButtons()
-    {
-        btnApply.Enabled = !_busy && tableFixes.Rows.Count > 0;
-        btnUndo.Enabled = !_busy && _journal.HasEntries;
     }
 
     private void SetBusy(bool busy, string? text = null)

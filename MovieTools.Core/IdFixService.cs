@@ -35,7 +35,7 @@ public static class IdFixService
 
             rows.AddRange(plan.Confident.Select(match =>
                 new IdFixRow(source.Name, source.Folder, match.OldName, [match.NewName], match.Distance, true)));
-            rows.AddRange(plan.Unresolved.Where(choice => choice.NewNames.Count > 0).Select(choice =>
+            rows.AddRange(plan.Unresolved.OrderBy(choice => choice.NewNames.Count == 0).Select(choice =>
                 new IdFixRow(source.Name, source.Folder, choice.OldName, choice.NewNames, null, false)));
             noMatch += plan.Unresolved.Count(choice => choice.NewNames.Count == 0);
         }
