@@ -135,4 +135,9 @@ public partial class FormMovieTools : Form
         ActiveControl = null;
         _ = _fixIdsPage.LoadAsync();
     }
+
+    private void BtnUnsorted_Click(object sender, EventArgs e)
+    {
+
+    }
 }

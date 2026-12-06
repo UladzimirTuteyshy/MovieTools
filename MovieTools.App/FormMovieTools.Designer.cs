@@ -35,9 +35,10 @@
             btnNavSoundtracks = new Button();
             btnNavPosters = new Button();
             toolTipHints = new ToolTip(components);
+            btnFixIds = new FlatIconButton();
             panelPages = new Panel();
             panelTop = new Panel();
-            btnFixIds = new FlatIconButton();
+            btnUnsorted = new FlatIconButton();
             panelNavigation.SuspendLayout();
             panelTop.SuspendLayout();
             SuspendLayout();
@@ -127,23 +128,6 @@
             btnNavPosters.UseVisualStyleBackColor = true;
             btnNavPosters.Click += BtnNavPosters_Click;
             // 
-            // panelPages
-            // 
-            panelPages.Dock = DockStyle.Fill;
-            panelPages.Location = new Point(0, 30);
-            panelPages.Name = "panelPages";
-            panelPages.Size = new Size(582, 273);
-            panelPages.TabIndex = 5;
-            // 
-            // panelTop
-            // 
-            panelTop.Controls.Add(btnFixIds);
-            panelTop.Dock = DockStyle.Top;
-            panelTop.Location = new Point(0, 0);
-            panelTop.Name = "panelTop";
-            panelTop.Size = new Size(582, 30);
-            panelTop.TabIndex = 8;
-            // 
             // btnFixIds
             // 
             btnFixIds.BackColor = Color.White;
@@ -161,6 +145,42 @@
             toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
             btnFixIds.UseVisualStyleBackColor = false;
             btnFixIds.Click += BtnFixIds_Click;
+            // 
+            // panelPages
+            // 
+            panelPages.Dock = DockStyle.Fill;
+            panelPages.Location = new Point(0, 30);
+            panelPages.Name = "panelPages";
+            panelPages.Size = new Size(582, 273);
+            panelPages.TabIndex = 5;
+            // 
+            // panelTop
+            // 
+            panelTop.Controls.Add(btnUnsorted);
+            panelTop.Controls.Add(btnFixIds);
+            panelTop.Dock = DockStyle.Top;
+            panelTop.Location = new Point(0, 0);
+            panelTop.Name = "panelTop";
+            panelTop.Size = new Size(582, 30);
+            panelTop.TabIndex = 8;
+            // 
+            // btnUnsorted
+            // 
+            btnUnsorted.BackColor = Color.White;
+            btnUnsorted.Cursor = Cursors.Hand;
+            btnUnsorted.Dock = DockStyle.Right;
+            btnUnsorted.IconChar = FontAwesome.Sharp.IconChar.FileCircleQuestion;
+            btnUnsorted.IconColor = Color.Black;
+            btnUnsorted.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnUnsorted.IconSize = 25;
+            btnUnsorted.Location = new Point(522, 0);
+            btnUnsorted.Name = "btnUnsorted";
+            btnUnsorted.Size = new Size(30, 30);
+            btnUnsorted.TabIndex = 1;
+            btnUnsorted.TabStop = false;
+            toolTipHints.SetToolTip(btnUnsorted, "Give ids to files without a match");
+            btnUnsorted.UseVisualStyleBackColor = false;
+            btnUnsorted.Click += BtnUnsorted_Click;
             // 
             // FormMovieTools
             // 
@@ -192,5 +212,6 @@
         private Button btnNavSettings;
         private Panel panelTop;
         private FlatIconButton btnFixIds;
+        private FlatIconButton btnUnsorted;
     }
 }

@@ -169,8 +169,9 @@ public partial class FixIdsPage : UserControl
 
         if (row.NewNames.Count == 0)
         {
-            tableRow.Cells[columnApply.Index] = new DataGridViewTextBoxCell { ReadOnly = true };
-            tableRow.Cells[columnNewName.Index] = new DataGridViewTextBoxCell { ReadOnly = true };
+            tableRow.Cells[columnApply.Index] = new DataGridViewTextBoxCell();
+            tableRow.Cells[columnNewName.Index] = new DataGridViewTextBoxCell();
+            tableRow.ReadOnly = true;
             tableRow.DefaultCellStyle.ForeColor = SystemColors.GrayText;
             return;
         }
