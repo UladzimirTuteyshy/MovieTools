@@ -107,7 +107,7 @@ public static class IdFixService
     private static IdFixChange Reverse(IdFixChange change) =>
         change with { OldName = change.NewName, NewName = change.OldName };
 
-    private static bool TryListNames(string folder, out List<string> names)
+    internal static bool TryListNames(string folder, out List<string> names)
     {
         names = [];
         if (!Directory.Exists(folder)) return false;
