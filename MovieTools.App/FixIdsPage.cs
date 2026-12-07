@@ -52,7 +52,7 @@ public partial class FixIdsPage : UserControl
             return;
         }
 
-        var sources = Sources();
+        var sources = CollectionSources.From(_settings);
         SetBusy(true, "Reading the movie log…");
         try
         {
@@ -129,13 +129,6 @@ public partial class FixIdsPage : UserControl
         ShowOutcome(outcome, verb);
         await LoadAsync();
     }
-
-    private List<CollectionSource> Sources() =>
-    [
-        new("Posters", _settings.PostersFolder, CollectionNaming.Posters),
-        new("Quotes", _settings.QuotesFolder, CollectionNaming.Quotes),
-        new("Soundtracks", _settings.SoundtracksFolder, CollectionNaming.Playlists),
-    ];
 
     private void Fill(IdFixReport report)
     {

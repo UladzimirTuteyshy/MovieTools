@@ -37,12 +37,12 @@
             fieldStatus = new Label();
             btnApply = new FlatIconButton();
             btnAddFiles = new FlatIconButton();
+            toolTipHints = new ToolTip(components);
             columnFile = new DataGridViewTextBoxColumn();
             columnCollection = new DataGridViewTextBoxColumn();
             columnId = new DataGridViewComboBoxColumn();
             columnNumber = new DataGridViewTextBoxColumn();
             columnNewName = new DataGridViewTextBoxColumn();
-            toolTipHints = new ToolTip(components);
             ((System.ComponentModel.ISupportInitialize)tableFiles).BeginInit();
             panelActions.SuspendLayout();
             SuspendLayout();
@@ -157,6 +157,7 @@
             columnFile.MinimumWidth = 6;
             columnFile.Name = "columnFile";
             columnFile.ReadOnly = true;
+            columnFile.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // columnCollection
             // 
@@ -164,6 +165,7 @@
             columnCollection.MinimumWidth = 6;
             columnCollection.Name = "columnCollection";
             columnCollection.ReadOnly = true;
+            columnCollection.SortMode = DataGridViewColumnSortMode.NotSortable;
             columnCollection.Width = 110;
             // 
             // columnId
@@ -173,7 +175,6 @@
             columnId.MinimumWidth = 6;
             columnId.Name = "columnId";
             columnId.Resizable = DataGridViewTriState.True;
-            columnId.SortMode = DataGridViewColumnSortMode.Automatic;
             // 
             // columnNumber
             // 
@@ -183,6 +184,7 @@
             columnNumber.MinimumWidth = 6;
             columnNumber.Name = "columnNumber";
             columnNumber.ReadOnly = true;
+            columnNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
             columnNumber.Width = 60;
             // 
             // columnNewName
@@ -192,6 +194,7 @@
             columnNewName.MinimumWidth = 6;
             columnNewName.Name = "columnNewName";
             columnNewName.ReadOnly = true;
+            columnNewName.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // UnsortedPage
             // 
@@ -215,11 +218,11 @@
         private FlatIconButton btnApply;
         private FlatIconButton btnAddFiles;
         private Label fieldStatus;
+        private ToolTip toolTipHints;
         private DataGridViewTextBoxColumn columnFile;
         private DataGridViewTextBoxColumn columnCollection;
         private DataGridViewComboBoxColumn columnId;
         private DataGridViewTextBoxColumn columnNumber;
         private DataGridViewTextBoxColumn columnNewName;
-        private ToolTip toolTipHints;
     }
 }
