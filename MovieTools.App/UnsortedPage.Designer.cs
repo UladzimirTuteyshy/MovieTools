@@ -42,7 +42,6 @@
             columnCollection = new DataGridViewTextBoxColumn();
             columnId = new DataGridViewComboBoxColumn();
             columnNumber = new DataGridViewTextBoxColumn();
-            columnNewName = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)tableFiles).BeginInit();
             panelActions.SuspendLayout();
             SuspendLayout();
@@ -62,7 +61,7 @@
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             tableFiles.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             tableFiles.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            tableFiles.Columns.AddRange(new DataGridViewColumn[] { columnFile, columnCollection, columnId, columnNumber, columnNewName });
+            tableFiles.Columns.AddRange(new DataGridViewColumn[] { columnFile, columnCollection, columnId, columnNumber });
             dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = SystemColors.Window;
             dataGridViewCellStyle3.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
@@ -186,15 +185,6 @@
             columnNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
             columnNumber.Width = 60;
             // 
-            // columnNewName
-            // 
-            columnNewName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnNewName.HeaderText = "New name";
-            columnNewName.MinimumWidth = 6;
-            columnNewName.Name = "columnNewName";
-            columnNewName.ReadOnly = true;
-            columnNewName.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
             // UnsortedPage
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
@@ -222,6 +212,5 @@
         private DataGridViewTextBoxColumn columnCollection;
         private DataGridViewComboBoxColumn columnId;
         private DataGridViewTextBoxColumn columnNumber;
-        private DataGridViewTextBoxColumn columnNewName;
     }
 }

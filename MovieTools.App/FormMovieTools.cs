@@ -74,6 +74,7 @@ public partial class FormMovieTools : Form
     private void FormMovieTools_Activated(object sender, EventArgs e)
     {
         _postersPage.ReloadFolder();
+        _ = _unsortedPage.RefreshIfChangedAsync();
         _ = RefreshCatalogAsync();
     }
 

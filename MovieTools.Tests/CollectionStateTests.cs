@@ -43,4 +43,15 @@ public class CollectionStateTests
             Assert.That(State([], [], new PosterFile(1, "a.jpg"), new PosterFile(2, "b.jpg")).HasDuplicateTails, Is.False);
         }
     }
+
+    [Test]
+    public void HasGaps_DetectsMissingNumbers()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(State([], [], new PosterFile(1, "a.jpg"), new PosterFile(3, "b.jpg")).HasGaps, Is.True);
+            Assert.That(State([], [], new PosterFile(1, "a.jpg"), new PosterFile(2, "b.jpg")).HasGaps, Is.False);
+            Assert.That(State([], []).HasGaps, Is.False);
+        }
+    }
 }

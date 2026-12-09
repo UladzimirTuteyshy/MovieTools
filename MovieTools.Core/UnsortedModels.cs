@@ -37,6 +37,10 @@ public record CollectionState(
     public bool HasDuplicateNumbers =>
         NumberedPosters.GroupBy(poster => poster.Number).Any(group => group.Count() > 1);
 
+    public bool HasGaps =>
+        NumberedPosters.Count > 0
+        && NumberedPosters.Max(poster => poster.Number) != NumberedPosters.Select(poster => poster.Number).Distinct().Count();
+
     public bool HasDuplicateTails =>
         NumberedPosters.GroupBy(poster => poster.Tail, StringComparer.OrdinalIgnoreCase).Any(group => group.Count() > 1);
 }

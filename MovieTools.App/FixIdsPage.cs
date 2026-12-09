@@ -206,7 +206,7 @@ public partial class FixIdsPage : UserControl
         };
 
         if (_noMatch > 0) parts.Add($"No match: {_noMatch}");
-        if (_skipped.Count > 0) parts.Add($"Skipped (see Settings): {string.Join(", ", _skipped)}");
+        if (_skipped.Count > 0) parts.Add($"No folder: {string.Join(", ", _skipped)}");
 
         ShowStatus(string.Join(" · ", parts), problem: _skipped.Count > 0);
     }
