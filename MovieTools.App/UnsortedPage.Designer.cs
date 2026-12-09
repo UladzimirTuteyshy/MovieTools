@@ -183,7 +183,6 @@
             columnNumber.HeaderText = "#";
             columnNumber.MinimumWidth = 6;
             columnNumber.Name = "columnNumber";
-            columnNumber.ReadOnly = true;
             columnNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
             columnNumber.Width = 60;
             // 

@@ -1,4 +1,5 @@
-﻿using MovieTools.Core;
+﻿using System.Globalization;
+using MovieTools.Core;
 
 namespace MovieTools.App;
 
@@ -8,8 +9,10 @@ public partial class UnsortedPage : UserControl
     private readonly MovieCatalog _catalog;
     private readonly List<UnsortedFile> _external = [];
     private Dictionary<string, CollectionSource> _sources = [];
+    private Dictionary<string, List<string>> _available = [];
+    private Dictionary<string, (string? Id, string? Number)> _remembered = [];
     private UnsortedReport? _report;
-    private int _duplicates;
+    private int _problems;
     private bool _filling;
     private bool _busy;
 
@@ -19,6 +22,7 @@ public partial class UnsortedPage : UserControl
         _settings = settings;
         _catalog = catalog;
         tableFiles.DataError += TableFiles_DataError;
+        tableFiles.CellValidating += TableFiles_CellValidating;
         UpdateButtons();
     }
 
@@ -38,6 +42,7 @@ public partial class UnsortedPage : UserControl
             return;
         }
 
+        _remembered = Remember();
         var sources = CollectionSources.From(_settings);
         SetBusy(true, "Reading the movie log…");
         try
@@ -87,12 +92,7 @@ public partial class UnsortedPage : UserControl
 
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
-        int rejected = 0;
-        foreach (var path in dialog.FileNames)
-        {
-            if (!TryAddExternal(path))
-                rejected++;
-        }
+        int rejected = dialog.FileNames.Count(path => !TryAddExternal(path));
 
         UpdatePreview();
         UpdateStatus(rejected > 0 ? $"Not added: {rejected}" : null);
@@ -102,18 +102,19 @@ public partial class UnsortedPage : UserControl
     private async void BtnApply_Click(object sender, EventArgs e)
     {
         tableFiles.EndEdit();
-        var assignments = Assignments();
-        if (assignments.Count == 0)
+        var requests = Requests();
+        if (requests.Count == 0)
         {
             ShowStatus("Nothing selected.");
             return;
         }
 
+        var ids = _catalog.Entries.Select(entry => entry.Id).ToList();
         UnsortedOutcome? outcome = null;
         SetBusy(true, "Renaming…");
         try
         {
-            outcome = await Task.Run(() => UnsortedService.Apply(assignments));
+            outcome = await Task.Run(() => UnsortedService.Apply(requests, ids));
         }
         catch (Exception ex)
         {
@@ -141,7 +142,7 @@ public partial class UnsortedPage : UserControl
 
     private void TableFiles_CellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
-        if (_filling || e.ColumnIndex != columnId.Index) return;
+        if (_filling || (e.ColumnIndex != columnId.Index && e.ColumnIndex != columnNumber.Index)) return;
 
         UpdatePreview();
         UpdateStatus();
@@ -150,11 +151,33 @@ public partial class UnsortedPage : UserControl
 
     private void TableFiles_EditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)
     {
-        if (e.Control is not ComboBox combo) return;
+        if (e.Control is ComboBox combo)
+        {
+            combo.DropDownStyle = ComboBoxStyle.DropDown;
+            combo.AutoCompleteSource = AutoCompleteSource.ListItems;
+            combo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+        }
+        else if (e.Control is TextBox box && tableFiles.CurrentCell?.ColumnIndex == columnNumber.Index)
+        {
+            box.MaxLength = 5;
+            box.ShortcutsEnabled = false;
+            box.KeyPress -= NumberEditor_KeyPress;
+            box.KeyPress += NumberEditor_KeyPress;
+        }
+    }
 
-        combo.DropDownStyle = ComboBoxStyle.DropDown;
-        combo.AutoCompleteSource = AutoCompleteSource.ListItems;
-        combo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+    private void NumberEditor_KeyPress(object? sender, KeyPressEventArgs e) => InputGuards.DigitsOnly(e);
+
+    private void TableFiles_CellValidating(object? sender, DataGridViewCellValidatingEventArgs e)
+    {
+        if (e.ColumnIndex != columnId.Index || e.RowIndex < 0) return;
+
+        string text = Convert.ToString(e.FormattedValue)?.Trim() ?? "";
+        if (text.Length == 0) return;
+
+        var combo = (DataGridViewComboBoxCell)tableFiles.Rows[e.RowIndex].Cells[e.ColumnIndex];
+        if (!combo.Items.Contains(text))
+            combo.Items.Add(text);
     }
 
     private void TableFiles_DataError(object? sender, DataGridViewDataErrorEventArgs e) =>
@@ -165,7 +188,8 @@ public partial class UnsortedPage : UserControl
         tableFiles.Rows.Clear();
         _report = null;
         _sources = [];
-        _duplicates = 0;
+        _available = [];
+        _problems = 0;
         UpdateButtons();
     }
 
@@ -173,6 +197,7 @@ public partial class UnsortedPage : UserControl
     {
         _report = report;
         _sources = sources.ToDictionary(source => source.Name);
+        _available = report.States.ToDictionary(pair => pair.Key, pair => pair.Value.AvailableIds);
 
         _filling = true;
         try
@@ -181,7 +206,7 @@ public partial class UnsortedPage : UserControl
             foreach (var file in report.Files)
                 AddRow(file);
 
-            _external.RemoveAll(file => !File.Exists(file.FullPath) || !report.AvailableIds.ContainsKey(file.Collection));
+            _external.RemoveAll(file => !File.Exists(file.FullPath) || !report.States.ContainsKey(file.Collection));
             foreach (var file in _external)
                 AddRow(file);
         }
@@ -190,6 +215,7 @@ public partial class UnsortedPage : UserControl
             _filling = false;
         }
 
+        _remembered = [];
         tableFiles.ClearSelection();
         tableFiles.CurrentCell = null;
         UpdatePreview();
@@ -205,21 +231,51 @@ public partial class UnsortedPage : UserControl
         row.Cells[columnFile.Index].ToolTipText = file.FullPath;
         row.Cells[columnCollection.Index].Value = file.Collection;
 
-        if (!_report!.AvailableIds.TryGetValue(file.Collection, out var ids)) return;
+        FillIdCell(row, file);
+        LockNumberCell(row, file);
+    }
+
+    private void FillIdCell(DataGridViewRow row, UnsortedFile file)
+    {
+        var items = _available.TryGetValue(file.Collection, out var available) ? [.. available] : new List<string>();
+        _remembered.TryGetValue(file.FullPath, out var kept);
+
+        string? id = kept.Id ?? file.Suggested;
+        string? match = id is null
+            ? null
+            : items.FirstOrDefault(item => string.Equals(item, id, StringComparison.OrdinalIgnoreCase));
+
+        if (id is not null && match is null)
+        {
+            items.Add(id);
+            match = id;
+        }
 
         var combo = (DataGridViewComboBoxCell)row.Cells[columnId.Index];
-        combo.Items.AddRange([.. ids]);
-        if (file.Suggested is not null && ids.Contains(file.Suggested))
-            combo.Value = file.Suggested;
+        combo.Items.AddRange([.. items]);
+        combo.Value = match;
+
+        if (kept.Number is not null)
+            row.Cells[columnNumber.Index].Value = kept.Number;
+    }
+
+    private void LockNumberCell(DataGridViewRow row, UnsortedFile file)
+    {
+        var naming = _sources[file.Collection].Naming;
+        if (naming.Numbered && naming.Split(file.Name) is { Prefix.Length: 0 }) return;
+
+        var cell = row.Cells[columnNumber.Index];
+        cell.ReadOnly = true;
+        cell.Style.BackColor = SystemColors.Control;
     }
 
     private bool TryAddExternal(string path)
     {
         var source = _sources.Values.FirstOrDefault(candidate =>
             path.EndsWith(candidate.Naming.Extension, StringComparison.OrdinalIgnoreCase)
-            && _report!.AvailableIds.ContainsKey(candidate.Name));
+            && _report!.States.ContainsKey(candidate.Name));
 
-        if (source is null || IsInside(source.Folder, path) || HasRow(path)) return false;
+        if (source is null || UnsortedService.IsInFolder(source.Folder, path) || HasRow(path)) return false;
 
         var file = new UnsortedFile(source.Name, path, null);
         _external.Add(file);
@@ -237,12 +293,6 @@ public partial class UnsortedPage : UserControl
         return true;
     }
 
-    private static bool IsInside(string folder, string path) =>
-        string.Equals(
-            Path.GetDirectoryName(Path.GetFullPath(path)),
-            Path.GetFullPath(folder).TrimEnd('\\', '/'),
-            StringComparison.OrdinalIgnoreCase);
-
     private bool HasRow(string path) =>
         tableFiles.Rows.Cast<DataGridViewRow>()
             .Any(row => string.Equals(FileOf(row).FullPath, path, StringComparison.OrdinalIgnoreCase));
@@ -251,12 +301,19 @@ public partial class UnsortedPage : UserControl
     {
         if (_report is null) return;
 
-        _duplicates = 0;
+        var rows = tableFiles.Rows.Cast<DataGridViewRow>().ToList();
+        var chosen = rows.Where(HasId).ToList();
+        var plan = UnsortedPlanner.Plan([.. chosen.Select(RequestOf)], _report.States);
+        _problems = plan.Items.Count(item => !item.IsValid);
+
         _filling = true;
         try
         {
-            foreach (var group in tableFiles.Rows.Cast<DataGridViewRow>().GroupBy(row => FileOf(row).Collection))
-                PreviewGroup([.. group], _sources[group.Key], _report.NextNumbers[group.Key]);
+            foreach (var row in rows.Where(row => !HasId(row)))
+                ShowPreview(row, "", null);
+
+            for (int i = 0; i < chosen.Count; i++)
+                ShowPreview(chosen[i], plan.Items[i].NewName, plan.Items[i].Problem);
         }
         finally
         {
@@ -264,46 +321,35 @@ public partial class UnsortedPage : UserControl
         }
     }
 
-    private void PreviewGroup(List<DataGridViewRow> rows, CollectionSource source, int nextNumber)
+    private void ShowPreview(DataGridViewRow row, string newName, string? problem)
     {
-        var chosen = rows.Where(HasId).ToList();
-        var duplicated = chosen.GroupBy(IdOf, StringComparer.OrdinalIgnoreCase)
-            .Where(group => group.Count() > 1)
-            .Select(group => group.Key)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        var targets = UnsortedService.Targets(
-            chosen.Select(row => new UnsortedAssignment(source, FileOf(row).FullPath, IdOf(row))), nextNumber);
-
-        foreach (var row in rows.Where(row => !HasId(row)))
-            ShowPreview(row, "", "", problem: false);
-
-        for (int i = 0; i < chosen.Count; i++)
-        {
-            bool duplicate = duplicated.Contains(IdOf(chosen[i]));
-            if (duplicate) _duplicates++;
-
-            string number = source.Naming.Numbered && PosterFile.TryParse(targets[i].NewName, out var poster)
-                ? poster.Number.ToString()
-                : "";
-
-            ShowPreview(chosen[i], duplicate ? "Same id chosen twice" : targets[i].NewName, number, duplicate);
-        }
+        var cell = row.Cells[columnNewName.Index];
+        cell.Value = problem ?? newName;
+        cell.Style.ForeColor = problem is null ? Color.Empty : Color.Firebrick;
+        cell.ToolTipText = problem ?? "";
     }
 
-    private void ShowPreview(DataGridViewRow row, string newName, string number, bool problem)
-    {
-        row.Cells[columnNewName.Index].Value = newName;
-        row.Cells[columnNumber.Index].Value = number;
-        row.Cells[columnNewName.Index].Style.ForeColor = problem ? Color.Firebrick : Color.Empty;
-    }
+    private Dictionary<string, (string? Id, string? Number)> Remember() =>
+        tableFiles.Rows.Cast<DataGridViewRow>().ToDictionary(
+            row => FileOf(row).FullPath,
+            row => (Id: row.Cells[columnId.Index].Value as string,
+                    Number: Convert.ToString(row.Cells[columnNumber.Index].Value) is { Length: > 0 } number ? number : null),
+            StringComparer.OrdinalIgnoreCase);
 
-    private List<UnsortedAssignment> Assignments() =>
-    [
-        .. tableFiles.Rows.Cast<DataGridViewRow>()
-            .Where(HasId)
-            .Select(row => new UnsortedAssignment(_sources[FileOf(row).Collection], FileOf(row).FullPath, IdOf(row)))
-    ];
+    private List<UnsortedRequest> Requests() =>
+        [.. tableFiles.Rows.Cast<DataGridViewRow>().Where(HasId).Select(RequestOf)];
+
+    private UnsortedRequest RequestOf(DataGridViewRow row)
+    {
+        var file = FileOf(row);
+        string text = Convert.ToString(row.Cells[columnNumber.Index].Value)?.Trim() ?? "";
+
+        int? number = null;
+        if (text.Length > 0)
+            number = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : 0;
+
+        return new UnsortedRequest(_sources[file.Collection], file.FullPath, IdOf(row), number);
+    }
 
     private static UnsortedFile FileOf(DataGridViewRow row) => (UnsortedFile)row.Tag!;
 
@@ -321,11 +367,13 @@ public partial class UnsortedPage : UserControl
             total == 0 ? "Nothing unsorted" : $"Ready: {ReadyCount()} of {total}"
         };
 
-        if (_duplicates > 0) parts.Add($"Same id twice: {_duplicates}");
+        if (_problems > 0) parts.Add($"Problems: {_problems}");
         if (note is not null) parts.Add(note);
-        if (_report is { Skipped.Count: > 0 }) parts.Add($"Skipped (see Settings): {string.Join(", ", _report.Skipped)}");
 
-        ShowStatus(string.Join(" · ", parts), problem: _duplicates > 0 || _report is { Skipped.Count: > 0 });
+        bool skipped = _report is { Skipped.Count: > 0 };
+        if (skipped) parts.Add($"Skipped (see Settings): {string.Join(", ", _report!.Skipped)}");
+
+        ShowStatus(string.Join(" · ", parts), problem: _problems > 0 || skipped);
     }
 
     private void ShowStatus(string text, bool problem = false)
@@ -337,7 +385,7 @@ public partial class UnsortedPage : UserControl
     private void UpdateButtons()
     {
         btnAddFiles.Enabled = !_busy && _report is not null;
-        btnApply.Enabled = !_busy && _duplicates == 0 && ReadyCount() > 0;
+        btnApply.Enabled = !_busy && _problems == 0 && ReadyCount() > 0;
     }
 
     private void SetBusy(bool busy, string? text = null)

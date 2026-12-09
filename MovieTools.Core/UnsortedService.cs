@@ -1,104 +1,42 @@
 ﻿namespace MovieTools.Core;
 
-public record UnsortedFile(string Collection, string FullPath, string? Suggested)
-{
-    public string Name => Path.GetFileName(FullPath);
-}
-
-public record UnsortedReport(
-    List<UnsortedFile> Files,
-    Dictionary<string, List<string>> AvailableIds,
-    Dictionary<string, int> NextNumbers,
-    List<string> Skipped);
-
-public record UnsortedAssignment(CollectionSource Source, string FullPath, string Id);
-
-public record UnsortedTarget(UnsortedAssignment Assignment, string NewName);
-
-public record UnsortedOutcome(List<UnsortedAssignment> Done, List<string> Errors)
-{
-    public int Moved => Done.Count;
-}
-
 public static class UnsortedService
 {
     public static UnsortedReport Scan(IEnumerable<CollectionSource> sources, IEnumerable<string> ids)
     {
         var idList = ids.ToList();
         var files = new List<UnsortedFile>();
-        var available = new Dictionary<string, List<string>>();
-        var nextNumbers = new Dictionary<string, int>();
+        var states = new Dictionary<string, CollectionState>();
         var skipped = new List<string>();
 
         foreach (var source in sources)
         {
-            if (!IdFixService.TryListNames(source.Folder, out var names))
+            if (!TryRead(source, idList, out var state, out var names))
             {
                 skipped.Add(source.Name);
                 continue;
             }
 
-            var naming = source.Naming;
-            var existingIds = names.Select(naming.Split)
-                .OfType<NamedFile>()
-                .Where(file => file.Id.Length > 0)
-                .Select(file => file.Id);
-
-            available[source.Name] = CollectionFolder.Compare(existingIds, idList).Missing;
-            nextNumbers[source.Name] = naming.Numbered ? NextNumber(naming, names) : 0;
-
-            var plan = IdFixPlanner.Plan(names, naming, idList);
-            files.AddRange(plan.Unresolved.Select(choice => new UnsortedFile(
-                source.Name,
-                Path.Combine(source.Folder, choice.OldName),
-                choice.NewNames.Count > 0 ? naming.Split(choice.NewNames[0])?.Id : null)));
+            states[source.Name] = state;
+            files.AddRange(UnmatchedFiles(source, names, idList));
         }
 
-        return new UnsortedReport(files, available, nextNumbers, skipped);
+        return new UnsortedReport(files, states, skipped);
     }
 
-    public static List<UnsortedTarget> Targets(IEnumerable<UnsortedAssignment> assignments, int nextNumber)
+    public static UnsortedOutcome Apply(IEnumerable<UnsortedRequest> requests, IEnumerable<string> movieLogIds)
     {
-        var targets = new List<UnsortedTarget>();
-
-        foreach (var assignment in assignments)
-        {
-            var naming = assignment.Source.Naming;
-            string fileName = Path.GetFileName(assignment.FullPath);
-            var file = naming.Split(fileName)
-                ?? throw new ArgumentException($"{fileName} is not a {naming.Extension} file.");
-
-            string prefix = naming.Numbered && file.Prefix.Length == 0
-                ? new PosterFile(nextNumber++, "").FileName
-                : file.Prefix;
-
-            targets.Add(new UnsortedTarget(assignment, prefix + assignment.Id + file.Extension));
-        }
-
-        return targets;
-    }
-
-    public static UnsortedOutcome Apply(IEnumerable<UnsortedAssignment> assignments)
-    {
-        var done = new List<UnsortedAssignment>();
+        var list = requests.ToList();
+        var ids = movieLogIds.ToList();
+        var done = new List<UnsortedRequest>();
         var errors = new List<string>();
 
-        foreach (var group in assignments.GroupBy(assignment => assignment.Source))
+        var states = new Dictionary<string, CollectionState>();
+        foreach (var source in list.Select(request => request.Source).Distinct())
         {
-            var source = group.Key;
-            var list = group.ToList();
-
             try
             {
-                EnsureValid(list);
-                int next = source.Naming.Numbered ? NextNumber(source.Naming, ListNames(source.Folder)) : 0;
-
-                var moves = Targets(list, next)
-                    .Select(target => new FileMove(target.Assignment.FullPath, Path.Combine(source.Folder, target.NewName)))
-                    .ToList();
-
-                new FileMover().Apply(moves);
-                done.AddRange(list);
+                states[source.Name] = BuildState(source.Naming, ListNames(source.Folder), ids);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
@@ -106,29 +44,90 @@ public static class UnsortedService
             }
         }
 
+        if (errors.Count > 0)
+            return new UnsortedOutcome(done, errors);
+
+        var plan = UnsortedPlanner.Plan(list, states);
+        if (!plan.IsValid)
+        {
+            errors.AddRange(plan.Items.Where(item => !item.IsValid)
+                .Select(item => $"{item.Request.Source.Name}: {item.Request.FileName}: {item.Problem}"));
+            return new UnsortedOutcome(done, errors);
+        }
+
+        foreach (var group in plan.Moves.GroupBy(move => move.Source))
+        {
+            try
+            {
+                new FileMover().Apply([.. group.Select(move => move.Move)]);
+                done.AddRange(list.Where(request => request.Source == group.Key));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                errors.Add($"{group.Key.Name}: {ex.Message}");
+            }
+        }
+
         return new UnsortedOutcome(done, errors);
     }
 
-    private static void EnsureValid(List<UnsortedAssignment> assignments)
-    {
-        var invalid = assignments.FirstOrDefault(
-            assignment => assignment.Id.Length == 0 || assignment.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0);
-        if (invalid is not null)
-            throw new ArgumentException($"\"{invalid.Id}\" cannot be used as a file name.");
+    public static bool IsInFolder(string folder, string path) =>
+        string.Equals(
+            Path.GetDirectoryName(Path.GetFullPath(path)),
+            Path.GetFullPath(folder).TrimEnd('\\', '/'),
+            StringComparison.OrdinalIgnoreCase);
 
-        var duplicate = assignments.GroupBy(assignment => assignment.Id, StringComparer.OrdinalIgnoreCase)
-            .FirstOrDefault(group => group.Count() > 1);
-        if (duplicate is not null)
-            throw new ArgumentException($"Two files cannot get the same id \"{duplicate.Key}\".");
+    private static bool TryRead(
+        CollectionSource source, List<string> ids, out CollectionState state, out List<string> names)
+    {
+        state = null!;
+        names = [];
+
+        if (!Directory.Exists(source.Folder)) return false;
+
+        try
+        {
+            names = ListNames(source.Folder);
+            state = BuildState(source.Naming, names, ids);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
-    private static IEnumerable<string> ListNames(string folder) =>
-        Directory.EnumerateFiles(folder).Select(path => Path.GetFileName(path)!);
+    private static List<string> ListNames(string folder) =>
+        [.. Directory.EnumerateFiles(folder).Select(path => Path.GetFileName(path)!)];
 
-    private static int NextNumber(CollectionNaming naming, IEnumerable<string> names) =>
-        names.Select(naming.Split)
-            .OfType<NamedFile>()
-            .Select(file => PosterFile.TryParse(file.Name, out var poster) ? poster.Number : 0)
-            .DefaultIfEmpty(0)
-            .Max() + 1;
+    private static CollectionState BuildState(CollectionNaming naming, List<string> names, IEnumerable<string> ids)
+    {
+        var files = names.Select(naming.Split).OfType<NamedFile>().ToList();
+        var numbered = new List<PosterFile>();
+        var unnumbered = new List<string>();
+
+        if (naming.Numbered)
+        {
+            numbered.AddRange(files
+                .Select(file => PosterFile.TryParse(file.Name, out var poster) ? poster : null)
+                .OfType<PosterFile>());
+            unnumbered.AddRange(files.Where(file => file.Prefix.Length == 0).Select(file => file.Name));
+        }
+
+        return new CollectionState(
+            ids.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            files.Where(file => file.Id.Length > 0).Select(file => file.Id).ToHashSet(StringComparer.OrdinalIgnoreCase),
+            names.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            numbered,
+            unnumbered);
+    }
+
+    private static IEnumerable<UnsortedFile> UnmatchedFiles(CollectionSource source, List<string> names, List<string> ids)
+    {
+        var naming = source.Naming;
+        return IdFixPlanner.Plan(names, naming, ids).Unresolved.Select(choice => new UnsortedFile(
+            source.Name,
+            Path.Combine(source.Folder, choice.OldName),
+            choice.NewNames.Count > 0 ? naming.Split(choice.NewNames[0])?.Id : null));
+    }
 }

@@ -150,6 +150,7 @@
             // 
             // btnQuotesFolder
             // 
+            btnQuotesFolder.Cursor = Cursors.Hand;
             btnQuotesFolder.Dock = DockStyle.Left;
             btnQuotesFolder.FlatAppearance.BorderSize = 0;
             btnQuotesFolder.FlatStyle = FlatStyle.Flat;
@@ -202,6 +203,7 @@
             // 
             // btnSoundtracksFolder
             // 
+            btnSoundtracksFolder.Cursor = Cursors.Hand;
             btnSoundtracksFolder.Dock = DockStyle.Left;
             btnSoundtracksFolder.FlatAppearance.BorderSize = 0;
             btnSoundtracksFolder.FlatStyle = FlatStyle.Flat;

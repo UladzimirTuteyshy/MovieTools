@@ -1,0 +1,50 @@
+﻿namespace MovieTools.Core;
+
+public record UnsortedFile(string Collection, string FullPath, string? Suggested)
+{
+    public string Name => Path.GetFileName(FullPath);
+}
+
+public record UnsortedRequest(CollectionSource Source, string FullPath, string Id, int? Number = null)
+{
+    public string FileName => Path.GetFileName(FullPath);
+}
+
+public record UnsortedItem(UnsortedRequest Request, string NewName, int? PosterNumber, string? Problem)
+{
+    public bool IsValid => Problem is null;
+}
+
+public record CollectionMove(CollectionSource Source, FileMove Move);
+
+public record UnsortedPlan(List<UnsortedItem> Items, List<CollectionMove> Moves)
+{
+    public bool IsValid => Items.All(item => item.IsValid);
+}
+
+public record CollectionState(
+    HashSet<string> KnownIds,
+    HashSet<string> UsedIds,
+    HashSet<string> FileNames,
+    List<PosterFile> NumberedPosters,
+    List<string> UnnumberedPosters)
+{
+    public List<string> AvailableIds =>
+        [.. KnownIds.Where(id => !UsedIds.Contains(id)).Order(StringComparer.OrdinalIgnoreCase)];
+
+    public int NextNumber => NumberedPosters.Select(poster => poster.Number).DefaultIfEmpty(0).Max() + 1;
+
+    public bool HasDuplicateNumbers =>
+        NumberedPosters.GroupBy(poster => poster.Number).Any(group => group.Count() > 1);
+
+    public bool HasDuplicateTails =>
+        NumberedPosters.GroupBy(poster => poster.Tail, StringComparer.OrdinalIgnoreCase).Any(group => group.Count() > 1);
+}
+
+public record UnsortedReport(
+    List<UnsortedFile> Files, Dictionary<string, CollectionState> States, List<string> Skipped);
+
+public record UnsortedOutcome(List<UnsortedRequest> Done, List<string> Errors)
+{
+    public int Moved => Done.Count;
+}
