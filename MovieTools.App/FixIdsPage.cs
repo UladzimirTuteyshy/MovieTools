@@ -16,6 +16,7 @@ public partial class FixIdsPage : UserControl
     public FixIdsPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
+        tableFixes.DataError += TableFixes_DataError;
         _settings = settings;
         _catalog = catalog;
         UpdateButtons();
@@ -75,6 +76,14 @@ public partial class FixIdsPage : UserControl
         {
             SetBusy(false);
         }
+    }
+
+    private static DataGridViewTextBoxCell BlankCell() => new() { Value = "", Style = { NullValue = "" } };
+
+    private void TableFixes_DataError(object? sender, DataGridViewDataErrorEventArgs e)
+    {
+        e.ThrowException = false;
+        ShowStatus($"Table error (column {e.ColumnIndex}, row {e.RowIndex}): {e.Exception?.Message}", problem: true);
     }
 
     private async void BtnFixApply_Click(object sender, EventArgs e)
@@ -162,8 +171,8 @@ public partial class FixIdsPage : UserControl
 
         if (row.NewNames.Count == 0)
         {
-            tableRow.Cells[columnApply.Index] = new DataGridViewTextBoxCell();
-            tableRow.Cells[columnNewName.Index] = new DataGridViewTextBoxCell();
+            tableRow.Cells[columnApply.Index] = BlankCell();
+            tableRow.Cells[columnNewName.Index] = BlankCell();
             tableRow.ReadOnly = true;
             tableRow.DefaultCellStyle.ForeColor = SystemColors.GrayText;
             return;

@@ -108,9 +108,17 @@ public partial class PostersPage : UserControl
     {
         if (e.Control is not TextBox box) return;
 
+        box.KeyPress -= CellEditor_KeyPress;
+
+        if (tableRenamePosters.CurrentCell?.ColumnIndex == columnNote.Index)
+        {
+            box.MaxLength = 100;
+            box.ShortcutsEnabled = true;
+            return;
+        }
+
         box.MaxLength = 5;
         box.ShortcutsEnabled = false;
-        box.KeyPress -= CellEditor_KeyPress;
         box.KeyPress += CellEditor_KeyPress;
     }
 
