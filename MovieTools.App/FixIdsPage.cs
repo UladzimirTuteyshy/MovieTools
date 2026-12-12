@@ -78,8 +78,6 @@ public partial class FixIdsPage : UserControl
         }
     }
 
-    private static DataGridViewTextBoxCell BlankCell() => new() { Value = "", Style = { NullValue = "" } };
-
     private void TableFixes_DataError(object? sender, DataGridViewDataErrorEventArgs e)
     {
         e.ThrowException = false;
@@ -168,16 +166,6 @@ public partial class FixIdsPage : UserControl
         tableRow.Cells[columnCollection.Index].Value = row.Collection;
         tableRow.Cells[columnCurrentName.Index].Value = row.OldName;
         tableRow.Cells[columnCurrentName.Index].ToolTipText = HintFor(row) ?? "";
-
-        if (row.NewNames.Count == 0)
-        {
-            tableRow.Cells[columnApply.Index] = BlankCell();
-            tableRow.Cells[columnNewName.Index] = BlankCell();
-            tableRow.ReadOnly = true;
-            tableRow.DefaultCellStyle.ForeColor = SystemColors.GrayText;
-            return;
-        }
-
         tableRow.Cells[columnApply.Index].Value = row.Confident;
 
         var combo = (DataGridViewComboBoxCell)tableRow.Cells[columnNewName.Index];
@@ -189,8 +177,7 @@ public partial class FixIdsPage : UserControl
     }
 
     private static string? HintFor(IdFixRow row) =>
-        row.NewNames.Count == 0 ? "No matching id was found in the movie log."
-        : !row.Confident ? "Several possible matches: pick the right name and tick the row."
+        !row.Confident ? "Several possible matches: pick the right name and tick the row."
         : row.Distance > 0 ? "The names differ by letters, not only by punctuation: check before applying."
         : null;
 
@@ -214,7 +201,7 @@ public partial class FixIdsPage : UserControl
                 : $"To rename: {tableFixes.Rows.Cast<DataGridViewRow>().Count(IsChecked)} of {_fixable}"
         };
 
-        if (_noMatch > 0) parts.Add($"No match: {_noMatch}");
+        if (_noMatch > 0) parts.Add($"Unrecognized: {_noMatch}");
         if (_skipped.Count > 0) parts.Add($"No folder: {string.Join(", ", _skipped)}");
 
         ShowStatus(string.Join(" · ", parts), problem: _skipped.Count > 0);

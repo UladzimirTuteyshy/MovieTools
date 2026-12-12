@@ -36,9 +36,9 @@
             btnNavPosters = new Button();
             toolTipHints = new ToolTip(components);
             btnFixIds = new FlatIconButton();
+            btnUnsorted = new FlatIconButton();
             panelPages = new Panel();
             panelTop = new Panel();
-            btnUnsorted = new FlatIconButton();
             panelNavigation.SuspendLayout();
             panelTop.SuspendLayout();
             SuspendLayout();
@@ -56,12 +56,12 @@
             panelNavigation.Controls.Add(btnNavSoundtracks, 1, 0);
             panelNavigation.Controls.Add(btnNavPosters, 0, 0);
             panelNavigation.Dock = DockStyle.Bottom;
-            panelNavigation.Location = new Point(0, 303);
+            panelNavigation.Location = new Point(0, 363);
             panelNavigation.Margin = new Padding(4, 3, 4, 3);
             panelNavigation.Name = "panelNavigation";
             panelNavigation.RowCount = 1;
             panelNavigation.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelNavigation.Size = new Size(582, 50);
+            panelNavigation.Size = new Size(742, 50);
             panelNavigation.TabIndex = 4;
             // 
             // btnNavSettings
@@ -70,10 +70,10 @@
             btnNavSettings.Dock = DockStyle.Fill;
             btnNavSettings.FlatAppearance.BorderSize = 0;
             btnNavSettings.FlatStyle = FlatStyle.Flat;
-            btnNavSettings.Location = new Point(440, 4);
+            btnNavSettings.Location = new Point(560, 4);
             btnNavSettings.Margin = new Padding(4, 3, 4, 3);
             btnNavSettings.Name = "btnNavSettings";
-            btnNavSettings.Size = new Size(137, 42);
+            btnNavSettings.Size = new Size(177, 42);
             btnNavSettings.TabIndex = 3;
             btnNavSettings.TabStop = false;
             btnNavSettings.Text = "Settings";
@@ -86,10 +86,10 @@
             btnNavQuotes.Dock = DockStyle.Fill;
             btnNavQuotes.FlatAppearance.BorderSize = 0;
             btnNavQuotes.FlatStyle = FlatStyle.Flat;
-            btnNavQuotes.Location = new Point(295, 4);
+            btnNavQuotes.Location = new Point(375, 4);
             btnNavQuotes.Margin = new Padding(4, 3, 4, 3);
             btnNavQuotes.Name = "btnNavQuotes";
-            btnNavQuotes.Size = new Size(136, 42);
+            btnNavQuotes.Size = new Size(176, 42);
             btnNavQuotes.TabIndex = 2;
             btnNavQuotes.TabStop = false;
             btnNavQuotes.Text = "Quotes";
@@ -102,10 +102,10 @@
             btnNavSoundtracks.Dock = DockStyle.Fill;
             btnNavSoundtracks.FlatAppearance.BorderSize = 0;
             btnNavSoundtracks.FlatStyle = FlatStyle.Flat;
-            btnNavSoundtracks.Location = new Point(150, 4);
+            btnNavSoundtracks.Location = new Point(190, 4);
             btnNavSoundtracks.Margin = new Padding(4, 3, 4, 3);
             btnNavSoundtracks.Name = "btnNavSoundtracks";
-            btnNavSoundtracks.Size = new Size(136, 42);
+            btnNavSoundtracks.Size = new Size(176, 42);
             btnNavSoundtracks.TabIndex = 1;
             btnNavSoundtracks.TabStop = false;
             btnNavSoundtracks.Text = "Soundtracks";
@@ -121,7 +121,7 @@
             btnNavPosters.Location = new Point(5, 4);
             btnNavPosters.Margin = new Padding(4, 3, 4, 3);
             btnNavPosters.Name = "btnNavPosters";
-            btnNavPosters.Size = new Size(136, 42);
+            btnNavPosters.Size = new Size(176, 42);
             btnNavPosters.TabIndex = 0;
             btnNavPosters.TabStop = false;
             btnNavPosters.Text = "Posters";
@@ -137,7 +137,7 @@
             btnFixIds.IconColor = Color.Black;
             btnFixIds.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnFixIds.IconSize = 25;
-            btnFixIds.Location = new Point(552, 0);
+            btnFixIds.Location = new Point(712, 0);
             btnFixIds.Name = "btnFixIds";
             btnFixIds.Size = new Size(30, 30);
             btnFixIds.TabIndex = 0;
@@ -145,24 +145,6 @@
             toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
             btnFixIds.UseVisualStyleBackColor = false;
             btnFixIds.Click += BtnFixIds_Click;
-            // 
-            // panelPages
-            // 
-            panelPages.Dock = DockStyle.Fill;
-            panelPages.Location = new Point(0, 30);
-            panelPages.Name = "panelPages";
-            panelPages.Size = new Size(582, 273);
-            panelPages.TabIndex = 5;
-            // 
-            // panelTop
-            // 
-            panelTop.Controls.Add(btnUnsorted);
-            panelTop.Controls.Add(btnFixIds);
-            panelTop.Dock = DockStyle.Top;
-            panelTop.Location = new Point(0, 0);
-            panelTop.Name = "panelTop";
-            panelTop.Size = new Size(582, 30);
-            panelTop.TabIndex = 8;
             // 
             // btnUnsorted
             // 
@@ -173,7 +155,7 @@
             btnUnsorted.IconColor = Color.Black;
             btnUnsorted.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnUnsorted.IconSize = 25;
-            btnUnsorted.Location = new Point(522, 0);
+            btnUnsorted.Location = new Point(682, 0);
             btnUnsorted.Name = "btnUnsorted";
             btnUnsorted.Size = new Size(30, 30);
             btnUnsorted.TabIndex = 1;
@@ -182,11 +164,29 @@
             btnUnsorted.UseVisualStyleBackColor = false;
             btnUnsorted.Click += BtnUnsorted_Click;
             // 
+            // panelPages
+            // 
+            panelPages.Dock = DockStyle.Fill;
+            panelPages.Location = new Point(0, 30);
+            panelPages.Name = "panelPages";
+            panelPages.Size = new Size(742, 333);
+            panelPages.TabIndex = 5;
+            // 
+            // panelTop
+            // 
+            panelTop.Controls.Add(btnUnsorted);
+            panelTop.Controls.Add(btnFixIds);
+            panelTop.Dock = DockStyle.Top;
+            panelTop.Location = new Point(0, 0);
+            panelTop.Name = "panelTop";
+            panelTop.Size = new Size(742, 30);
+            panelTop.TabIndex = 8;
+            // 
             // FormMovieTools
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(582, 353);
+            ClientSize = new Size(742, 413);
             Controls.Add(panelPages);
             Controls.Add(panelTop);
             Controls.Add(panelNavigation);
