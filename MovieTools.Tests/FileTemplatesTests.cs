@@ -1,5 +1,4 @@
 ﻿using MovieTools.Core;
-using NUnit.Framework;
 
 namespace MovieTools.Tests;
 
@@ -8,9 +7,9 @@ public class FileTemplatesTests
     private static readonly string NewLine = Environment.NewLine;
 
     [Test]
-    public void Quote_IsBlankLineHeaderAndSeparator() =>
-        Assert.That(FileTemplates.Quote,
-            Is.EqualTo(NewLine + "|**Localized**|**Original**|" + NewLine + "|-|-|" + NewLine));
+    public void Quote_IsBlankLineHeaderSeparatorAndEmptyRow() =>
+    Assert.That(FileTemplates.Quote,
+        Is.EqualTo(NewLine + "|**Localized**|**Original**|" + NewLine + "|-|-|" + NewLine + "| | |" + NewLine));
 
     [Test]
     public void Playlist_WithoutTracks_HasOnlyHeader() =>

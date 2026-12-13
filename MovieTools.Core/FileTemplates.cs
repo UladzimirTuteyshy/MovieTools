@@ -6,7 +6,7 @@ public static class FileTemplates
     public const string PlaylistExtension = ".m3u8";
 
     public static string Quote { get; } = string.Join(Environment.NewLine,
-        "", "|**Localized**|**Original**|", "|-|-|", "");
+    "", "|**Localized**|**Original**|", "|-|-|", "| | |", "");
 
     public static string Playlist(IEnumerable<string> tracks) =>
         string.Join(Environment.NewLine,

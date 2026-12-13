@@ -51,12 +51,12 @@
             btnNormalize = new FontAwesome.Sharp.IconButton();
             btnClear = new FontAwesome.Sharp.IconButton();
             tableRenamePosters = new DataGridView();
-            toolTipHints = new ToolTip(components);
-            timerSizeScan = new System.Windows.Forms.Timer(components);
             columnPoster = new DataGridViewTextBoxColumn();
             columnBefore = new DataGridViewTextBoxColumn();
             columnAfter = new DataGridViewTextBoxColumn();
             columnNote = new DataGridViewTextBoxColumn();
+            toolTipHints = new ToolTip(components);
+            timerSizeScan = new System.Windows.Forms.Timer(components);
             panelStatistics.SuspendLayout();
             groupPosterSize.SuspendLayout();
             panelSizeFields.SuspendLayout();
@@ -211,13 +211,13 @@
             panelPostersButtons.Controls.Add(btnNormalize, 0, 1);
             panelPostersButtons.Controls.Add(btnClear, 0, 2);
             panelPostersButtons.Dock = DockStyle.Right;
-            panelPostersButtons.Location = new Point(550, 0);
+            panelPostersButtons.Location = new Point(540, 0);
             panelPostersButtons.Name = "panelPostersButtons";
             panelPostersButtons.RowCount = 3;
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             panelPostersButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            panelPostersButtons.Size = new Size(50, 218);
+            panelPostersButtons.Size = new Size(60, 218);
             panelPostersButtons.TabIndex = 15;
             // 
             // btnReorder
@@ -234,7 +234,7 @@
             btnReorder.Location = new Point(5, 4);
             btnReorder.Margin = new Padding(4, 3, 4, 3);
             btnReorder.Name = "btnReorder";
-            btnReorder.Size = new Size(40, 65);
+            btnReorder.Size = new Size(50, 65);
             btnReorder.TabIndex = 2;
             btnReorder.TabStop = false;
             toolTipHints.SetToolTip(btnReorder, "Reorder posters as set in the table");
@@ -255,7 +255,7 @@
             btnNormalize.Location = new Point(5, 76);
             btnNormalize.Margin = new Padding(4, 3, 4, 3);
             btnNormalize.Name = "btnNormalize";
-            btnNormalize.Size = new Size(40, 65);
+            btnNormalize.Size = new Size(50, 65);
             btnNormalize.TabIndex = 7;
             btnNormalize.TabStop = false;
             toolTipHints.SetToolTip(btnNormalize, "Renumber posters and resize them to the set size");
@@ -276,7 +276,7 @@
             btnClear.Location = new Point(5, 148);
             btnClear.Margin = new Padding(4, 3, 4, 3);
             btnClear.Name = "btnClear";
-            btnClear.Size = new Size(40, 66);
+            btnClear.Size = new Size(50, 66);
             btnClear.TabIndex = 5;
             btnClear.TabStop = false;
             toolTipHints.SetToolTip(btnClear, "Clear the table");
@@ -323,17 +323,12 @@
             tableRenamePosters.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             tableRenamePosters.ScrollBars = ScrollBars.Vertical;
             tableRenamePosters.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            tableRenamePosters.Size = new Size(399, 218);
+            tableRenamePosters.Size = new Size(389, 218);
             tableRenamePosters.TabIndex = 16;
             tableRenamePosters.CellEndEdit += TableRenamePosters_CellEndEdit;
             tableRenamePosters.EditingControlShowing += TableRenamePosters_EditingControlShowing;
             tableRenamePosters.RowPostPaint += TableRenamePosters_RowPostPaint;
             tableRenamePosters.UserDeletedRow += TableRenamePosters_UserDeletedRow;
-            // 
-            // timerSizeScan
-            // 
-            timerSizeScan.Interval = 500;
-            timerSizeScan.Tick += TimerSizeScan_Tick;
             // 
             // columnPoster
             // 
@@ -375,6 +370,11 @@
             columnNote.MinimumWidth = 6;
             columnNote.Name = "columnNote";
             columnNote.SortMode = DataGridViewColumnSortMode.NotSortable;
+            // 
+            // timerSizeScan
+            // 
+            timerSizeScan.Interval = 500;
+            timerSizeScan.Tick += TimerSizeScan_Tick;
             // 
             // PostersPage
             // 

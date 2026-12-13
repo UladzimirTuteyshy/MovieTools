@@ -10,6 +10,7 @@ public partial class FormMovieTools : Form
     private readonly PostersPage _postersPage;
     private readonly FixIdsPage _fixIdsPage;
     private readonly UnsortedPage _unsortedPage;
+    private readonly QuotesPage _quotesPage;
     private readonly UserControl[] _toolPages;
     private readonly Dictionary<Button, UserControl> _pages;
     private bool _refreshingCatalog;
@@ -21,6 +22,7 @@ public partial class FormMovieTools : Form
         _postersPage = new PostersPage(_settings);
         _fixIdsPage = new FixIdsPage(_settings, _catalog);
         _unsortedPage = new UnsortedPage(_settings, _catalog);
+        _quotesPage = new QuotesPage(_settings, _catalog);
         _toolPages = [_fixIdsPage, _unsortedPage];
 
         _fixIdsPage.FilesChanged += (_, _) => _postersPage.MarkStale();
@@ -30,7 +32,7 @@ public partial class FormMovieTools : Form
         {
             [btnNavPosters] = _postersPage,
             [btnNavSoundtracks] = new SoundtracksPage(),
-            [btnNavQuotes] = new QuotesPage(),
+            [btnNavQuotes] = _quotesPage,
             [btnNavSettings] = new SettingsPage(_settings),
         };
 
@@ -75,12 +77,13 @@ public partial class FormMovieTools : Form
     {
         _postersPage.ReloadFolder();
         _ = _unsortedPage.RefreshIfChangedAsync();
+        _ = _quotesPage.RefreshIfChangedAsync();
         _ = RefreshCatalogAsync();
     }
 
     private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
     {
-        if (_postersPage.IsBusy || _fixIdsPage.IsBusy || _unsortedPage.IsBusy)
+        if (_postersPage.IsBusy || _fixIdsPage.IsBusy || _unsortedPage.IsBusy || _quotesPage.IsBusy)
         {
             e.Cancel = true;
             MessageBox.Show("Wait until the operation finishes.", "MovieTools",
@@ -155,5 +158,8 @@ public partial class FormMovieTools : Form
 
         if (active == btnNavPosters)
             _postersPage.OnShown();
+
+        if (active == btnNavQuotes)
+            _ = _quotesPage.RefreshIfChangedAsync();
     }
 }
