@@ -2,9 +2,9 @@
 
 public record FileMove(string From, string To);
 
-public class FileMover
+public static class FileMover
 {
-    public List<FileMove> Apply(IReadOnlyList<FileMove> moves)
+    public static List<FileMove> Apply(IReadOnlyList<FileMove> moves)
     {
         EnsureTargetsAreFree(moves);
 

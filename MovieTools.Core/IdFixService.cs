@@ -1,7 +1,5 @@
 ﻿namespace MovieTools.Core;
 
-public record CollectionSource(string Name, string Folder, CollectionNaming Naming);
-
 public record IdFixRow(
     string Collection, string Folder, string OldName, List<string> NewNames, int? Distance, bool Confident);
 

@@ -13,6 +13,7 @@ public partial class PostersPage : UserControl
     private NormalizeStatus? _status;
     private int _statusRequestId;
     private string _shownFolder = "";
+    private string _stamp = "";
 
     public PostersPage(AppSettings settings)
     {
@@ -27,7 +28,7 @@ public partial class PostersPage : UserControl
 
     public void ReloadFolder()
     {
-        if (Visible && !_busy)
+        if (Visible && !_busy && FolderStamp.Of(_settings.PostersFolder) != _stamp)
             RefreshFolder(clearTable: false);
     }
 
@@ -157,6 +158,7 @@ public partial class PostersPage : UserControl
     private void RefreshFolder(bool clearTable = true)
     {
         _shownFolder = _settings.PostersFolder;
+        _stamp = FolderStamp.Of(_shownFolder);
         _stale = false;
 
         ReloadScan();

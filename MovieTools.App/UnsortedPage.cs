@@ -427,15 +427,7 @@ public partial class UnsortedPage : UserControl
     private int ReadyCount() => Rows().Count(HasId);
 
     private string Signature() =>
-        string.Join('|', new[]
-        {
-            _settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.SoundtracksFolder
-        }.Select(path => $"{path}:{LastWrite(path).Ticks}"));
-
-    private static DateTime LastWrite(string path) =>
-        File.Exists(path) ? File.GetLastWriteTimeUtc(path)
-        : Directory.Exists(path) ? Directory.GetLastWriteTimeUtc(path)
-        : DateTime.MinValue;
+        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.SoundtracksFolder);
 
     private void UpdateStatus(string? note = null)
     {

@@ -35,7 +35,7 @@
             panelActions = new Panel();
             fieldStatus = new Label();
             btnUndo = new FlatIconButton();
-            btnApply = new FontAwesome.Sharp.IconButton();
+            btnApply = new FlatIconButton();
             columnApply = new DataGridViewCheckBoxColumn();
             columnCollection = new DataGridViewTextBoxColumn();
             columnCurrentName = new DataGridViewTextBoxColumn();
@@ -125,7 +125,7 @@
             btnUndo.TabIndex = 3;
             btnUndo.TabStop = false;
             btnUndo.TextImageRelation = TextImageRelation.ImageBeforeText;
-            toolTipHints.SetToolTip(btnUndo, "Apply the ticked renames");
+            toolTipHints.SetToolTip(btnUndo, "Undo the last fix");
             btnUndo.UseVisualStyleBackColor = true;
             btnUndo.Click += BtnFixUndo_Click;
             // 
@@ -142,8 +142,9 @@
             btnApply.Name = "btnApply";
             btnApply.Size = new Size(50, 50);
             btnApply.TabIndex = 2;
+            btnApply.TabStop = false;
             btnApply.TextImageRelation = TextImageRelation.ImageBeforeText;
-            toolTipHints.SetToolTip(btnApply, "Undo the last fix");
+            toolTipHints.SetToolTip(btnApply, "Apply the ticked renames");
             btnApply.UseVisualStyleBackColor = true;
             btnApply.Click += BtnFixApply_Click;
             // 
@@ -196,7 +197,7 @@
 
         private DataGridView tableFixes;
         private Panel panelActions;
-        private FontAwesome.Sharp.IconButton btnApply;
+        private FlatIconButton btnApply;
         private Label fieldStatus;
         private FlatIconButton btnUndo;
         private DataGridViewCheckBoxColumn columnApply;

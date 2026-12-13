@@ -59,7 +59,7 @@ public static class UnsortedService
         {
             try
             {
-                new FileMover().Apply([.. group.Select(move => move.Move)]);
+                FileMover.Apply([.. group.Select(move => move.Move)]);
                 done.AddRange(list.Where(request => request.Source == group.Key));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

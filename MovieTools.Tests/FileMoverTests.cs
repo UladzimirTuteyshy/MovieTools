@@ -23,7 +23,7 @@ public class FileMoverTests : TempDirTests
         string from = Make("From", "a.txt");
         string to = Make("To");
 
-        new FileMover().Apply([new FileMove(Path.Combine(from, "a.txt"), Path.Combine(to, "b.txt"))]);
+        FileMover.Apply([new FileMove(Path.Combine(from, "a.txt"), Path.Combine(to, "b.txt"))]);
 
         using (Assert.EnterMultipleScope())
         {
@@ -39,7 +39,7 @@ public class FileMoverTests : TempDirTests
         string to = Make("To", "b.txt");
 
         Assert.Throws<IOException>(() =>
-            new FileMover().Apply([new FileMove(Path.Combine(from, "a.txt"), Path.Combine(to, "b.txt"))]));
+            FileMover.Apply([new FileMove(Path.Combine(from, "a.txt"), Path.Combine(to, "b.txt"))]));
 
         using (Assert.EnterMultipleScope())
         {
@@ -53,7 +53,7 @@ public class FileMoverTests : TempDirTests
     {
         string folder = Make("Folder", "1.txt", "2.txt");
 
-        new FileMover().Apply(
+        FileMover.Apply(
         [
             new FileMove(Path.Combine(folder, "1.txt"), Path.Combine(folder, "0.txt")),
             new FileMove(Path.Combine(folder, "2.txt"), Path.Combine(folder, "1.txt")),
@@ -69,7 +69,7 @@ public class FileMoverTests : TempDirTests
         string to = Make("To");
         using var locked = new FileStream(Path.Combine(from, "b.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
 
-        Assert.Catch<IOException>(() => new FileMover().Apply(
+        Assert.Catch<IOException>(() => FileMover.Apply(
         [
             new FileMove(Path.Combine(from, "a.txt"), Path.Combine(to, "a.txt")),
             new FileMove(Path.Combine(from, "b.txt"), Path.Combine(to, "b.txt")),

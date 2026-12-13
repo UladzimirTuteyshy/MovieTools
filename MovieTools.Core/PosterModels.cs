@@ -7,8 +7,6 @@ public enum Placement { Before, After }
 
 public record PosterPlacement(int Poster, Placement Place, int Anchor);
 
-public record FileRename(string OldName, string NewName);
-
 public record PosterScan(List<PosterFile> Files, List<string> Unnumbered, List<int> DuplicateNumbers)
 {
     public bool CanEdit => Unnumbered.Count == 0 && DuplicateNumbers.Count == 0;

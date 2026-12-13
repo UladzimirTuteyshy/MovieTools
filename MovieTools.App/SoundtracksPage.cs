@@ -12,6 +12,7 @@ public partial class SoundtracksPage : UserControl
     private readonly Dictionary<string, bool> _exists = new(StringComparer.OrdinalIgnoreCase);
     private TrackList _tracks = new([]);
     private string? _currentId;
+    private string? _currentPath;
     private string? _problem;
     private string _signature = "";
     private DateTime _fileStamp;
@@ -215,11 +216,13 @@ public partial class SoundtracksPage : UserControl
             _tracks = new TrackList(PlaylistFile.Read(path));
             _fileStamp = stamp;
             _currentId = id;
+            _currentPath = path;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _tracks = new TrackList([]);
             _currentId = null;
+            _currentPath = null;
             _exists.Clear();
             ShowTracks();
             MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -232,9 +235,9 @@ public partial class SoundtracksPage : UserControl
 
     private bool Save()
     {
-        if (_currentId is null || !_tracks.IsDirty) return true;
+        if (_currentId is null || _currentPath is null || !_tracks.IsDirty) return true;
 
-        string path = PathOf(_currentId);
+        string path = _currentPath;
         if (ChangedOutside(path) && !ConfirmOverwrite()) return false;
 
         try
@@ -251,6 +254,23 @@ public partial class SoundtracksPage : UserControl
         _tracks.MarkSaved();
         ShowStatus();
         return true;
+    }
+
+    private void RefreshOpenPlaylist()
+    {
+        if (!Visible || _currentId is null || _currentPath is null) return;
+
+        bool moved = !string.Equals(_currentPath, PathOf(_currentId), StringComparison.OrdinalIgnoreCase);
+        if (!_tracks.IsDirty && (moved || ChangedOutside(_currentPath)))
+        {
+            OpenPlaylist(_currentId);
+            return;
+        }
+
+        if (_tracks.Tracks.All(track => Exists(track) == File.Exists(track))) return;
+
+        _exists.Clear();
+        ShowTracks(SelectedIndexes());
     }
 
     private bool ChangedOutside(string path) =>
@@ -286,22 +306,6 @@ public partial class SoundtracksPage : UserControl
         if (selected.Count == 0) return;
 
         ShowTracks(move(selected));
-    }
-
-    private void RefreshOpenPlaylist()
-    {
-        if (!Visible || _currentId is null) return;
-
-        if (!_tracks.IsDirty && ChangedOutside(PathOf(_currentId)))
-        {
-            OpenPlaylist(_currentId);
-            return;
-        }
-
-        if (_tracks.Tracks.All(track => Exists(track) == File.Exists(track))) return;
-
-        _exists.Clear();
-        ShowTracks(SelectedIndexes());
     }
 
     private void ShowTracks(IEnumerable<int>? select = null)

@@ -28,46 +28,46 @@
         /// </summary>
         private void InitializeComponent()
         {
-            groupBox1 = new GroupBox();
+            groupPosters = new GroupBox();
             panelPostersFolder = new Panel();
             fieldPostersFolder = new Label();
             btnPostersFolder = new FontAwesome.Sharp.IconButton();
-            groupBox2 = new GroupBox();
+            groupQuotes = new GroupBox();
             panelQuotesFolder = new Panel();
             fieldQuotesFolder = new Label();
             btnQuotesFolder = new FontAwesome.Sharp.IconButton();
-            groupBox3 = new GroupBox();
+            groupSoundtracks = new GroupBox();
             panelSoundtracksFolder = new Panel();
             fieldSoundtracksFolder = new Label();
             btnSoundtracksFolder = new FontAwesome.Sharp.IconButton();
-            groupBox4 = new GroupBox();
+            groupExcel = new GroupBox();
             panelExcel = new Panel();
             fieldExcel = new Label();
             btnExcel = new FontAwesome.Sharp.IconButton();
-            tableLayoutPanel1 = new TableLayoutPanel();
-            groupBox1.SuspendLayout();
+            layoutSettings = new TableLayoutPanel();
+            groupPosters.SuspendLayout();
             panelPostersFolder.SuspendLayout();
-            groupBox2.SuspendLayout();
+            groupQuotes.SuspendLayout();
             panelQuotesFolder.SuspendLayout();
-            groupBox3.SuspendLayout();
+            groupSoundtracks.SuspendLayout();
             panelSoundtracksFolder.SuspendLayout();
-            groupBox4.SuspendLayout();
+            groupExcel.SuspendLayout();
             panelExcel.SuspendLayout();
-            tableLayoutPanel1.SuspendLayout();
+            layoutSettings.SuspendLayout();
             SuspendLayout();
             // 
             // groupBox1
             // 
-            groupBox1.Controls.Add(panelPostersFolder);
-            groupBox1.Dock = DockStyle.Fill;
-            groupBox1.Location = new Point(4, 65);
-            groupBox1.Margin = new Padding(4, 3, 4, 3);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Padding = new Padding(4, 3, 4, 3);
-            groupBox1.Size = new Size(462, 56);
-            groupBox1.TabIndex = 7;
-            groupBox1.TabStop = false;
-            groupBox1.Text = "Posters";
+            groupPosters.Controls.Add(panelPostersFolder);
+            groupPosters.Dock = DockStyle.Fill;
+            groupPosters.Location = new Point(4, 65);
+            groupPosters.Margin = new Padding(4, 3, 4, 3);
+            groupPosters.Name = "groupBox1";
+            groupPosters.Padding = new Padding(4, 3, 4, 3);
+            groupPosters.Size = new Size(462, 56);
+            groupPosters.TabIndex = 7;
+            groupPosters.TabStop = false;
+            groupPosters.Text = "Posters";
             // 
             // panelPostersFolder
             // 
@@ -116,14 +116,14 @@
             // 
             // groupBox2
             // 
-            groupBox2.Controls.Add(panelQuotesFolder);
-            groupBox2.Dock = DockStyle.Fill;
-            groupBox2.Location = new Point(3, 189);
-            groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(464, 58);
-            groupBox2.TabIndex = 9;
-            groupBox2.TabStop = false;
-            groupBox2.Text = "Quotes";
+            groupQuotes.Controls.Add(panelQuotesFolder);
+            groupQuotes.Dock = DockStyle.Fill;
+            groupQuotes.Location = new Point(3, 189);
+            groupQuotes.Name = "groupBox2";
+            groupQuotes.Size = new Size(464, 58);
+            groupQuotes.TabIndex = 9;
+            groupQuotes.TabStop = false;
+            groupQuotes.Text = "Quotes";
             // 
             // panelQuotesFolder
             // 
@@ -169,14 +169,14 @@
             // 
             // groupBox3
             // 
-            groupBox3.Controls.Add(panelSoundtracksFolder);
-            groupBox3.Dock = DockStyle.Fill;
-            groupBox3.Location = new Point(3, 127);
-            groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(464, 56);
-            groupBox3.TabIndex = 11;
-            groupBox3.TabStop = false;
-            groupBox3.Text = "Soundtracks";
+            groupSoundtracks.Controls.Add(panelSoundtracksFolder);
+            groupSoundtracks.Dock = DockStyle.Fill;
+            groupSoundtracks.Location = new Point(3, 127);
+            groupSoundtracks.Name = "groupBox3";
+            groupSoundtracks.Size = new Size(464, 56);
+            groupSoundtracks.TabIndex = 11;
+            groupSoundtracks.TabStop = false;
+            groupSoundtracks.Text = "Soundtracks";
             // 
             // panelSoundtracksFolder
             // 
@@ -222,14 +222,14 @@
             // 
             // groupBox4
             // 
-            groupBox4.Controls.Add(panelExcel);
-            groupBox4.Dock = DockStyle.Fill;
-            groupBox4.Location = new Point(3, 3);
-            groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(464, 56);
-            groupBox4.TabIndex = 13;
-            groupBox4.TabStop = false;
-            groupBox4.Text = "Excel";
+            groupExcel.Controls.Add(panelExcel);
+            groupExcel.Dock = DockStyle.Fill;
+            groupExcel.Location = new Point(3, 3);
+            groupExcel.Name = "groupBox4";
+            groupExcel.Size = new Size(464, 56);
+            groupExcel.TabIndex = 13;
+            groupExcel.TabStop = false;
+            groupExcel.Text = "Excel";
             // 
             // panelExcel
             // 
@@ -276,61 +276,61 @@
             // 
             // tableLayoutPanel1
             // 
-            tableLayoutPanel1.ColumnCount = 1;
-            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tableLayoutPanel1.Controls.Add(groupBox4, 0, 0);
-            tableLayoutPanel1.Controls.Add(groupBox2, 0, 3);
-            tableLayoutPanel1.Controls.Add(groupBox3, 0, 2);
-            tableLayoutPanel1.Controls.Add(groupBox1, 0, 1);
-            tableLayoutPanel1.Dock = DockStyle.Fill;
-            tableLayoutPanel1.Location = new Point(0, 0);
-            tableLayoutPanel1.Name = "tableLayoutPanel1";
-            tableLayoutPanel1.RowCount = 4;
-            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            tableLayoutPanel1.Size = new Size(470, 250);
-            tableLayoutPanel1.TabIndex = 14;
+            layoutSettings.ColumnCount = 1;
+            layoutSettings.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            layoutSettings.Controls.Add(groupExcel, 0, 0);
+            layoutSettings.Controls.Add(groupQuotes, 0, 3);
+            layoutSettings.Controls.Add(groupSoundtracks, 0, 2);
+            layoutSettings.Controls.Add(groupPosters, 0, 1);
+            layoutSettings.Dock = DockStyle.Fill;
+            layoutSettings.Location = new Point(0, 0);
+            layoutSettings.Name = "tableLayoutPanel1";
+            layoutSettings.RowCount = 4;
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            layoutSettings.Size = new Size(470, 250);
+            layoutSettings.TabIndex = 14;
             // 
             // SettingsPage
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(tableLayoutPanel1);
+            Controls.Add(layoutSettings);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
             Name = "SettingsPage";
             Size = new Size(470, 250);
-            groupBox1.ResumeLayout(false);
+            groupPosters.ResumeLayout(false);
             panelPostersFolder.ResumeLayout(false);
-            groupBox2.ResumeLayout(false);
+            groupQuotes.ResumeLayout(false);
             panelQuotesFolder.ResumeLayout(false);
-            groupBox3.ResumeLayout(false);
+            groupSoundtracks.ResumeLayout(false);
             panelSoundtracksFolder.ResumeLayout(false);
-            groupBox4.ResumeLayout(false);
+            groupExcel.ResumeLayout(false);
             panelExcel.ResumeLayout(false);
-            tableLayoutPanel1.ResumeLayout(false);
+            layoutSettings.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
-        private GroupBox groupBox1;
+        private GroupBox groupPosters;
         private Panel panelPostersFolder;
         private Label fieldPostersFolder;
         private FontAwesome.Sharp.IconButton btnPostersFolder;
-        private GroupBox groupBox2;
+        private GroupBox groupQuotes;
         private Panel panelQuotesFolder;
         private Label fieldQuotesFolder;
         private FontAwesome.Sharp.IconButton btnQuotesFolder;
-        private GroupBox groupBox3;
+        private GroupBox groupSoundtracks;
         private Panel panelSoundtracksFolder;
         private Label fieldSoundtracksFolder;
         private FontAwesome.Sharp.IconButton btnSoundtracksFolder;
-        private GroupBox groupBox4;
+        private GroupBox groupExcel;
         private Panel panelExcel;
         private Label fieldExcel;
         private FontAwesome.Sharp.IconButton btnExcel;
-        private TableLayoutPanel tableLayoutPanel1;
+        private TableLayoutPanel layoutSettings;
     }
 }

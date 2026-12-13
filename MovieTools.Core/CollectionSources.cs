@@ -1,5 +1,7 @@
 ﻿namespace MovieTools.Core;
 
+public record CollectionSource(string Name, string Folder, CollectionNaming Naming);
+
 public static class CollectionSources
 {
     public static List<CollectionSource> From(AppSettings settings) =>

@@ -1,10 +1,12 @@
 ﻿namespace MovieTools.Core;
 
+public record FileRename(string OldName, string NewName);
+
 public class FileRenamer(string folder)
 {
     public List<FileRename> Apply(IReadOnlyList<FileRename> renames)
     {
-        new FileMover().Apply([.. renames.Select(rename => new FileMove(PathOf(rename.OldName), PathOf(rename.NewName)))]);
+        FileMover.Apply([.. renames.Select(rename => new FileMove(PathOf(rename.OldName), PathOf(rename.NewName)))]);
         return [.. renames];
     }
 
