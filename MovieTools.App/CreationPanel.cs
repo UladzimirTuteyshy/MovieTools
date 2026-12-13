@@ -3,10 +3,12 @@ using MovieTools.Core;
 
 namespace MovieTools.App;
 
-public partial class QuotesPage : UserControl
+public partial class CreationPanel : UserControl
 {
     private readonly AppSettings _settings;
     private readonly MovieCatalog _catalog;
+    private readonly string _collection;
+    private readonly string _template;
     private readonly CreationQueue _queue = new();
     private string _signature = "";
     private string? _problem;
@@ -14,11 +16,13 @@ public partial class QuotesPage : UserControl
     private int _missing;
     private bool _busy;
 
-    public QuotesPage(AppSettings settings, MovieCatalog catalog)
+    public CreationPanel(AppSettings settings, MovieCatalog catalog, string collection, string template)
     {
         InitializeComponent();
         _settings = settings;
         _catalog = catalog;
+        _collection = collection;
+        _template = template;
         ShowState();
     }
 
@@ -31,7 +35,7 @@ public partial class QuotesPage : UserControl
         await LoadAsync();
     }
 
-    private void ComboQuotesIds_KeyDown(object sender, KeyEventArgs e)
+    private void ComboCreateIds_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.KeyCode != Keys.Enter) return;
 
@@ -39,41 +43,41 @@ public partial class QuotesPage : UserControl
         AddTyped();
     }
 
-    private void BtnQuotesAdd_Click(object sender, EventArgs e) => AddTyped();
+    private void BtnCreateAdd_Click(object sender, EventArgs e) => AddTyped();
 
-    private void BtnQuotesAddMissing_Click(object sender, EventArgs e)
+    private void BtnCreateAddMissing_Click(object sender, EventArgs e)
     {
         _queue.AddAll();
-        comboQuotesIds.Text = "";
+        comboCreateIds.Text = "";
         ShowState();
     }
 
-    private void BtnQuotesClear_Click(object sender, EventArgs e)
+    private void BtnCreateClear_Click(object sender, EventArgs e)
     {
         _queue.Clear();
         ShowState();
     }
 
-    private void ListQuotesQueue_KeyDown(object sender, KeyEventArgs e)
+    private void ListCreateQueue_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.KeyCode != Keys.Delete) return;
 
-        _queue.Remove(listQuotesQueue.SelectedItems.Cast<string>());
+        _queue.Remove(listCreateQueue.SelectedItems.Cast<string>());
         ShowState();
     }
 
-    private async void BtnQuotesCreate_Click(object sender, EventArgs e)
+    private async void BtnCreateRun_Click(object sender, EventArgs e)
     {
         List<string> ids = [.. _queue.Queued];
-        string folder = _settings.QuotesFolder;
+        var source = SourceOf();
         int created = 0;
         Exception? error = null;
 
         SetBusy(true);
         try
         {
-            var files = new CollectionFolder(folder, CollectionNaming.Quotes.Extension);
-            created = await Task.Run(() => files.Create(ids, FileTemplates.Quote).Count);
+            var files = new CollectionFolder(source.Folder, source.Naming.Extension);
+            created = await Task.Run(() => files.Create(ids, _template).Count);
         }
         catch (Exception ex)
         {
@@ -92,25 +96,25 @@ public partial class QuotesPage : UserControl
         await LoadAsync();
 
         if (error is null)
-            MessageBox.Show($"{created} created", "Quotes", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"{created} created", _collection, MessageBoxButtons.OK, MessageBoxIcon.Information);
         else
             MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private void AddTyped()
     {
-        string id = comboQuotesIds.Text.Trim();
+        string id = comboCreateIds.Text.Trim();
         if (id.Length == 0) return;
 
         if (_queue.Add(id))
         {
-            comboQuotesIds.Text = "";
+            comboCreateIds.Text = "";
             ShowState();
             return;
         }
 
         SystemSounds.Beep.Play();
-        comboQuotesIds.SelectAll();
+        comboCreateIds.SelectAll();
     }
 
     private async Task LoadAsync()
@@ -119,11 +123,11 @@ public partial class QuotesPage : UserControl
 
         string signature = Signature();
         string movieLog = _settings.MovieLogPath;
-        string folder = _settings.QuotesFolder;
+        var source = SourceOf();
 
         var problems = new List<string>();
         if (!File.Exists(movieLog)) problems.Add("No movie log");
-        if (!Directory.Exists(folder)) problems.Add("No folder: Quotes");
+        if (!Directory.Exists(source.Folder)) problems.Add($"No folder: {_collection}");
 
         ScanResult? scan = null;
         int total = 0;
@@ -133,7 +137,7 @@ public partial class QuotesPage : UserControl
         try
         {
             if (problems.Count == 0)
-                (total, scan) = await Task.Run(() => Scan(movieLog, folder));
+                (total, scan) = await Task.Run(() => Scan(movieLog, source));
         }
         catch (Exception ex)
         {
@@ -158,7 +162,7 @@ public partial class QuotesPage : UserControl
         ShowState();
     }
 
-    private (int Total, ScanResult Scan) Scan(string movieLog, string folder)
+    private (int Total, ScanResult Scan) Scan(string movieLog, CollectionSource source)
     {
         _catalog.Refresh(movieLog);
 
@@ -167,7 +171,7 @@ public partial class QuotesPage : UserControl
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var files = new CollectionFolder(folder, CollectionNaming.Quotes.Extension);
+        var files = new CollectionFolder(source.Folder, source.Naming.Extension);
         return (ids.Count, files.Scan(ids));
     }
 
@@ -177,18 +181,18 @@ public partial class QuotesPage : UserControl
         List<string> available = ready ? _queue.Available : [];
         bool queued = _queue.Queued.Count > 0;
 
-        Fill(comboQuotesIds.Items, available);
-        Fill(listQuotesQueue.Items, _queue.Queued);
+        Fill(comboCreateIds.Items, available);
+        Fill(listCreateQueue.Items, _queue.Queued);
 
-        comboQuotesIds.Enabled = ready;
-        btnQuotesAdd.Enabled = ready && available.Count > 0;
-        btnQuotesAddMissing.Enabled = ready && available.Count > 0;
-        btnQuotesClear.Enabled = queued;
-        btnQuotesCreate.Enabled = ready && queued;
+        comboCreateIds.Enabled = ready;
+        btnCreateAdd.Enabled = ready && available.Count > 0;
+        btnCreateAddMissing.Enabled = ready && available.Count > 0;
+        btnCreateClear.Enabled = queued;
+        btnCreateRun.Enabled = ready && queued;
 
-        fieldQuotesFiles.Text = _problem ?? $"Files: {_total - _missing} of {_total}";
-        fieldQuotesFiles.ForeColor = _problem is null ? SystemColors.ControlText : Color.Firebrick;
-        fieldQuotesToCreate.Text = ready ? $"To create: {_queue.Queued.Count}" : "";
+        fieldCreateFiles.Text = _problem ?? $"Files: {_total - _missing} of {_total}";
+        fieldCreateFiles.ForeColor = _problem is null ? SystemColors.ControlText : Color.Firebrick;
+        fieldCreateCount.Text = ready ? $"To create: {_queue.Queued.Count}" : "";
     }
 
     private static void Fill(ListBox.ObjectCollection items, IEnumerable<string> values)
@@ -210,12 +214,8 @@ public partial class QuotesPage : UserControl
         UseWaitCursor = busy;
     }
 
-    private string Signature() => $"{Stamp(_settings.MovieLogPath)}|{Stamp(_settings.QuotesFolder)}";
+    private CollectionSource SourceOf() =>
+        CollectionSources.From(_settings).First(source => source.Name == _collection);
 
-    private static string Stamp(string path) => $"{path}:{LastWrite(path).Ticks}";
-
-    private static DateTime LastWrite(string path) =>
-        File.Exists(path) ? File.GetLastWriteTimeUtc(path)
-        : Directory.Exists(path) ? Directory.GetLastWriteTimeUtc(path)
-        : DateTime.MinValue;
+    private string Signature() => PathStamp.Of(_settings.MovieLogPath, SourceOf().Folder);
 }
