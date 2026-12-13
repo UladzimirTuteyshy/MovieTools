@@ -1,4 +1,6 @@
-using MovieTools.Core;
+using MovieTools.Core.Collections;
+using MovieTools.Core.Movies;
+using MovieTools.Core.Settings;
 
 namespace MovieTools.App;
 

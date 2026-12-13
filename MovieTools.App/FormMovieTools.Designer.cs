@@ -1,4 +1,6 @@
-﻿namespace MovieTools.App
+﻿using MovieTools.App.Controls;
+
+namespace MovieTools.App
 {
     partial class FormMovieTools
     {
