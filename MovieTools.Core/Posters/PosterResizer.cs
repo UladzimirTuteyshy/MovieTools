@@ -8,7 +8,7 @@ using Rectangle = System.Drawing.Rectangle;
 
 namespace MovieTools.Core.Posters;
 
-public class PosterResizer(string folder)
+public class PosterResizer(string folder, PosterSizeCache? cache = null)
 {
     public const int DefaultJpegQuality = 95;
 
@@ -16,14 +16,22 @@ public class PosterResizer(string folder)
     {
         var mismatched = new List<ResizeCandidate>();
         var unreadable = new List<string>();
+        var seen = new List<(FileInfo File, int Width, int Height)>();
 
-        foreach (var name in PosterDirectory.EnumerateJpgNames(folder))
+        foreach (var file in PosterDirectory.EnumerateJpgFiles(folder))
         {
-            if (ReadSize(name) is not { } size)
-                unreadable.Add(name);
-            else if (size.Width != target.Width || size.Height != target.Height)
-                mismatched.Add(new ResizeCandidate(name, size.Width, size.Height));
+            if (ReadSize(file) is not { } size)
+            {
+                unreadable.Add(file.Name);
+                continue;
+            }
+
+            seen.Add((file, size.Width, size.Height));
+            if (size.Width != target.Width || size.Height != target.Height)
+                mismatched.Add(new ResizeCandidate(file.Name, size.Width, size.Height));
         }
+
+        cache?.Commit(seen);
 
         return new SizeScan(
             [.. mismatched.OrderBy(c => c.FileName, StringComparer.Ordinal)],
@@ -54,11 +62,13 @@ public class PosterResizer(string folder)
         return items.Count;
     }
 
-    private (int Width, int Height)? ReadSize(string name)
+    private (int Width, int Height)? ReadSize(FileInfo file)
     {
+        if (cache?.Find(file) is { } cached) return cached;
+
         try
         {
-            using var stream = new FileStream(Path.Combine(folder, name), FileMode.Open, FileAccess.Read,
+            using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete);
             using var image = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
             return (image.Width, image.Height);

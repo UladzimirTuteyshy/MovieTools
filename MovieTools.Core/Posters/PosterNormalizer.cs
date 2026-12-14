@@ -1,13 +1,13 @@
 ﻿namespace MovieTools.Core.Posters;
 
-public class PosterNormalizer(string folder)
+public class PosterNormalizer(string folder, PosterSizeCache? cache = null)
 {
     public NormalizeStatus Inspect(PosterSize target) =>
-        new(new PosterResizer(folder).Scan(target), new PosterFolder(folder).PlanNormalize());
+        new(new PosterResizer(folder, cache).Scan(target), new PosterFolder(folder).PlanNormalize());
 
     public NormalizeResult Run(PosterSize target)
     {
-        var resizer = new PosterResizer(folder);
+        var resizer = new PosterResizer(folder, cache);
         var scan = resizer.Scan(target);
         resizer.Resize(scan.Mismatched, target);
 

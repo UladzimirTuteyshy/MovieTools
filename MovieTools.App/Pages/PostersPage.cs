@@ -17,6 +17,7 @@ public partial class PostersPage : UserControl
     private int _statusRequestId;
     private string _shownFolder = "";
     private string _stamp = "";
+    private readonly PosterSizeCache _sizes = new();
 
     public PostersPage(AppSettings settings)
     {
@@ -70,7 +71,7 @@ public partial class PostersPage : UserControl
         if (SizeFromFields() is not PosterSize size) return;
         string path = _settings.PostersFolder;
 
-        var (result, elapsed) = await RunBusyAsync(() => new PosterNormalizer(path).Run(size));
+        var (result, elapsed) = await RunBusyAsync(() => new PosterNormalizer(path, _sizes).Run(size));
 
         RefreshFolder(clearTable: result is not null);
 
@@ -414,7 +415,7 @@ public partial class PostersPage : UserControl
         var timer = Stopwatch.StartNew();
         try
         {
-            status = await Task.Run(() => new PosterNormalizer(path).Inspect(size));
+            status = await Task.Run(() => new PosterNormalizer(path, _sizes).Inspect(size));
         }
         catch (Exception)
         {

@@ -8,4 +8,8 @@ internal static class PosterDirectory
         Directory.EnumerateFiles(folder)
             .Select(path => Path.GetFileName(path)!)
             .Where(name => name.EndsWith(Extension, StringComparison.OrdinalIgnoreCase));
+
+    public static IEnumerable<FileInfo> EnumerateJpgFiles(string folder) =>
+        new DirectoryInfo(folder).EnumerateFiles()
+            .Where(file => file.Name.EndsWith(Extension, StringComparison.OrdinalIgnoreCase));
 }
