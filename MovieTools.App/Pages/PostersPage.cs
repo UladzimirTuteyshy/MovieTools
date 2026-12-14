@@ -181,10 +181,8 @@ public partial class PostersPage : UserControl
 
     private void ReloadScan()
     {
-        var timer = Stopwatch.StartNew();
         _scan = ReadScan();
         tableRenamePosters.Enabled = _scan is { CanEdit: true };
-        Debug.WriteLine($"[Posters] Scan: {timer.ElapsedMilliseconds} ms");
     }
 
     private PosterScan? ReadScan()
@@ -256,6 +254,7 @@ public partial class PostersPage : UserControl
     private static string Describe(NormalizeResult result)
     {
         var parts = new List<string>();
+        if (result.Converted > 0) parts.Add($"{result.Converted} converted");
         if (result.ResizedLines.Count > 0) parts.Add($"{result.ResizedLines.Count} resized");
         if (result.Renames.Count > 0) parts.Add($"{result.Renames.Count} renamed");
 
@@ -412,7 +411,6 @@ public partial class PostersPage : UserControl
         }
 
         NormalizeStatus? status;
-        var timer = Stopwatch.StartNew();
         try
         {
             status = await Task.Run(() => new PosterNormalizer(path, _sizes).Inspect(size));
@@ -422,7 +420,6 @@ public partial class PostersPage : UserControl
             status = null;
         }
 
-        Debug.WriteLine($"[Posters] Inspect: {timer.ElapsedMilliseconds} ms");
         if (requestId != _statusRequestId || IsDisposed) return;
 
         _status = status;
@@ -445,6 +442,12 @@ public partial class PostersPage : UserControl
 
         if (_status is { } status)
         {
+            if (status.ToConvert > 0) resize.Add($"To convert: {status.ToConvert}");
+            if (status.NameTaken > 0)
+            {
+                resize.Add($"Name taken: {status.NameTaken}");
+                resizeProblem = true;
+            }
             if (status.ToResize > 0) resize.Add($"To resize: {status.ToResize}");
             if (status.Unreadable > 0)
             {

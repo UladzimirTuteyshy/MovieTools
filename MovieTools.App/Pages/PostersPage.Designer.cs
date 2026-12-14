@@ -258,7 +258,7 @@
             btnNormalize.Size = new Size(50, 65);
             btnNormalize.TabIndex = 7;
             btnNormalize.TabStop = false;
-            toolTipHints.SetToolTip(btnNormalize, "Renumber posters and resize them to the set size");
+            toolTipHints.SetToolTip(btnNormalize, "Convert other image formats to jpg, renumber posters and resize them to the set size");
             btnNormalize.UseVisualStyleBackColor = false;
             btnNormalize.Click += BtnNormalize_Click;
             // 
