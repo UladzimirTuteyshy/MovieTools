@@ -36,16 +36,16 @@ public partial class SoundtracksPage : UserControl
         {
             Dock = DockStyle.Fill
         };
-        tabCreate.Controls.Add(_create);
+        tabSoundtracksCreate.Controls.Add(_create);
 
         ShowStatus();
     }
 
-    public bool IsBusy => _playlists.IsBusy || _create.IsBusy;
+    public bool IsBusy => _create.IsBusy;
 
     public async Task RefreshIfChangedAsync()
     {
-        if (tabSoundtracks.SelectedTab != tabTracks)
+        if (tabSoundtracks.SelectedTab != tabSoundtracksTracks)
         {
             await _create.RefreshIfChangedAsync();
             return;

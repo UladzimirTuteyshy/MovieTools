@@ -27,7 +27,7 @@ public partial class QuotesPage : UserControl
         tabQuotesCreate.Controls.Add(_create);
     }
 
-    public bool IsBusy => _files.IsBusy || _create.IsBusy;
+    public bool IsBusy => _create.IsBusy;
 
     public Task RefreshIfChangedAsync() =>
         tabQuotes.SelectedTab == tabQuotesFiles

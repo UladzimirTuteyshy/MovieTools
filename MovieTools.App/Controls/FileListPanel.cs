@@ -40,8 +40,6 @@ public partial class FileListPanel : UserControl
 
     public event EventHandler<string>? FileDeleted;
 
-    public bool IsBusy => _busy;
-
     public string? SelectedId => SelectedIndex >= 0 ? _view[SelectedIndex].Id : null;
 
     private int SelectedIndex

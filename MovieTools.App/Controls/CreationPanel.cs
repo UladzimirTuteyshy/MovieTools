@@ -18,6 +18,7 @@ public partial class CreationPanel : UserControl
     private int _total;
     private int _missing;
     private bool _busy;
+    private bool _creating;
 
     public CreationPanel(AppSettings settings, MovieCatalog catalog, string collection, string template)
     {
@@ -29,7 +30,7 @@ public partial class CreationPanel : UserControl
         ShowState();
     }
 
-    public bool IsBusy => _busy;
+    public bool IsBusy => _creating;
 
     public async Task RefreshIfChangedAsync()
     {
@@ -76,6 +77,7 @@ public partial class CreationPanel : UserControl
         int created = 0;
         Exception? error = null;
 
+        _creating = true;
         SetBusy(true);
         try
         {
@@ -89,6 +91,7 @@ public partial class CreationPanel : UserControl
         finally
         {
             SetBusy(false);
+            _creating = false;
         }
 
         if (IsDisposed) return;

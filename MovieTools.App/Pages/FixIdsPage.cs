@@ -1,4 +1,5 @@
-﻿using MovieTools.Core.Collections;
+﻿using MovieTools.App.Helpers;
+using MovieTools.Core.Collections;
 using MovieTools.Core.IdFix;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
@@ -14,6 +15,7 @@ public partial class FixIdsPage : UserControl
     private bool _filling;
     private bool _busy;
     private int _fixable;
+    private string _signature = "";
 
     public FixIdsPage(AppSettings settings, MovieCatalog catalog)
     {
@@ -44,6 +46,7 @@ public partial class FixIdsPage : UserControl
     {
         if (_busy) return;
 
+        string signature = Signature();
         tableFixes.Rows.Clear();
         _fixable = 0;
         UpdateButtons();
@@ -51,6 +54,7 @@ public partial class FixIdsPage : UserControl
         string movieLog = _settings.MovieLogPath;
         if (!File.Exists(movieLog))
         {
+            _signature = signature;
             ShowStatus("Set the movie log in Settings.", problem: true);
             return;
         }
@@ -69,6 +73,8 @@ public partial class FixIdsPage : UserControl
                 ShowStatus("The movie log has no entries.", problem: true);
             else
                 Fill(report);
+
+            _signature = signature;
         }
         catch (Exception ex)
         {
@@ -79,6 +85,16 @@ public partial class FixIdsPage : UserControl
             SetBusy(false);
         }
     }
+
+    public async Task RefreshIfChangedAsync()
+    {
+        if (!Visible || _busy || Signature() == _signature) return;
+
+        await LoadAsync();
+    }
+
+    private string Signature() =>
+        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.SoundtracksFolder);
 
     private void TableFixes_DataError(object? sender, DataGridViewDataErrorEventArgs e)
     {

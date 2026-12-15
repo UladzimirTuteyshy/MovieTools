@@ -35,7 +35,7 @@ namespace MovieTools.App
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             tabSoundtracks = new TabControl();
-            tabTracks = new TabPage();
+            tabSoundtracksTracks = new TabPage();
             splitTracks = new SplitContainer();
             tableTracks = new DataGridView();
             columnTrackNumber = new DataGridViewTextBoxColumn();
@@ -49,10 +49,10 @@ namespace MovieTools.App
             btnTracksUp = new FlatIconButton();
             btnTracksDown = new FlatIconButton();
             btnTracksSave = new FlatIconButton();
-            tabCreate = new TabPage();
+            tabSoundtracksCreate = new TabPage();
             toolTipHints = new ToolTip(components);
             tabSoundtracks.SuspendLayout();
-            tabTracks.SuspendLayout();
+            tabSoundtracksTracks.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitTracks).BeginInit();
             splitTracks.Panel1.SuspendLayout();
             splitTracks.Panel2.SuspendLayout();
@@ -63,8 +63,8 @@ namespace MovieTools.App
             // 
             // tabSoundtracks
             // 
-            tabSoundtracks.Controls.Add(tabTracks);
-            tabSoundtracks.Controls.Add(tabCreate);
+            tabSoundtracks.Controls.Add(tabSoundtracksTracks);
+            tabSoundtracks.Controls.Add(tabSoundtracksCreate);
             tabSoundtracks.Dock = DockStyle.Fill;
             tabSoundtracks.Location = new Point(0, 0);
             tabSoundtracks.Name = "tabSoundtracks";
@@ -75,19 +75,18 @@ namespace MovieTools.App
             // 
             // tabTracks
             // 
-            tabTracks.Controls.Add(splitTracks);
-            tabTracks.Controls.Add(panelTracksStatus);
-            tabTracks.Location = new Point(4, 30);
-            tabTracks.Name = "tabTracks";
-            tabTracks.Size = new Size(462, 216);
-            tabTracks.TabIndex = 0;
-            tabTracks.Text = "Tracks";
-            tabTracks.UseVisualStyleBackColor = true;
+            tabSoundtracksTracks.Controls.Add(splitTracks);
+            tabSoundtracksTracks.Controls.Add(panelTracksStatus);
+            tabSoundtracksTracks.Location = new Point(4, 30);
+            tabSoundtracksTracks.Name = "tabTracks";
+            tabSoundtracksTracks.Size = new Size(462, 216);
+            tabSoundtracksTracks.TabIndex = 0;
+            tabSoundtracksTracks.Text = "Tracks";
+            tabSoundtracksTracks.UseVisualStyleBackColor = true;
             // 
             // splitTracks
             // 
             splitTracks.Dock = DockStyle.Fill;
-            splitTracks.FixedPanel = FixedPanel.Panel1;
             splitTracks.Location = new Point(0, 0);
             splitTracks.Name = "splitTracks";
             // 
@@ -100,7 +99,7 @@ namespace MovieTools.App
             splitTracks.Panel2.Controls.Add(tableTracks);
             splitTracks.Panel2MinSize = 200;
             splitTracks.Size = new Size(462, 186);
-            splitTracks.SplitterDistance = 250;
+            splitTracks.SplitterDistance = 200;
             splitTracks.SplitterWidth = 6;
             splitTracks.TabIndex = 0;
             // 
@@ -328,12 +327,12 @@ namespace MovieTools.App
             // 
             // tabCreate
             // 
-            tabCreate.Location = new Point(4, 30);
-            tabCreate.Name = "tabCreate";
-            tabCreate.Size = new Size(462, 216);
-            tabCreate.TabIndex = 1;
-            tabCreate.Text = "Create";
-            tabCreate.UseVisualStyleBackColor = true;
+            tabSoundtracksCreate.Location = new Point(4, 30);
+            tabSoundtracksCreate.Name = "tabCreate";
+            tabSoundtracksCreate.Size = new Size(462, 216);
+            tabSoundtracksCreate.TabIndex = 1;
+            tabSoundtracksCreate.Text = "Create";
+            tabSoundtracksCreate.UseVisualStyleBackColor = true;
             // 
             // SoundtracksPage
             // 
@@ -345,7 +344,7 @@ namespace MovieTools.App
             Name = "SoundtracksPage";
             Size = new Size(470, 250);
             tabSoundtracks.ResumeLayout(false);
-            tabTracks.ResumeLayout(false);
+            tabSoundtracksTracks.ResumeLayout(false);
             splitTracks.Panel1.ResumeLayout(false);
             splitTracks.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitTracks).EndInit();
@@ -357,7 +356,7 @@ namespace MovieTools.App
 
         #endregion
         private TabControl tabSoundtracks;
-        private TabPage tabTracks;
+        private TabPage tabSoundtracksTracks;
         private SplitContainer splitTracks;
         private DataGridView tableTracks;
         private DataGridViewTextBoxColumn columnTrackNumber;
@@ -371,7 +370,7 @@ namespace MovieTools.App
         private FlatIconButton btnTracksUp;
         private FlatIconButton btnTracksDown;
         private FlatIconButton btnTracksSave;
-        private TabPage tabCreate;
+        private TabPage tabSoundtracksCreate;
         private ToolTip toolTipHints;
     }
 }

@@ -81,6 +81,7 @@ public partial class FormMovieTools : Form
     {
         _postersPage.ReloadFolder();
         _ = _unsortedPage.RefreshIfChangedAsync();
+        _ = _fixIdsPage.RefreshIfChangedAsync();
         _ = _quotesPage.RefreshIfChangedAsync();
         _ = _soundtracksPage.RefreshIfChangedAsync();
         _ = RefreshCatalogAsync();
