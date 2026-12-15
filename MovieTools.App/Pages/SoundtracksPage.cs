@@ -1,4 +1,4 @@
-﻿using MovieTools.App.Helpers;
+﻿using MovieTools.Core;
 using MovieTools.Core.Collections;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Playlists;
@@ -11,33 +11,37 @@ public partial class SoundtracksPage : UserControl
     private const int MaxListed = 10;
 
     private readonly AppSettings _settings;
-    private readonly MovieCatalog _catalog;
+    private readonly FileListPanel _playlists;
     private readonly CreationPanel _create;
     private readonly Dictionary<string, bool> _exists = new(StringComparer.OrdinalIgnoreCase);
     private TrackList _tracks = new([]);
     private string? _currentId;
     private string? _currentPath;
-    private string? _problem;
-    private string _signature = "";
     private DateTime _fileStamp;
-    private bool _filling;
-    private bool _busy;
 
     public SoundtracksPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
         _settings = settings;
-        _catalog = catalog;
+
+        _playlists = new FileListPanel(settings, catalog, "Soundtracks", PlaylistFile.Count, "Tracks")
+        {
+            Dock = DockStyle.Fill
+        };
+        _playlists.SelectedIdChanged += Playlists_SelectedIdChanged;
+        _playlists.FileDeleted += Playlists_FileDeleted;
+        splitTracks.Panel1.Controls.Add(_playlists);
 
         _create = new CreationPanel(settings, catalog, "Soundtracks", FileTemplates.Playlist([]))
         {
             Dock = DockStyle.Fill
         };
         tabCreate.Controls.Add(_create);
+
         ShowStatus();
     }
 
-    public bool IsBusy => _busy || _create.IsBusy;
+    public bool IsBusy => _playlists.IsBusy || _create.IsBusy;
 
     public async Task RefreshIfChangedAsync()
     {
@@ -47,7 +51,7 @@ public partial class SoundtracksPage : UserControl
             return;
         }
 
-        await LoadPlaylistsAsync();
+        await _playlists.RefreshIfChangedAsync();
         RefreshOpenPlaylist();
     }
 
@@ -69,19 +73,21 @@ public partial class SoundtracksPage : UserControl
     private void TabSoundtracks_SelectedIndexChanged(object sender, EventArgs e) =>
         _ = RefreshIfChangedAsync();
 
-    private void ListPlaylists_SelectedIndexChanged(object sender, EventArgs e)
+    private void Playlists_SelectedIdChanged(object? sender, EventArgs e)
     {
-        if (_filling || listPlaylists.SelectedItem is not string id || id == _currentId) return;
+        if (_playlists.SelectedId is not { } id
+            || string.Equals(id, _currentId, StringComparison.OrdinalIgnoreCase)) return;
 
         if (ConfirmDiscard())
-        {
             OpenPlaylist(id);
-            return;
-        }
+        else
+            _playlists.SelectId(_currentId);
+    }
 
-        _filling = true;
-        listPlaylists.SelectedItem = _currentId;
-        _filling = false;
+    private void Playlists_FileDeleted(object? sender, string id)
+    {
+        if (string.Equals(id, _currentId, StringComparison.OrdinalIgnoreCase))
+            CloseCurrent();
     }
 
     private void TableTracks_KeyDown(object sender, KeyEventArgs e)
@@ -121,96 +127,6 @@ public partial class SoundtracksPage : UserControl
 
     private void BtnTracksSave_Click(object sender, EventArgs e) => Save();
 
-    private async Task LoadPlaylistsAsync()
-    {
-        string signature = Signature();
-        if (!Visible || _busy || signature == _signature) return;
-
-        string movieLog = _settings.MovieLogPath;
-        string folder = _settings.SoundtracksFolder;
-
-        var problems = new List<string>();
-        if (!File.Exists(movieLog)) problems.Add("No movie log");
-        if (!Directory.Exists(folder)) problems.Add("No folder: Soundtracks");
-
-        List<string> ids = [];
-        string? failure = null;
-
-        _busy = true;
-        try
-        {
-            if (problems.Count == 0)
-                ids = await Task.Run(() => ExistingIds(movieLog, folder));
-        }
-        catch (Exception ex)
-        {
-            failure = ex.Message;
-        }
-        finally
-        {
-            _busy = false;
-        }
-
-        if (IsDisposed) return;
-
-        if (failure is null)
-        {
-            _signature = signature;
-            _problem = problems.Count > 0 ? string.Join(" · ", problems) : null;
-            FillPlaylists(ids);
-            return;
-        }
-
-        _problem = failure;
-        ShowStatus();
-    }
-
-    private List<string> ExistingIds(string movieLog, string folder)
-    {
-        _catalog.Refresh(movieLog);
-
-        var ids = _catalog.Entries
-            .Select(entry => entry.Id)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        var missing = new CollectionFolder(folder, CollectionNaming.Playlists.Extension)
-            .Scan(ids).Missing
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        return [.. ids.Where(id => !missing.Contains(id)).Order(StringComparer.OrdinalIgnoreCase)];
-    }
-
-    private void FillPlaylists(List<string> ids)
-    {
-        int index;
-        _filling = true;
-        try
-        {
-            listPlaylists.BeginUpdate();
-            listPlaylists.Items.Clear();
-            listPlaylists.Items.AddRange([.. ids]);
-            index = _currentId is null ? -1 : ids.IndexOf(_currentId);
-            listPlaylists.SelectedIndex = index;
-        }
-        finally
-        {
-            listPlaylists.EndUpdate();
-            _filling = false;
-        }
-
-        if (index < 0 && _currentId is not null)
-        {
-            _currentId = null;
-            _tracks = new TrackList([]);
-            _exists.Clear();
-            ShowTracks();
-            return;
-        }
-
-        ShowStatus();
-    }
-
     private void OpenPlaylist(string id)
     {
         string path = PathOf(id);
@@ -224,16 +140,22 @@ public partial class SoundtracksPage : UserControl
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _tracks = new TrackList([]);
-            _currentId = null;
-            _currentPath = null;
-            _exists.Clear();
-            ShowTracks();
+            CloseCurrent();
             MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         _exists.Clear();
+        ShowTracks();
+    }
+
+    private void CloseCurrent()
+    {
+        _tracks = new TrackList([]);
+        _currentId = null;
+        _currentPath = null;
+        _exists.Clear();
+        _playlists.SelectId(null);
         ShowTracks();
     }
 
@@ -256,25 +178,9 @@ public partial class SoundtracksPage : UserControl
 
         _fileStamp = File.GetLastWriteTimeUtc(path);
         _tracks.MarkSaved();
+        _playlists.SetCount(_currentId, _tracks.Tracks.Count);
         ShowStatus();
         return true;
-    }
-
-    private void RefreshOpenPlaylist()
-    {
-        if (!Visible || _currentId is null || _currentPath is null) return;
-
-        bool moved = !string.Equals(_currentPath, PathOf(_currentId), StringComparison.OrdinalIgnoreCase);
-        if (!_tracks.IsDirty && (moved || ChangedOutside(_currentPath)))
-        {
-            OpenPlaylist(_currentId);
-            return;
-        }
-
-        if (_tracks.Tracks.All(track => Exists(track) == File.Exists(track))) return;
-
-        _exists.Clear();
-        ShowTracks(SelectedIndexes());
     }
 
     private bool ChangedOutside(string path) =>
@@ -310,6 +216,35 @@ public partial class SoundtracksPage : UserControl
         if (selected.Count == 0) return;
 
         ShowTracks(move(selected));
+    }
+
+    private void RefreshOpenPlaylist()
+    {
+        if (!Visible || _currentId is null || _currentPath is null) return;
+
+        if (!File.Exists(_currentPath))
+        {
+            if (!_tracks.IsDirty) CloseCurrent();
+            return;
+        }
+
+        bool moved = !string.Equals(_currentPath, PathOf(_currentId), StringComparison.OrdinalIgnoreCase);
+        if (!_tracks.IsDirty && moved)
+        {
+            CloseCurrent();
+            return;
+        }
+
+        if (!_tracks.IsDirty && ChangedOutside(_currentPath))
+        {
+            OpenPlaylist(_currentId);
+            return;
+        }
+
+        if (_tracks.Tracks.All(track => Exists(track) == File.Exists(track))) return;
+
+        _exists.Clear();
+        ShowTracks(SelectedIndexes());
     }
 
     private void ShowTracks(IEnumerable<int>? select = null)
@@ -361,9 +296,7 @@ public partial class SoundtracksPage : UserControl
         bool open = _currentId is not null;
         int missing = open ? _tracks.Tracks.Count(track => !Exists(track)) : 0;
 
-        fieldTracksCount.Text = _problem
-            ?? (open ? $"Tracks: {_tracks.Tracks.Count}" : $"Playlists: {listPlaylists.Items.Count}");
-        fieldTracksCount.ForeColor = _problem is null ? SystemColors.ControlText : Color.Firebrick;
+        fieldTracksCount.Text = open ? $"Tracks: {_tracks.Tracks.Count}" : "";
 
         var parts = new List<string>();
         if (missing > 0) parts.Add($"Missing: {missing}");
@@ -391,8 +324,8 @@ public partial class SoundtracksPage : UserControl
     private List<int> SelectedIndexes() =>
         [.. tableTracks.SelectedRows.Cast<DataGridViewRow>().Select(row => row.Index)];
 
-    private string PathOf(string id) =>
-        Path.Combine(_settings.SoundtracksFolder, id + CollectionNaming.Playlists.Extension);
+    private CollectionSource SourceOf() =>
+        CollectionSources.From(_settings).First(source => source.Name == "Soundtracks");
 
-    private string Signature() => PathStamp.Of(_settings.MovieLogPath, _settings.SoundtracksFolder);
+    private string PathOf(string id) => SourceOf().PathOf(id);
 }

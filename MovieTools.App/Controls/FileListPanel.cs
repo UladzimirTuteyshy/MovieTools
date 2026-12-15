@@ -226,7 +226,14 @@ public partial class FileListPanel : UserControl
         if (SelectedId is not { } id) return;
 
         string path = SourceOf().PathOf(id);
-        var answer = MessageBox.Show($"Move {Path.GetFileName(path)} to the Recycle Bin?", _collection,
+        string name = Path.GetFileName(path);
+        if (!File.Exists(path))
+        {
+            await LoadAsync();
+            return;
+        }
+
+        var answer = MessageBox.Show($"Move {name} to the Recycle Bin?", _collection,
             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 
@@ -237,6 +244,12 @@ public partial class FileListPanel : UserControl
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
             MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        if (File.Exists(path))
+        {
+            MessageBox.Show($"{name} was not removed.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 

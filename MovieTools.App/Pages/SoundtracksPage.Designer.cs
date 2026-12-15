@@ -37,7 +37,6 @@ namespace MovieTools.App
             tabSoundtracks = new TabControl();
             tabTracks = new TabPage();
             splitTracks = new SplitContainer();
-            listPlaylists = new ListBox();
             tableTracks = new DataGridView();
             columnTrackNumber = new DataGridViewTextBoxColumn();
             columnTrackName = new DataGridViewTextBoxColumn();
@@ -94,7 +93,6 @@ namespace MovieTools.App
             // 
             // splitTracks.Panel1
             // 
-            splitTracks.Panel1.Controls.Add(listPlaylists);
             splitTracks.Panel1MinSize = 120;
             // 
             // splitTracks.Panel2
@@ -102,20 +100,9 @@ namespace MovieTools.App
             splitTracks.Panel2.Controls.Add(tableTracks);
             splitTracks.Panel2MinSize = 200;
             splitTracks.Size = new Size(462, 186);
-            splitTracks.SplitterDistance = 190;
+            splitTracks.SplitterDistance = 250;
             splitTracks.SplitterWidth = 6;
             splitTracks.TabIndex = 0;
-            // 
-            // listPlaylists
-            // 
-            listPlaylists.Dock = DockStyle.Fill;
-            listPlaylists.FormattingEnabled = true;
-            listPlaylists.IntegralHeight = false;
-            listPlaylists.Location = new Point(0, 0);
-            listPlaylists.Name = "listPlaylists";
-            listPlaylists.Size = new Size(190, 186);
-            listPlaylists.TabIndex = 0;
-            listPlaylists.SelectedIndexChanged += ListPlaylists_SelectedIndexChanged;
             // 
             // tableTracks
             // 
@@ -372,7 +359,6 @@ namespace MovieTools.App
         private TabControl tabSoundtracks;
         private TabPage tabTracks;
         private SplitContainer splitTracks;
-        private ListBox listPlaylists;
         private DataGridView tableTracks;
         private DataGridViewTextBoxColumn columnTrackNumber;
         private DataGridViewTextBoxColumn columnTrackName;
