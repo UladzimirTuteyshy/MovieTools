@@ -12,7 +12,7 @@ public partial class FormMovieTools : Form
     private readonly PostersPage _postersPage;
     private readonly FixIdsPage _fixIdsPage;
     private readonly UnsortedPage _unsortedPage;
-    private readonly CreationPanel _quotesPage;
+    private readonly QuotesPage _quotesPage;
     private readonly SoundtracksPage _soundtracksPage;
     private readonly UserControl[] _toolPages;
     private readonly Dictionary<Button, UserControl> _pages;
@@ -25,7 +25,7 @@ public partial class FormMovieTools : Form
         _postersPage = new PostersPage(_settings);
         _fixIdsPage = new FixIdsPage(_settings, _catalog);
         _unsortedPage = new UnsortedPage(_settings, _catalog);
-        _quotesPage = new CreationPanel(_settings, _catalog, "Quotes", FileTemplates.Quote);
+        _quotesPage = new QuotesPage(_settings, _catalog);
         _soundtracksPage = new SoundtracksPage(_settings, _catalog);
         _toolPages = [_fixIdsPage, _unsortedPage];
 

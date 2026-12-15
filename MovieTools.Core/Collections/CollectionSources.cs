@@ -2,7 +2,11 @@
 
 namespace MovieTools.Core.Collections;
 
-public record CollectionSource(string Name, string Folder, CollectionNaming Naming);
+public record CollectionSource(string Name, string Folder, CollectionNaming Naming)
+{
+    /// <summary>Path of the file for an id. Not for numbered collections (posters).</summary>
+    public string PathOf(string id) => Path.Combine(Folder, id + Naming.Extension);
+}
 
 public static class CollectionSources
 {

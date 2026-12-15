@@ -7,10 +7,9 @@ public static class PlaylistFile
 {
     private static readonly UTF8Encoding Utf8 = new(false);
 
-    public static List<string> Read(string path) =>
-        [.. File.ReadLines(path, Utf8)
-            .Select(line => line.Trim())
-            .Where(line => line.Length > 0 && !line.StartsWith('#'))];
+    public static List<string> Read(string path) => [.. Tracks(path)];
+
+    public static int Count(string path) => Tracks(path).Count();
 
     public static void Save(string path, IEnumerable<string> tracks)
     {
@@ -29,4 +28,9 @@ public static class PlaylistFile
             throw;
         }
     }
+
+    private static IEnumerable<string> Tracks(string path) =>
+        File.ReadLines(path, Utf8)
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0 && !line.StartsWith('#'));
 }

@@ -98,4 +98,14 @@ public class PlaylistFileTests : TempDirTests
             File.SetAttributes(path, FileAttributes.Normal);
         }
     }
+
+    [Test]
+    public void Count_CountsTracksAndSkipsHeaderCommentsAndBlankLines()
+    {
+        string text = string.Join(Environment.NewLine,
+            "#EXTM3U", "", "#EXTINF:1,Song", @"D:\Music\a.mp3", @"  D:\Music\b.mp3  ", "");
+        string path = Write("f_A_2000.m3u8", text);
+
+        Assert.That(PlaylistFile.Count(path), Is.EqualTo(2));
+    }
 }
