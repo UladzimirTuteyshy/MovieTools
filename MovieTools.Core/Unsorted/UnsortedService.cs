@@ -76,11 +76,15 @@ public static class UnsortedService
         return new UnsortedOutcome(done, errors);
     }
 
-    public static bool IsInFolder(string folder, string path) =>
-        string.Equals(
-            Path.GetDirectoryName(Path.GetFullPath(path)),
-            Path.GetFullPath(folder).TrimEnd('\\', '/'),
+    public static bool IsInFolder(string folder, string path)
+    {
+        string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
+
+        return directory is not null && string.Equals(
+            Path.TrimEndingDirectorySeparator(directory),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)),
             StringComparison.OrdinalIgnoreCase);
+    }
 
     private static bool TryRead(
         CollectionSource source, List<string> ids, out CollectionState state, out List<string> names)

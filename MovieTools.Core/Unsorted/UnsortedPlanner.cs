@@ -87,11 +87,11 @@ public static class UnsortedPlanner
     {
         var valid = drafts.Where(draft => draft.IsOk).ToList();
 
-        foreach (var keeper in valid.Where(IsNumbered).Where(draft => draft.Request.Number is not null))
+        foreach (var keeper in valid.Where(draft => IsKeeper(draft, source)).Where(draft => draft.Request.Number is not null))
             keeper.Fail("This poster already has a number.");
 
-        var keepers = valid.Where(draft => draft.IsOk && IsNumbered(draft)).ToList();
-        var fresh = valid.Where(draft => draft.IsOk && !IsNumbered(draft)).ToList();
+        var keepers = valid.Where(draft => draft.IsOk && IsKeeper(draft, source)).ToList();
+        var fresh = valid.Where(draft => draft.IsOk && !IsKeeper(draft, source)).ToList();
 
         if (fresh.Any(draft => draft.Request.Number is not null))
             InsertPosters(drafts, keepers, fresh, state, source, moves);
@@ -215,7 +215,10 @@ public static class UnsortedPlanner
     private static CollectionMove MoveOf(Draft draft, CollectionSource source) =>
         new(source, new FileMove(draft.Request.FullPath, Path.Combine(source.Folder, draft.NewName)));
 
-    private static bool IsNumbered(Draft draft) => draft.Parsed!.Prefix.Length > 0;
+    // A poster keeps its number only while it already lies in the poster folder. A numbered file brought from
+    // another folder is treated like a new one: its old number would clash with the numbers in this folder.
+    private static bool IsKeeper(Draft draft, CollectionSource source) =>
+        draft.Parsed!.Prefix.Length > 0 && UnsortedService.IsInFolder(source.Folder, draft.Request.FullPath);
 
     private static bool IsFileOf(Draft keeper, PosterFile poster) =>
         string.Equals(keeper.Parsed!.Name, poster.FileName, StringComparison.OrdinalIgnoreCase);
