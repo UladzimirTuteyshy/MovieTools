@@ -42,7 +42,6 @@ namespace MovieTools.App
             columnTrackName = new DataGridViewTextBoxColumn();
             columnTrackFolder = new DataGridViewTextBoxColumn();
             panelTracksStatus = new TableLayoutPanel();
-            fieldTracksCount = new Label();
             fieldTracksState = new Label();
             btnTracksAdd = new FlatIconButton();
             btnTracksRemove = new FlatIconButton();
@@ -78,7 +77,7 @@ namespace MovieTools.App
             tabSoundtracksTracks.Controls.Add(splitTracks);
             tabSoundtracksTracks.Controls.Add(panelTracksStatus);
             tabSoundtracksTracks.Location = new Point(4, 30);
-            tabSoundtracksTracks.Name = "tabTracks";
+            tabSoundtracksTracks.Name = "tabSoundtracksTracks";
             tabSoundtracksTracks.Size = new Size(462, 216);
             tabSoundtracksTracks.TabIndex = 0;
             tabSoundtracksTracks.Text = "Tracks";
@@ -177,21 +176,19 @@ namespace MovieTools.App
             // panelTracksStatus
             // 
             panelTracksStatus.BackColor = Color.Gainsboro;
-            panelTracksStatus.ColumnCount = 7;
-            panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            panelTracksStatus.ColumnCount = 6;
+            panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
-            panelTracksStatus.Controls.Add(fieldTracksCount, 0, 0);
-            panelTracksStatus.Controls.Add(fieldTracksState, 1, 0);
-            panelTracksStatus.Controls.Add(btnTracksAdd, 2, 0);
-            panelTracksStatus.Controls.Add(btnTracksRemove, 3, 0);
-            panelTracksStatus.Controls.Add(btnTracksUp, 4, 0);
-            panelTracksStatus.Controls.Add(btnTracksDown, 5, 0);
-            panelTracksStatus.Controls.Add(btnTracksSave, 6, 0);
+            panelTracksStatus.Controls.Add(fieldTracksState, 0, 0);
+            panelTracksStatus.Controls.Add(btnTracksAdd, 1, 0);
+            panelTracksStatus.Controls.Add(btnTracksRemove, 2, 0);
+            panelTracksStatus.Controls.Add(btnTracksUp, 3, 0);
+            panelTracksStatus.Controls.Add(btnTracksDown, 4, 0);
+            panelTracksStatus.Controls.Add(btnTracksSave, 5, 0);
             panelTracksStatus.Dock = DockStyle.Bottom;
             panelTracksStatus.Location = new Point(0, 186);
             panelTracksStatus.Name = "panelTracksStatus";
@@ -199,16 +196,6 @@ namespace MovieTools.App
             panelTracksStatus.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelTracksStatus.Size = new Size(462, 30);
             panelTracksStatus.TabIndex = 1;
-            // 
-            // fieldTracksCount
-            // 
-            fieldTracksCount.AutoEllipsis = true;
-            fieldTracksCount.Dock = DockStyle.Fill;
-            fieldTracksCount.Location = new Point(3, 0);
-            fieldTracksCount.Name = "fieldTracksCount";
-            fieldTracksCount.Size = new Size(104, 30);
-            fieldTracksCount.TabIndex = 0;
-            fieldTracksCount.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // fieldTracksState
             // 
@@ -218,7 +205,7 @@ namespace MovieTools.App
             fieldTracksState.Name = "fieldTracksState";
             fieldTracksState.Size = new Size(104, 30);
             fieldTracksState.TabIndex = 1;
-            fieldTracksState.TextAlign = ContentAlignment.MiddleCenter;
+            fieldTracksState.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // btnTracksAdd
             // 
@@ -328,7 +315,7 @@ namespace MovieTools.App
             // tabCreate
             // 
             tabSoundtracksCreate.Location = new Point(4, 30);
-            tabSoundtracksCreate.Name = "tabCreate";
+            tabSoundtracksCreate.Name = "tabSoundtracksCreate";
             tabSoundtracksCreate.Size = new Size(462, 216);
             tabSoundtracksCreate.TabIndex = 1;
             tabSoundtracksCreate.Text = "Create";
@@ -363,7 +350,6 @@ namespace MovieTools.App
         private DataGridViewTextBoxColumn columnTrackName;
         private DataGridViewTextBoxColumn columnTrackFolder;
         private TableLayoutPanel panelTracksStatus;
-        private Label fieldTracksCount;
         private Label fieldTracksState;
         private FlatIconButton btnTracksAdd;
         private FlatIconButton btnTracksRemove;

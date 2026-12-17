@@ -296,8 +296,6 @@ public partial class SoundtracksPage : UserControl
         bool open = _currentId is not null;
         int missing = open ? _tracks.Tracks.Count(track => !Exists(track)) : 0;
 
-        fieldTracksCount.Text = open ? $"Tracks: {_tracks.Tracks.Count}" : "";
-
         var parts = new List<string>();
         if (missing > 0) parts.Add($"Missing: {missing}");
         if (_tracks.IsDirty) parts.Add("Unsaved");

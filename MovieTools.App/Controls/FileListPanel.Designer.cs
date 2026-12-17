@@ -40,7 +40,6 @@ namespace MovieTools.App
             columnCount = new DataGridViewTextBoxColumn();
             panelStatus = new TableLayoutPanel();
             fieldCount = new Label();
-            btnOpen = new FlatIconButton();
             btnDelete = new FlatIconButton();
             toolTipHints = new ToolTip(components);
             ((System.ComponentModel.ISupportInitialize)tableFiles).BeginInit();
@@ -130,13 +129,11 @@ namespace MovieTools.App
             // panelStatus
             // 
             panelStatus.BackColor = Color.Gainsboro;
-            panelStatus.ColumnCount = 3;
+            panelStatus.ColumnCount = 2;
             panelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
-            panelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
             panelStatus.Controls.Add(fieldCount, 0, 0);
-            panelStatus.Controls.Add(btnOpen, 1, 0);
-            panelStatus.Controls.Add(btnDelete, 2, 0);
+            panelStatus.Controls.Add(btnDelete, 1, 0);
             panelStatus.Dock = DockStyle.Bottom;
             panelStatus.Location = new Point(0, 220);
             panelStatus.Name = "panelStatus";
@@ -154,27 +151,6 @@ namespace MovieTools.App
             fieldCount.Size = new Size(384, 30);
             fieldCount.TabIndex = 0;
             fieldCount.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // btnOpen
-            // 
-            btnOpen.BackColor = Color.Gainsboro;
-            btnOpen.Cursor = Cursors.Hand;
-            btnOpen.Dock = DockStyle.Fill;
-            btnOpen.FlatAppearance.BorderSize = 0;
-            btnOpen.FlatStyle = FlatStyle.Flat;
-            btnOpen.IconChar = FontAwesome.Sharp.IconChar.ArrowUpRightFromSquare;
-            btnOpen.IconColor = Color.Black;
-            btnOpen.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnOpen.IconSize = 22;
-            btnOpen.Location = new Point(392, 2);
-            btnOpen.Margin = new Padding(2);
-            btnOpen.Name = "btnOpen";
-            btnOpen.Size = new Size(36, 26);
-            btnOpen.TabIndex = 1;
-            btnOpen.TabStop = false;
-            toolTipHints.SetToolTip(btnOpen, "Open the file in its program");
-            btnOpen.UseVisualStyleBackColor = false;
-            btnOpen.Click += BtnOpen_Click;
             // 
             // btnDelete
             // 
@@ -221,7 +197,6 @@ namespace MovieTools.App
         private DataGridViewTextBoxColumn columnCount;
         private TableLayoutPanel panelStatus;
         private Label fieldCount;
-        private FlatIconButton btnOpen;
         private FlatIconButton btnDelete;
         private ToolTip toolTipHints;
     }

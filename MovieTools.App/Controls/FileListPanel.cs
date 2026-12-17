@@ -155,8 +155,6 @@ public partial class FileListPanel : UserControl
         }
     }
 
-    private void BtnOpen_Click(object sender, EventArgs e) => OpenSelected();
-
     private async void BtnDelete_Click(object sender, EventArgs e) => await DeleteSelectedAsync();
 
     private async Task LoadAsync()
@@ -314,17 +312,14 @@ public partial class FileListPanel : UserControl
 
     private void ShowStatus()
     {
-        fieldCount.Text = _problem
-            ?? (_view.Count == _all.Count ? $"Files: {_all.Count}" : $"{_view.Count} of {_all.Count}");
+        string files = _view.Count == _all.Count ? $"Files: {_all.Count}" : $"{_view.Count} of {_all.Count}";
+        int total = _view.Sum(entry => Math.Max(entry.Count, 0));
+
+        fieldCount.Text = _problem ?? $"{files} · {columnCount.HeaderText}: {total}";
         fieldCount.ForeColor = _problem is null ? SystemColors.ControlText : Color.Firebrick;
     }
 
-    private void UpdateButtons()
-    {
-        bool selected = _problem is null && SelectedId is not null;
-        btnOpen.Enabled = selected;
-        btnDelete.Enabled = selected;
-    }
+    private void UpdateButtons() => btnDelete.Enabled = _problem is null && SelectedId is not null;
 
     private void SetBusy(bool busy)
     {
