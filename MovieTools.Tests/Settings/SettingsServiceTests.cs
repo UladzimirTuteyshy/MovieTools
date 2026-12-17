@@ -29,7 +29,7 @@ public class SettingsServiceTests : TempDirTests
         settings.PosterWidth = 800;
         settings.MovieLogPath = @"D:\Collections\Movies\movie_log.xlsx";
         settings.QuotesFolder = @"D:\Collections\Movies\Quotes";
-        settings.SoundtracksFolder = @"D:\Collections\Movies\Soundtracks";
+        settings.PlaylistsFolder = @"D:\Collections\Movies\Soundtracks";
         service.Save(settings);
 
         var loaded = new SettingsService(SettingsPath).Load();
@@ -40,7 +40,7 @@ public class SettingsServiceTests : TempDirTests
             Assert.That(loaded.MovieLogPath, Is.EqualTo(@"D:\Collections\Movies\movie_log.xlsx"));
             Assert.That(loaded.PosterWidth, Is.EqualTo(800));
             Assert.That(loaded.QuotesFolder, Is.EqualTo(@"D:\Collections\Movies\Quotes"));
-            Assert.That(loaded.SoundtracksFolder, Is.EqualTo(@"D:\Collections\Movies\Soundtracks"));
+            Assert.That(loaded.PlaylistsFolder, Is.EqualTo(@"D:\Collections\Movies\Soundtracks"));
         }
     }
 

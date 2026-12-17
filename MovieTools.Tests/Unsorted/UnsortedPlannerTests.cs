@@ -7,7 +7,7 @@ namespace MovieTools.Tests.Unsorted;
 public class UnsortedPlannerTests
 {
     private static readonly CollectionSource Quotes = new("Quotes", @"D:\Q", CollectionNaming.Quotes);
-    private static readonly CollectionSource Playlists = new("Soundtracks", @"D:\S", CollectionNaming.Playlists);
+    private static readonly CollectionSource Playlists = new("Playlists", @"D:\S", CollectionNaming.Playlists);
     private static readonly CollectionSource Posters = new("Posters", @"D:\P", CollectionNaming.Posters);
 
     private static string IdOf(string fileName) => Path.GetFileNameWithoutExtension(fileName)!;

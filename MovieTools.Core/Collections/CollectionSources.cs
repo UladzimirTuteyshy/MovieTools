@@ -14,6 +14,6 @@ public static class CollectionSources
     [
         new("Posters", settings.PostersFolder, CollectionNaming.Posters),
         new("Quotes", settings.QuotesFolder, CollectionNaming.Quotes),
-        new("Soundtracks", settings.SoundtracksFolder, CollectionNaming.Playlists),
+        new("Playlists", settings.PlaylistsFolder, CollectionNaming.Playlists),
     ];
 }

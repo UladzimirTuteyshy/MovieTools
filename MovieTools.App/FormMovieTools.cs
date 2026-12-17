@@ -13,7 +13,8 @@ public partial class FormMovieTools : Form
     private readonly FixIdsPage _fixIdsPage;
     private readonly UnsortedPage _unsortedPage;
     private readonly QuotesPage _quotesPage;
-    private readonly SoundtracksPage _soundtracksPage;
+    private readonly PlaylistsPage _playlistsPage;
+    private readonly SettingsPage _settingsPage;
     private readonly UserControl[] _toolPages;
     private readonly Dictionary<Button, UserControl> _pages;
     private bool _refreshingCatalog;
@@ -26,18 +27,21 @@ public partial class FormMovieTools : Form
         _fixIdsPage = new FixIdsPage(_settings, _catalog);
         _unsortedPage = new UnsortedPage(_settings, _catalog);
         _quotesPage = new QuotesPage(_settings, _catalog);
-        _soundtracksPage = new SoundtracksPage(_settings, _catalog);
+        _playlistsPage = new PlaylistsPage(_settings, _catalog);
         _toolPages = [_fixIdsPage, _unsortedPage];
 
         _fixIdsPage.FilesChanged += (_, _) => _postersPage.MarkStale();
         _unsortedPage.FilesChanged += (_, _) => _postersPage.MarkStale();
 
+        _settingsPage = new SettingsPage(_settings);
+        _settingsPage.RelinkStarting += (_, e) => e.Cancel = !_playlistsPage.PrepareForRewrite();
+
         _pages = new()
         {
             [btnNavPosters] = _postersPage,
-            [btnNavSoundtracks] = _soundtracksPage,
+            [btnNavPlaylists] = _playlistsPage,
             [btnNavQuotes] = _quotesPage,
-            [btnNavSettings] = new SettingsPage(_settings),
+            [btnNavSettings] = _settingsPage,
         };
 
         foreach (var page in _pages.Values.Concat(_toolPages))
@@ -59,7 +63,7 @@ public partial class FormMovieTools : Form
 
     private void BtnNavPosters_Click(object sender, EventArgs e) => ShowPage(btnNavPosters);
 
-    private void BtnNavSoundtracks_Click(object sender, EventArgs e) => ShowPage(btnNavSoundtracks);
+    private void BtnNavPlaylists_Click(object sender, EventArgs e) => ShowPage(btnNavPlaylists);
 
     private void BtnNavQuotes_Click(object sender, EventArgs e) => ShowPage(btnNavQuotes);
 
@@ -83,13 +87,13 @@ public partial class FormMovieTools : Form
         _ = _unsortedPage.RefreshIfChangedAsync();
         _ = _fixIdsPage.RefreshIfChangedAsync();
         _ = _quotesPage.RefreshIfChangedAsync();
-        _ = _soundtracksPage.RefreshIfChangedAsync();
+        _ = _playlistsPage.RefreshIfChangedAsync();
         _ = RefreshCatalogAsync();
     }
 
     private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
     {
-        if (_postersPage.IsBusy || _fixIdsPage.IsBusy || _unsortedPage.IsBusy || _quotesPage.IsBusy || _soundtracksPage.IsBusy)
+        if (_postersPage.IsBusy || _fixIdsPage.IsBusy || _unsortedPage.IsBusy || _quotesPage.IsBusy || _playlistsPage.IsBusy || _settingsPage.IsBusy)
         {
             e.Cancel = true;
             MessageBox.Show("Wait until the operation finishes.", "MovieTools",
@@ -97,7 +101,7 @@ public partial class FormMovieTools : Form
             return;
         }
 
-        if (!_soundtracksPage.ConfirmDiscard())
+        if (!_playlistsPage.ConfirmDiscard())
         {
             e.Cancel = true;
             return;
@@ -151,6 +155,9 @@ public partial class FormMovieTools : Form
         foreach (var tool in _toolPages)
             tool.Visible = tool == toolPage;
 
+        btnUnsorted.Enabled = toolPage != _unsortedPage;
+        btnFixIds.Enabled = toolPage != _fixIdsPage;
+
         ActiveControl = null;
     }
 
@@ -166,6 +173,9 @@ public partial class FormMovieTools : Form
             button.Enabled = !isActive;
         }
 
+        btnUnsorted.Enabled = true;
+        btnFixIds.Enabled = true;
+
         ActiveControl = null;
 
         if (active == btnNavPosters)
@@ -174,7 +184,7 @@ public partial class FormMovieTools : Form
         if (active == btnNavQuotes)
             _ = _quotesPage.RefreshIfChangedAsync();
 
-        if (active == btnNavSoundtracks)
-            _ = _soundtracksPage.RefreshIfChangedAsync();
+        if (active == btnNavPlaylists)
+            _ = _playlistsPage.RefreshIfChangedAsync();
     }
 }

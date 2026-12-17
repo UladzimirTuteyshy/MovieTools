@@ -431,7 +431,7 @@ public partial class UnsortedPage : UserControl
     private int ReadyCount() => Rows().Count(HasId);
 
     private string Signature() =>
-        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.SoundtracksFolder);
+        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.PlaylistsFolder);
 
     private void UpdateStatus(string? note = null)
     {

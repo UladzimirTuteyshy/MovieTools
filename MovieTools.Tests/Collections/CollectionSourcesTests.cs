@@ -12,14 +12,14 @@ public class CollectionSourcesTests
         {
             PostersFolder = @"D:\P",
             QuotesFolder = @"D:\Q",
-            SoundtracksFolder = @"D:\S"
+            PlaylistsFolder = @"D:\S"
         };
 
         Assert.That(CollectionSources.From(settings), Is.EqualTo(
         [
             new CollectionSource("Posters", @"D:\P", CollectionNaming.Posters),
             new CollectionSource("Quotes", @"D:\Q", CollectionNaming.Quotes),
-            new CollectionSource("Soundtracks", @"D:\S", CollectionNaming.Playlists),
+            new CollectionSource("Playlists", @"D:\S", CollectionNaming.Playlists),
         ]));
     }
 }

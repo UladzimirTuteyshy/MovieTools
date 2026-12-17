@@ -94,7 +94,7 @@ public partial class FixIdsPage : UserControl
     }
 
     private string Signature() =>
-        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.SoundtracksFolder);
+        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.PlaylistsFolder);
 
     private void TableFixes_DataError(object? sender, DataGridViewDataErrorEventArgs e)
     {

@@ -6,7 +6,7 @@ using MovieTools.Core.Settings;
 
 namespace MovieTools.App;
 
-public partial class SoundtracksPage : UserControl
+public partial class PlaylistsPage : UserControl
 {
     private const int MaxListed = 10;
 
@@ -19,7 +19,7 @@ public partial class SoundtracksPage : UserControl
     private string? _currentPath;
     private DateTime _fileStamp;
 
-    public SoundtracksPage(AppSettings settings, MovieCatalog catalog)
+    public PlaylistsPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
         _settings = settings;
@@ -45,7 +45,7 @@ public partial class SoundtracksPage : UserControl
 
     public async Task RefreshIfChangedAsync()
     {
-        if (tabSoundtracks.SelectedTab != tabSoundtracksTracks)
+        if (tabSoundtracks.SelectedTab != tabPlaylists)
         {
             await _create.RefreshIfChangedAsync();
             return;
@@ -53,6 +53,7 @@ public partial class SoundtracksPage : UserControl
 
         await _playlists.RefreshIfChangedAsync();
         RefreshOpenPlaylist();
+        ShowStatus();
     }
 
     public bool ConfirmDiscard()
@@ -68,6 +69,14 @@ public partial class SoundtracksPage : UserControl
             DialogResult.No => true,
             _ => false
         };
+    }
+
+    public bool PrepareForRewrite()
+    {
+        if (!ConfirmDiscard()) return false;
+
+        CloseCurrent();
+        return true;
     }
 
     private void TabSoundtracks_SelectedIndexChanged(object sender, EventArgs e) =>
@@ -104,13 +113,13 @@ public partial class SoundtracksPage : UserControl
         {
             Title = "Add tracks",
             Multiselect = true,
-            InitialDirectory = _settings.LastTracksFolder,
+            InitialDirectory = _settings.LastPlaylistsFolder.Length > 0 ? _settings.LastPlaylistsFolder : _settings.MusicFolder,
             Filter = "Audio|*.mp3;*.flac;*.wav;*.m4a;*.aac;*.ogg;*.opus;*.wma|All files|*.*"
         };
 
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
-        _settings.LastTracksFolder = Path.GetDirectoryName(dialog.FileNames[0]) ?? "";
+        _settings.LastPlaylistsFolder = Path.GetDirectoryName(dialog.FileNames[0]) ?? "";
 
         var result = _tracks.Add(dialog.FileNames);
         ShowTracks(Enumerable.Range(_tracks.Tracks.Count - result.Added, result.Added));
@@ -295,13 +304,18 @@ public partial class SoundtracksPage : UserControl
     {
         bool open = _currentId is not null;
         int missing = open ? _tracks.Tracks.Count(track => !Exists(track)) : 0;
+        bool noMusic = _settings.MusicFolder.Length > 0 && !Directory.Exists(_settings.MusicFolder);
 
         var parts = new List<string>();
+        if (noMusic) parts.Add("Music folder not found");
         if (missing > 0) parts.Add($"Missing: {missing}");
         if (_tracks.IsDirty) parts.Add("Unsaved");
 
         fieldTracksState.Text = string.Join(" · ", parts);
-        fieldTracksState.ForeColor = missing > 0 ? Color.Firebrick : SystemColors.ControlText;
+        fieldTracksState.ForeColor = noMusic || missing > 0 ? Color.Firebrick : SystemColors.ControlText;
+        toolTipHints.SetToolTip(fieldTracksState, noMusic
+            ? "The music folder was not found. Check the folder or choose it again in Settings: the playlists can be updated there."
+            : fieldTracksState.Text);
 
         bool any = open && _tracks.Tracks.Count > 0;
         btnTracksAdd.Enabled = open;
