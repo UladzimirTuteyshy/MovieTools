@@ -31,72 +31,71 @@ namespace MovieTools.App
         private void InitializeComponent()
         {
             layoutSettings = new TableLayoutPanel();
-            groupExcel = new GroupBox();
+            captionExcel = new Label();
             panelExcel = new Panel();
             fieldExcel = new Label();
             btnExcel = new FlatIconButton();
-            groupPosters = new GroupBox();
+            captionPosters = new Label();
             panelPostersFolder = new Panel();
             fieldPostersFolder = new Label();
             btnPostersFolder = new FlatIconButton();
-            groupPlaylists = new GroupBox();
+            captionPlaylists = new Label();
             panelPlaylistsFolder = new Panel();
             fieldPlaylistsFolder = new Label();
             btnPlaylistsFolder = new FlatIconButton();
-            groupMusic = new GroupBox();
+            captionMusic = new Label();
             panelMusicFolder = new Panel();
             fieldMusicFolder = new Label();
             btnMusicFolder = new FlatIconButton();
-            groupQuotes = new GroupBox();
+            captionQuotes = new Label();
             panelQuotesFolder = new Panel();
             fieldQuotesFolder = new Label();
             btnQuotesFolder = new FlatIconButton();
             layoutSettings.SuspendLayout();
-            groupExcel.SuspendLayout();
             panelExcel.SuspendLayout();
-            groupPosters.SuspendLayout();
             panelPostersFolder.SuspendLayout();
-            groupPlaylists.SuspendLayout();
             panelPlaylistsFolder.SuspendLayout();
-            groupMusic.SuspendLayout();
             panelMusicFolder.SuspendLayout();
-            groupQuotes.SuspendLayout();
             panelQuotesFolder.SuspendLayout();
             SuspendLayout();
             // 
             // layoutSettings
             // 
-            layoutSettings.ColumnCount = 1;
+            layoutSettings.AutoSize = true;
+            layoutSettings.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            layoutSettings.ColumnCount = 2;
+            layoutSettings.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
             layoutSettings.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            layoutSettings.Controls.Add(groupExcel, 0, 0);
-            layoutSettings.Controls.Add(groupPosters, 0, 1);
-            layoutSettings.Controls.Add(groupPlaylists, 0, 2);
-            layoutSettings.Controls.Add(groupMusic, 0, 3);
-            layoutSettings.Controls.Add(groupQuotes, 0, 4);
-            layoutSettings.Dock = DockStyle.Fill;
+            layoutSettings.Controls.Add(captionExcel, 0, 0);
+            layoutSettings.Controls.Add(panelExcel, 1, 0);
+            layoutSettings.Controls.Add(captionPosters, 0, 1);
+            layoutSettings.Controls.Add(panelPostersFolder, 1, 1);
+            layoutSettings.Controls.Add(captionPlaylists, 0, 2);
+            layoutSettings.Controls.Add(panelPlaylistsFolder, 1, 2);
+            layoutSettings.Controls.Add(captionMusic, 0, 3);
+            layoutSettings.Controls.Add(panelMusicFolder, 1, 3);
+            layoutSettings.Controls.Add(captionQuotes, 0, 4);
+            layoutSettings.Controls.Add(panelQuotesFolder, 1, 4);
+            layoutSettings.Dock = DockStyle.Top;
             layoutSettings.Location = new Point(0, 0);
             layoutSettings.Name = "layoutSettings";
+            layoutSettings.Padding = new Padding(8, 8, 8, 0);
             layoutSettings.RowCount = 5;
-            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-            layoutSettings.Size = new Size(470, 250);
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            layoutSettings.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            layoutSettings.Size = new Size(470, 208);
             layoutSettings.TabIndex = 0;
             // 
-            // groupExcel
+            // captionExcel
             // 
-            groupExcel.Controls.Add(panelExcel);
-            groupExcel.Dock = DockStyle.Fill;
-            groupExcel.Location = new Point(4, 3);
-            groupExcel.Margin = new Padding(4, 3, 4, 3);
-            groupExcel.Name = "groupExcel";
-            groupExcel.Padding = new Padding(6, 3, 6, 3);
-            groupExcel.Size = new Size(462, 44);
-            groupExcel.TabIndex = 0;
-            groupExcel.TabStop = false;
-            groupExcel.Text = "Excel";
+            captionExcel.Dock = DockStyle.Fill;
+            captionExcel.Name = "captionExcel";
+            captionExcel.TabIndex = 0;
+            captionExcel.Text = "Excel";
+            captionExcel.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelExcel
             // 
@@ -104,19 +103,16 @@ namespace MovieTools.App
             panelExcel.BorderStyle = BorderStyle.FixedSingle;
             panelExcel.Controls.Add(fieldExcel);
             panelExcel.Controls.Add(btnExcel);
-            panelExcel.Dock = DockStyle.Top;
-            panelExcel.Location = new Point(6, 23);
+            panelExcel.Dock = DockStyle.Fill;
+            panelExcel.Margin = new Padding(3, 4, 3, 4);
             panelExcel.Name = "panelExcel";
-            panelExcel.Size = new Size(450, 32);
-            panelExcel.TabIndex = 0;
+            panelExcel.TabIndex = 1;
             // 
             // fieldExcel
             // 
             fieldExcel.AutoEllipsis = true;
             fieldExcel.Dock = DockStyle.Fill;
-            fieldExcel.Location = new Point(30, 0);
             fieldExcel.Name = "fieldExcel";
-            fieldExcel.Size = new Size(418, 30);
             fieldExcel.TabIndex = 1;
             fieldExcel.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -131,7 +127,6 @@ namespace MovieTools.App
             btnExcel.IconColor = Color.Black;
             btnExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExcel.IconSize = 25;
-            btnExcel.Location = new Point(0, 0);
             btnExcel.Name = "btnExcel";
             btnExcel.Size = new Size(30, 30);
             btnExcel.TabIndex = 0;
@@ -139,18 +134,13 @@ namespace MovieTools.App
             btnExcel.UseVisualStyleBackColor = false;
             btnExcel.Click += BtnExcel_Click;
             // 
-            // groupPosters
+            // captionPosters
             // 
-            groupPosters.Controls.Add(panelPostersFolder);
-            groupPosters.Dock = DockStyle.Fill;
-            groupPosters.Location = new Point(4, 53);
-            groupPosters.Margin = new Padding(4, 3, 4, 3);
-            groupPosters.Name = "groupPosters";
-            groupPosters.Padding = new Padding(6, 3, 6, 3);
-            groupPosters.Size = new Size(462, 44);
-            groupPosters.TabIndex = 1;
-            groupPosters.TabStop = false;
-            groupPosters.Text = "Posters";
+            captionPosters.Dock = DockStyle.Fill;
+            captionPosters.Name = "captionPosters";
+            captionPosters.TabIndex = 2;
+            captionPosters.Text = "Posters";
+            captionPosters.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelPostersFolder
             // 
@@ -158,19 +148,16 @@ namespace MovieTools.App
             panelPostersFolder.BorderStyle = BorderStyle.FixedSingle;
             panelPostersFolder.Controls.Add(fieldPostersFolder);
             panelPostersFolder.Controls.Add(btnPostersFolder);
-            panelPostersFolder.Dock = DockStyle.Top;
-            panelPostersFolder.Location = new Point(6, 23);
+            panelPostersFolder.Dock = DockStyle.Fill;
+            panelPostersFolder.Margin = new Padding(3, 4, 3, 4);
             panelPostersFolder.Name = "panelPostersFolder";
-            panelPostersFolder.Size = new Size(450, 32);
-            panelPostersFolder.TabIndex = 0;
+            panelPostersFolder.TabIndex = 3;
             // 
             // fieldPostersFolder
             // 
             fieldPostersFolder.AutoEllipsis = true;
             fieldPostersFolder.Dock = DockStyle.Fill;
-            fieldPostersFolder.Location = new Point(30, 0);
             fieldPostersFolder.Name = "fieldPostersFolder";
-            fieldPostersFolder.Size = new Size(418, 30);
             fieldPostersFolder.TabIndex = 1;
             fieldPostersFolder.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -185,7 +172,6 @@ namespace MovieTools.App
             btnPostersFolder.IconColor = Color.Black;
             btnPostersFolder.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnPostersFolder.IconSize = 25;
-            btnPostersFolder.Location = new Point(0, 0);
             btnPostersFolder.Name = "btnPostersFolder";
             btnPostersFolder.Size = new Size(30, 30);
             btnPostersFolder.TabIndex = 0;
@@ -193,18 +179,13 @@ namespace MovieTools.App
             btnPostersFolder.UseVisualStyleBackColor = false;
             btnPostersFolder.Click += BtnPostersFolder_Click;
             // 
-            // groupPlaylists
+            // captionPlaylists
             // 
-            groupPlaylists.Controls.Add(panelPlaylistsFolder);
-            groupPlaylists.Dock = DockStyle.Fill;
-            groupPlaylists.Location = new Point(4, 103);
-            groupPlaylists.Margin = new Padding(4, 3, 4, 3);
-            groupPlaylists.Name = "groupPlaylists";
-            groupPlaylists.Padding = new Padding(6, 3, 6, 3);
-            groupPlaylists.Size = new Size(462, 44);
-            groupPlaylists.TabIndex = 2;
-            groupPlaylists.TabStop = false;
-            groupPlaylists.Text = "Playlists";
+            captionPlaylists.Dock = DockStyle.Fill;
+            captionPlaylists.Name = "captionPlaylists";
+            captionPlaylists.TabIndex = 4;
+            captionPlaylists.Text = "Playlists";
+            captionPlaylists.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelPlaylistsFolder
             // 
@@ -212,19 +193,16 @@ namespace MovieTools.App
             panelPlaylistsFolder.BorderStyle = BorderStyle.FixedSingle;
             panelPlaylistsFolder.Controls.Add(fieldPlaylistsFolder);
             panelPlaylistsFolder.Controls.Add(btnPlaylistsFolder);
-            panelPlaylistsFolder.Dock = DockStyle.Top;
-            panelPlaylistsFolder.Location = new Point(6, 23);
+            panelPlaylistsFolder.Dock = DockStyle.Fill;
+            panelPlaylistsFolder.Margin = new Padding(3, 4, 3, 4);
             panelPlaylistsFolder.Name = "panelPlaylistsFolder";
-            panelPlaylistsFolder.Size = new Size(450, 32);
-            panelPlaylistsFolder.TabIndex = 0;
+            panelPlaylistsFolder.TabIndex = 5;
             // 
             // fieldPlaylistsFolder
             // 
             fieldPlaylistsFolder.AutoEllipsis = true;
             fieldPlaylistsFolder.Dock = DockStyle.Fill;
-            fieldPlaylistsFolder.Location = new Point(30, 0);
             fieldPlaylistsFolder.Name = "fieldPlaylistsFolder";
-            fieldPlaylistsFolder.Size = new Size(418, 30);
             fieldPlaylistsFolder.TabIndex = 1;
             fieldPlaylistsFolder.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -239,7 +217,6 @@ namespace MovieTools.App
             btnPlaylistsFolder.IconColor = Color.Black;
             btnPlaylistsFolder.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnPlaylistsFolder.IconSize = 25;
-            btnPlaylistsFolder.Location = new Point(0, 0);
             btnPlaylistsFolder.Name = "btnPlaylistsFolder";
             btnPlaylistsFolder.Size = new Size(30, 30);
             btnPlaylistsFolder.TabIndex = 0;
@@ -247,18 +224,13 @@ namespace MovieTools.App
             btnPlaylistsFolder.UseVisualStyleBackColor = false;
             btnPlaylistsFolder.Click += BtnPlaylistsFolder_Click;
             // 
-            // groupMusic
+            // captionMusic
             // 
-            groupMusic.Controls.Add(panelMusicFolder);
-            groupMusic.Dock = DockStyle.Fill;
-            groupMusic.Location = new Point(4, 153);
-            groupMusic.Margin = new Padding(4, 3, 4, 3);
-            groupMusic.Name = "groupMusic";
-            groupMusic.Padding = new Padding(6, 3, 6, 3);
-            groupMusic.Size = new Size(462, 44);
-            groupMusic.TabIndex = 3;
-            groupMusic.TabStop = false;
-            groupMusic.Text = "Music";
+            captionMusic.Dock = DockStyle.Fill;
+            captionMusic.Name = "captionMusic";
+            captionMusic.TabIndex = 6;
+            captionMusic.Text = "Music";
+            captionMusic.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelMusicFolder
             // 
@@ -266,19 +238,16 @@ namespace MovieTools.App
             panelMusicFolder.BorderStyle = BorderStyle.FixedSingle;
             panelMusicFolder.Controls.Add(fieldMusicFolder);
             panelMusicFolder.Controls.Add(btnMusicFolder);
-            panelMusicFolder.Dock = DockStyle.Top;
-            panelMusicFolder.Location = new Point(6, 23);
+            panelMusicFolder.Dock = DockStyle.Fill;
+            panelMusicFolder.Margin = new Padding(3, 4, 3, 4);
             panelMusicFolder.Name = "panelMusicFolder";
-            panelMusicFolder.Size = new Size(450, 32);
-            panelMusicFolder.TabIndex = 0;
+            panelMusicFolder.TabIndex = 7;
             // 
             // fieldMusicFolder
             // 
             fieldMusicFolder.AutoEllipsis = true;
             fieldMusicFolder.Dock = DockStyle.Fill;
-            fieldMusicFolder.Location = new Point(30, 0);
             fieldMusicFolder.Name = "fieldMusicFolder";
-            fieldMusicFolder.Size = new Size(418, 30);
             fieldMusicFolder.TabIndex = 1;
             fieldMusicFolder.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -293,7 +262,6 @@ namespace MovieTools.App
             btnMusicFolder.IconColor = Color.Black;
             btnMusicFolder.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnMusicFolder.IconSize = 25;
-            btnMusicFolder.Location = new Point(0, 0);
             btnMusicFolder.Name = "btnMusicFolder";
             btnMusicFolder.Size = new Size(30, 30);
             btnMusicFolder.TabIndex = 0;
@@ -301,18 +269,13 @@ namespace MovieTools.App
             btnMusicFolder.UseVisualStyleBackColor = false;
             btnMusicFolder.Click += BtnMusicFolder_Click;
             // 
-            // groupQuotes
+            // captionQuotes
             // 
-            groupQuotes.Controls.Add(panelQuotesFolder);
-            groupQuotes.Dock = DockStyle.Fill;
-            groupQuotes.Location = new Point(4, 203);
-            groupQuotes.Margin = new Padding(4, 3, 4, 3);
-            groupQuotes.Name = "groupQuotes";
-            groupQuotes.Padding = new Padding(6, 3, 6, 3);
-            groupQuotes.Size = new Size(462, 44);
-            groupQuotes.TabIndex = 4;
-            groupQuotes.TabStop = false;
-            groupQuotes.Text = "Quotes";
+            captionQuotes.Dock = DockStyle.Fill;
+            captionQuotes.Name = "captionQuotes";
+            captionQuotes.TabIndex = 8;
+            captionQuotes.Text = "Quotes";
+            captionQuotes.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelQuotesFolder
             // 
@@ -320,19 +283,16 @@ namespace MovieTools.App
             panelQuotesFolder.BorderStyle = BorderStyle.FixedSingle;
             panelQuotesFolder.Controls.Add(fieldQuotesFolder);
             panelQuotesFolder.Controls.Add(btnQuotesFolder);
-            panelQuotesFolder.Dock = DockStyle.Top;
-            panelQuotesFolder.Location = new Point(6, 23);
+            panelQuotesFolder.Dock = DockStyle.Fill;
+            panelQuotesFolder.Margin = new Padding(3, 4, 3, 4);
             panelQuotesFolder.Name = "panelQuotesFolder";
-            panelQuotesFolder.Size = new Size(450, 32);
-            panelQuotesFolder.TabIndex = 0;
+            panelQuotesFolder.TabIndex = 9;
             // 
             // fieldQuotesFolder
             // 
             fieldQuotesFolder.AutoEllipsis = true;
             fieldQuotesFolder.Dock = DockStyle.Fill;
-            fieldQuotesFolder.Location = new Point(30, 0);
             fieldQuotesFolder.Name = "fieldQuotesFolder";
-            fieldQuotesFolder.Size = new Size(418, 30);
             fieldQuotesFolder.TabIndex = 1;
             fieldQuotesFolder.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -347,7 +307,6 @@ namespace MovieTools.App
             btnQuotesFolder.IconColor = Color.Black;
             btnQuotesFolder.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnQuotesFolder.IconSize = 25;
-            btnQuotesFolder.Location = new Point(0, 0);
             btnQuotesFolder.Name = "btnQuotesFolder";
             btnQuotesFolder.Size = new Size(30, 30);
             btnQuotesFolder.TabIndex = 0;
@@ -359,44 +318,41 @@ namespace MovieTools.App
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
+            AutoScroll = true;
             Controls.Add(layoutSettings);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
             Name = "SettingsPage";
             Size = new Size(470, 250);
             layoutSettings.ResumeLayout(false);
-            groupExcel.ResumeLayout(false);
             panelExcel.ResumeLayout(false);
-            groupPosters.ResumeLayout(false);
             panelPostersFolder.ResumeLayout(false);
-            groupPlaylists.ResumeLayout(false);
             panelPlaylistsFolder.ResumeLayout(false);
-            groupMusic.ResumeLayout(false);
             panelMusicFolder.ResumeLayout(false);
-            groupQuotes.ResumeLayout(false);
             panelQuotesFolder.ResumeLayout(false);
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
         private TableLayoutPanel layoutSettings;
-        private GroupBox groupExcel;
+        private Label captionExcel;
         private Panel panelExcel;
         private Label fieldExcel;
         private FlatIconButton btnExcel;
-        private GroupBox groupPosters;
+        private Label captionPosters;
         private Panel panelPostersFolder;
         private Label fieldPostersFolder;
         private FlatIconButton btnPostersFolder;
-        private GroupBox groupPlaylists;
+        private Label captionPlaylists;
         private Panel panelPlaylistsFolder;
         private Label fieldPlaylistsFolder;
         private FlatIconButton btnPlaylistsFolder;
-        private GroupBox groupMusic;
+        private Label captionMusic;
         private Panel panelMusicFolder;
         private Label fieldMusicFolder;
         private FlatIconButton btnMusicFolder;
-        private GroupBox groupQuotes;
+        private Label captionQuotes;
         private Panel panelQuotesFolder;
         private Label fieldQuotesFolder;
         private FlatIconButton btnQuotesFolder;

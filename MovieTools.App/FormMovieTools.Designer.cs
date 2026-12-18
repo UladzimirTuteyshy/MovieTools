@@ -172,7 +172,7 @@ namespace MovieTools.App
             btnUnsorted.Size = new Size(117, 52);
             btnUnsorted.TabIndex = 4;
             btnUnsorted.TabStop = false;
-            btnUnsorted.Text = "Unsorted";
+            btnUnsorted.Text = "Unknown";
             btnUnsorted.TextAlign = ContentAlignment.MiddleCenter;
             btnUnsorted.TextImageRelation = TextImageRelation.ImageAboveText;
             toolTipHints.SetToolTip(btnUnsorted, "Give ids to files without a match");
@@ -195,7 +195,7 @@ namespace MovieTools.App
             btnFixIds.Size = new Size(117, 52);
             btnFixIds.TabIndex = 5;
             btnFixIds.TabStop = false;
-            btnFixIds.Text = "Fix ids";
+            btnFixIds.Text = "Repair";
             btnFixIds.TextAlign = ContentAlignment.MiddleCenter;
             btnFixIds.TextImageRelation = TextImageRelation.ImageAboveText;
             toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");

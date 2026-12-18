@@ -24,7 +24,7 @@ public partial class PlaylistsPage : UserControl
         InitializeComponent();
         _settings = settings;
 
-        _playlists = new FileListPanel(settings, catalog, "Soundtracks", PlaylistFile.Count, "Tracks")
+        _playlists = new FileListPanel(settings, catalog, CollectionSources.Playlists, PlaylistFile.Count, "Tracks")
         {
             Dock = DockStyle.Fill
         };
@@ -32,7 +32,7 @@ public partial class PlaylistsPage : UserControl
         _playlists.FileDeleted += Playlists_FileDeleted;
         splitTracks.Panel1.Controls.Add(_playlists);
 
-        _create = new CreationPanel(settings, catalog, "Soundtracks", FileTemplates.Playlist([]))
+        _create = new CreationPanel(settings, catalog, CollectionSources.Playlists, FileTemplates.Playlist([]))
         {
             Dock = DockStyle.Fill
         };
@@ -60,7 +60,7 @@ public partial class PlaylistsPage : UserControl
     {
         if (_currentId is null || !_tracks.IsDirty) return true;
 
-        var answer = MessageBox.Show($"Save changes to {_currentId}?", "Soundtracks",
+        var answer = MessageBox.Show($"Save changes to {_currentId}?", CollectionSources.Playlists,
             MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 
         return answer switch
@@ -337,7 +337,7 @@ public partial class PlaylistsPage : UserControl
         [.. tableTracks.SelectedRows.Cast<DataGridViewRow>().Select(row => row.Index)];
 
     private CollectionSource SourceOf() =>
-        CollectionSources.From(_settings).First(source => source.Name == "Soundtracks");
+        CollectionSources.Find(_settings, CollectionSources.Playlists);
 
     private string PathOf(string id) => SourceOf().PathOf(id);
 }

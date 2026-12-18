@@ -438,7 +438,7 @@ public partial class UnsortedPage : UserControl
         var rows = Rows();
         var parts = new List<string>
         {
-            rows.Count == 0 ? "Nothing unsorted" : $"Ready: {ReadyCount()} of {rows.Count}"
+            rows.Count == 0 ? "Nothing unknown" : $"Ready: {ReadyCount()} of {rows.Count}"
         };
 
         if (_problems > 0)

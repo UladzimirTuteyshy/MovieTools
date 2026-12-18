@@ -10,10 +10,18 @@ public record CollectionSource(string Name, string Folder, CollectionNaming Nami
 
 public static class CollectionSources
 {
+    public const string Posters = "Posters";
+    public const string Quotes = "Quotes";
+    public const string Playlists = "Playlists";
+
     public static List<CollectionSource> From(AppSettings settings) =>
     [
-        new("Posters", settings.PostersFolder, CollectionNaming.Posters),
-        new("Quotes", settings.QuotesFolder, CollectionNaming.Quotes),
-        new("Playlists", settings.PlaylistsFolder, CollectionNaming.Playlists),
+        new(Posters, settings.PostersFolder, CollectionNaming.Posters),
+        new(Quotes, settings.QuotesFolder, CollectionNaming.Quotes),
+        new(Playlists, settings.PlaylistsFolder, CollectionNaming.Playlists),
     ];
+
+    public static CollectionSource Find(AppSettings settings, string name) =>
+        From(settings).FirstOrDefault(source => source.Name == name)
+        ?? throw new ArgumentException($"Unknown collection \"{name}\".", nameof(name));
 }

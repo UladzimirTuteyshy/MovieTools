@@ -30,6 +30,7 @@ public partial class FileListPanel : UserControl
         _catalog = catalog;
         _collection = collection;
         _inventory = new FileInventory(count);
+        _ = SourceOf();
 
         columnCount.HeaderText = countHeader;
         columnId.HeaderCell.SortGlyphDirection = SortOrder.Ascending;
@@ -328,8 +329,7 @@ public partial class FileListPanel : UserControl
         UseWaitCursor = busy;
     }
 
-    private CollectionSource SourceOf() =>
-        CollectionSources.From(_settings).First(source => source.Name == _collection);
+    private CollectionSource SourceOf() => CollectionSources.Find(_settings, _collection);
 
     private string Signature() => $"{PathStamp.Of(_settings.MovieLogPath)}|{FolderStamp.Of(SourceOf().Folder)}";
 }

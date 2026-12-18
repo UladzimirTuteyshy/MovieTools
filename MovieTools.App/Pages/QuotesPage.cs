@@ -14,11 +14,11 @@ public partial class QuotesPage : UserControl
     {
         InitializeComponent();
 
-        _files = new FileListPanel(settings, catalog, "Quotes", QuoteFile.Count, "Quotes")
+        _files = new FileListPanel(settings, catalog, CollectionSources.Quotes, QuoteFile.Count, "Quotes")
         {
             Dock = DockStyle.Fill
         };
-        _create = new CreationPanel(settings, catalog, "Quotes", FileTemplates.Quote)
+        _create = new CreationPanel(settings, catalog, CollectionSources.Quotes, FileTemplates.Quote)
         {
             Dock = DockStyle.Fill
         };

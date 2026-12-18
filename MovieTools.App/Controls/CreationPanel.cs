@@ -27,6 +27,7 @@ public partial class CreationPanel : UserControl
         _catalog = catalog;
         _collection = collection;
         _template = template;
+        _ = SourceOf();
         ShowState();
     }
 
@@ -220,8 +221,7 @@ public partial class CreationPanel : UserControl
         UseWaitCursor = busy;
     }
 
-    private CollectionSource SourceOf() =>
-        CollectionSources.From(_settings).First(source => source.Name == _collection);
+    private CollectionSource SourceOf() => CollectionSources.Find(_settings, _collection);
 
     private string Signature() => PathStamp.Of(_settings.MovieLogPath, SourceOf().Folder);
 }
