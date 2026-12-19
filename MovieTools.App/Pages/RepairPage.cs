@@ -6,7 +6,7 @@ using MovieTools.Core.Settings;
 
 namespace MovieTools.App;
 
-public partial class FixIdsPage : UserControl
+public partial class RepairPage : UserControl
 {
     private readonly AppSettings _settings;
     private readonly MovieCatalog _catalog;
@@ -17,7 +17,7 @@ public partial class FixIdsPage : UserControl
     private int _fixable;
     private string _signature = "";
 
-    public FixIdsPage(AppSettings settings, MovieCatalog catalog)
+    public RepairPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
         tableFixes.DataError += TableFixes_DataError;

@@ -36,8 +36,8 @@ namespace MovieTools.App
             btnNavPlaylists = new FlatIconButton();
             btnNavQuotes = new FlatIconButton();
             btnNavSettings = new FlatIconButton();
-            btnUnsorted = new FlatIconButton();
-            btnFixIds = new FlatIconButton();
+            btnNavUnknown = new FlatIconButton();
+            btnNavRepair = new FlatIconButton();
             panelPages = new Panel();
             toolTipHints = new ToolTip(components);
             panelNavigation.SuspendLayout();
@@ -57,8 +57,8 @@ namespace MovieTools.App
             panelNavigation.Controls.Add(btnNavPlaylists, 1, 0);
             panelNavigation.Controls.Add(btnNavQuotes, 2, 0);
             panelNavigation.Controls.Add(btnNavSettings, 3, 0);
-            panelNavigation.Controls.Add(btnUnsorted, 4, 0);
-            panelNavigation.Controls.Add(btnFixIds, 5, 0);
+            panelNavigation.Controls.Add(btnNavUnknown, 4, 0);
+            panelNavigation.Controls.Add(btnNavRepair, 5, 0);
             panelNavigation.Dock = DockStyle.Bottom;
             panelNavigation.Location = new Point(0, 353);
             panelNavigation.Margin = new Padding(4, 3, 4, 3);
@@ -158,49 +158,49 @@ namespace MovieTools.App
             // 
             // btnUnsorted
             // 
-            btnUnsorted.Cursor = Cursors.Hand;
-            btnUnsorted.Dock = DockStyle.Fill;
-            btnUnsorted.FlatAppearance.BorderSize = 0;
-            btnUnsorted.FlatStyle = FlatStyle.Flat;
-            btnUnsorted.IconChar = FontAwesome.Sharp.IconChar.FileCircleQuestion;
-            btnUnsorted.IconColor = Color.Black;
-            btnUnsorted.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnUnsorted.IconSize = 24;
-            btnUnsorted.Location = new Point(505, 4);
-            btnUnsorted.Margin = new Padding(4, 3, 4, 3);
-            btnUnsorted.Name = "btnUnsorted";
-            btnUnsorted.Size = new Size(117, 52);
-            btnUnsorted.TabIndex = 4;
-            btnUnsorted.TabStop = false;
-            btnUnsorted.Text = "Unknown";
-            btnUnsorted.TextAlign = ContentAlignment.MiddleCenter;
-            btnUnsorted.TextImageRelation = TextImageRelation.ImageAboveText;
-            toolTipHints.SetToolTip(btnUnsorted, "Give ids to files without a match");
-            btnUnsorted.UseVisualStyleBackColor = true;
-            btnUnsorted.Click += BtnUnsorted_Click;
+            btnNavUnknown.Cursor = Cursors.Hand;
+            btnNavUnknown.Dock = DockStyle.Fill;
+            btnNavUnknown.FlatAppearance.BorderSize = 0;
+            btnNavUnknown.FlatStyle = FlatStyle.Flat;
+            btnNavUnknown.IconChar = FontAwesome.Sharp.IconChar.FileCircleQuestion;
+            btnNavUnknown.IconColor = Color.Black;
+            btnNavUnknown.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnNavUnknown.IconSize = 24;
+            btnNavUnknown.Location = new Point(505, 4);
+            btnNavUnknown.Margin = new Padding(4, 3, 4, 3);
+            btnNavUnknown.Name = "btnUnsorted";
+            btnNavUnknown.Size = new Size(117, 52);
+            btnNavUnknown.TabIndex = 4;
+            btnNavUnknown.TabStop = false;
+            btnNavUnknown.Text = "Unknown";
+            btnNavUnknown.TextAlign = ContentAlignment.MiddleCenter;
+            btnNavUnknown.TextImageRelation = TextImageRelation.ImageAboveText;
+            toolTipHints.SetToolTip(btnNavUnknown, "Give ids to files without a match");
+            btnNavUnknown.UseVisualStyleBackColor = true;
+            btnNavUnknown.Click += BtnNavUnknown_Click;
             // 
             // btnFixIds
             // 
-            btnFixIds.Cursor = Cursors.Hand;
-            btnFixIds.Dock = DockStyle.Fill;
-            btnFixIds.FlatAppearance.BorderSize = 0;
-            btnFixIds.FlatStyle = FlatStyle.Flat;
-            btnFixIds.IconChar = FontAwesome.Sharp.IconChar.Wrench;
-            btnFixIds.IconColor = Color.Black;
-            btnFixIds.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnFixIds.IconSize = 24;
-            btnFixIds.Location = new Point(630, 4);
-            btnFixIds.Margin = new Padding(4, 3, 4, 3);
-            btnFixIds.Name = "btnFixIds";
-            btnFixIds.Size = new Size(117, 52);
-            btnFixIds.TabIndex = 5;
-            btnFixIds.TabStop = false;
-            btnFixIds.Text = "Repair";
-            btnFixIds.TextAlign = ContentAlignment.MiddleCenter;
-            btnFixIds.TextImageRelation = TextImageRelation.ImageAboveText;
-            toolTipHints.SetToolTip(btnFixIds, "Fix file names that no longer match the movie log");
-            btnFixIds.UseVisualStyleBackColor = true;
-            btnFixIds.Click += BtnFixIds_Click;
+            btnNavRepair.Cursor = Cursors.Hand;
+            btnNavRepair.Dock = DockStyle.Fill;
+            btnNavRepair.FlatAppearance.BorderSize = 0;
+            btnNavRepair.FlatStyle = FlatStyle.Flat;
+            btnNavRepair.IconChar = FontAwesome.Sharp.IconChar.Wrench;
+            btnNavRepair.IconColor = Color.Black;
+            btnNavRepair.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnNavRepair.IconSize = 24;
+            btnNavRepair.Location = new Point(630, 4);
+            btnNavRepair.Margin = new Padding(4, 3, 4, 3);
+            btnNavRepair.Name = "btnFixIds";
+            btnNavRepair.Size = new Size(117, 52);
+            btnNavRepair.TabIndex = 5;
+            btnNavRepair.TabStop = false;
+            btnNavRepair.Text = "Repair";
+            btnNavRepair.TextAlign = ContentAlignment.MiddleCenter;
+            btnNavRepair.TextImageRelation = TextImageRelation.ImageAboveText;
+            toolTipHints.SetToolTip(btnNavRepair, "Fix file names that no longer match the movie log");
+            btnNavRepair.UseVisualStyleBackColor = true;
+            btnNavRepair.Click += BtnNavRepair_Click;
             // 
             // panelPages
             // 
@@ -235,8 +235,8 @@ namespace MovieTools.App
         private FlatIconButton btnNavPlaylists;
         private FlatIconButton btnNavQuotes;
         private FlatIconButton btnNavSettings;
-        private FlatIconButton btnUnsorted;
-        private FlatIconButton btnFixIds;
+        private FlatIconButton btnNavUnknown;
+        private FlatIconButton btnNavRepair;
         private Panel panelPages;
         private ToolTip toolTipHints;
     }

@@ -111,6 +111,8 @@ namespace MovieTools.App
             // fieldExcel
             // 
             fieldExcel.AutoEllipsis = true;
+            fieldExcel.Cursor = Cursors.Hand;
+            fieldExcel.Click += BtnExcel_Click;
             fieldExcel.Dock = DockStyle.Fill;
             fieldExcel.Name = "fieldExcel";
             fieldExcel.TabIndex = 1;
@@ -120,7 +122,7 @@ namespace MovieTools.App
             // 
             btnExcel.BackColor = Color.White;
             btnExcel.Cursor = Cursors.Hand;
-            btnExcel.Dock = DockStyle.Left;
+            btnExcel.Dock = DockStyle.Right;
             btnExcel.FlatAppearance.BorderSize = 0;
             btnExcel.FlatStyle = FlatStyle.Flat;
             btnExcel.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
@@ -156,6 +158,8 @@ namespace MovieTools.App
             // fieldPostersFolder
             // 
             fieldPostersFolder.AutoEllipsis = true;
+            fieldPostersFolder.Cursor = Cursors.Hand;
+            fieldPostersFolder.Click += BtnPostersFolder_Click;
             fieldPostersFolder.Dock = DockStyle.Fill;
             fieldPostersFolder.Name = "fieldPostersFolder";
             fieldPostersFolder.TabIndex = 1;
@@ -165,7 +169,7 @@ namespace MovieTools.App
             // 
             btnPostersFolder.BackColor = Color.White;
             btnPostersFolder.Cursor = Cursors.Hand;
-            btnPostersFolder.Dock = DockStyle.Left;
+            btnPostersFolder.Dock = DockStyle.Right;
             btnPostersFolder.FlatAppearance.BorderSize = 0;
             btnPostersFolder.FlatStyle = FlatStyle.Flat;
             btnPostersFolder.IconChar = FontAwesome.Sharp.IconChar.FolderBlank;
@@ -201,6 +205,8 @@ namespace MovieTools.App
             // fieldPlaylistsFolder
             // 
             fieldPlaylistsFolder.AutoEllipsis = true;
+            fieldPlaylistsFolder.Cursor = Cursors.Hand;
+            fieldPlaylistsFolder.Click += BtnPlaylistsFolder_Click;
             fieldPlaylistsFolder.Dock = DockStyle.Fill;
             fieldPlaylistsFolder.Name = "fieldPlaylistsFolder";
             fieldPlaylistsFolder.TabIndex = 1;
@@ -210,7 +216,7 @@ namespace MovieTools.App
             // 
             btnPlaylistsFolder.BackColor = Color.White;
             btnPlaylistsFolder.Cursor = Cursors.Hand;
-            btnPlaylistsFolder.Dock = DockStyle.Left;
+            btnPlaylistsFolder.Dock = DockStyle.Right;
             btnPlaylistsFolder.FlatAppearance.BorderSize = 0;
             btnPlaylistsFolder.FlatStyle = FlatStyle.Flat;
             btnPlaylistsFolder.IconChar = FontAwesome.Sharp.IconChar.FolderBlank;
@@ -246,6 +252,8 @@ namespace MovieTools.App
             // fieldMusicFolder
             // 
             fieldMusicFolder.AutoEllipsis = true;
+            fieldMusicFolder.Cursor = Cursors.Hand;
+            fieldMusicFolder.Click += BtnMusicFolder_Click;
             fieldMusicFolder.Dock = DockStyle.Fill;
             fieldMusicFolder.Name = "fieldMusicFolder";
             fieldMusicFolder.TabIndex = 1;
@@ -255,7 +263,7 @@ namespace MovieTools.App
             // 
             btnMusicFolder.BackColor = Color.White;
             btnMusicFolder.Cursor = Cursors.Hand;
-            btnMusicFolder.Dock = DockStyle.Left;
+            btnMusicFolder.Dock = DockStyle.Right;
             btnMusicFolder.FlatAppearance.BorderSize = 0;
             btnMusicFolder.FlatStyle = FlatStyle.Flat;
             btnMusicFolder.IconChar = FontAwesome.Sharp.IconChar.FolderBlank;
@@ -291,6 +299,8 @@ namespace MovieTools.App
             // fieldQuotesFolder
             // 
             fieldQuotesFolder.AutoEllipsis = true;
+            fieldQuotesFolder.Cursor = Cursors.Hand;
+            fieldQuotesFolder.Click += BtnQuotesFolder_Click;
             fieldQuotesFolder.Dock = DockStyle.Fill;
             fieldQuotesFolder.Name = "fieldQuotesFolder";
             fieldQuotesFolder.TabIndex = 1;
@@ -300,7 +310,7 @@ namespace MovieTools.App
             // 
             btnQuotesFolder.BackColor = Color.White;
             btnQuotesFolder.Cursor = Cursors.Hand;
-            btnQuotesFolder.Dock = DockStyle.Left;
+            btnQuotesFolder.Dock = DockStyle.Right;
             btnQuotesFolder.FlatAppearance.BorderSize = 0;
             btnQuotesFolder.FlatStyle = FlatStyle.Flat;
             btnQuotesFolder.IconChar = FontAwesome.Sharp.IconChar.FolderBlank;

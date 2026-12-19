@@ -258,7 +258,7 @@ public partial class FileListPanel : UserControl
     {
         string? kept = SelectedId;
 
-        string filter = fieldFilter.Text.Trim().Replace(' ', '_');
+        string filter = fieldSearch.Text.Trim().Replace(' ', '_');
         IEnumerable<FileEntry> matching = filter.Length == 0
             ? _all
             : _all.Where(entry => entry.Id.Contains(filter, StringComparison.OrdinalIgnoreCase));

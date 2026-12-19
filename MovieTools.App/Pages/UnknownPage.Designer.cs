@@ -2,7 +2,7 @@
 
 namespace MovieTools.App
 {
-    partial class UnsortedPage
+    partial class UnknownPage
     {
         /// <summary> 
         /// Required designer variable.

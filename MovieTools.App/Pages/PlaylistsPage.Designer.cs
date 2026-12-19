@@ -176,6 +176,7 @@ namespace MovieTools.App
             // panelTracksStatus
             // 
             panelTracksStatus.BackColor = Color.Gainsboro;
+            panelTracksStatus.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
             panelTracksStatus.ColumnCount = 6;
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelTracksStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
@@ -209,7 +210,7 @@ namespace MovieTools.App
             // 
             // btnTracksAdd
             // 
-            btnTracksAdd.BackColor = Color.Gainsboro;
+            btnTracksAdd.BackColor = SystemColors.Control;
             btnTracksAdd.Cursor = Cursors.Hand;
             btnTracksAdd.Dock = DockStyle.Fill;
             btnTracksAdd.FlatAppearance.BorderSize = 0;
@@ -230,7 +231,7 @@ namespace MovieTools.App
             // 
             // btnTracksRemove
             // 
-            btnTracksRemove.BackColor = Color.Gainsboro;
+            btnTracksRemove.BackColor = SystemColors.Control;
             btnTracksRemove.Cursor = Cursors.Hand;
             btnTracksRemove.Dock = DockStyle.Fill;
             btnTracksRemove.FlatAppearance.BorderSize = 0;
@@ -251,7 +252,7 @@ namespace MovieTools.App
             // 
             // btnTracksUp
             // 
-            btnTracksUp.BackColor = Color.Gainsboro;
+            btnTracksUp.BackColor = SystemColors.Control;
             btnTracksUp.Cursor = Cursors.Hand;
             btnTracksUp.Dock = DockStyle.Fill;
             btnTracksUp.FlatAppearance.BorderSize = 0;
@@ -272,7 +273,7 @@ namespace MovieTools.App
             // 
             // btnTracksDown
             // 
-            btnTracksDown.BackColor = Color.Gainsboro;
+            btnTracksDown.BackColor = SystemColors.Control;
             btnTracksDown.Cursor = Cursors.Hand;
             btnTracksDown.Dock = DockStyle.Fill;
             btnTracksDown.FlatAppearance.BorderSize = 0;
@@ -293,7 +294,7 @@ namespace MovieTools.App
             // 
             // btnTracksSave
             // 
-            btnTracksSave.BackColor = Color.Gainsboro;
+            btnTracksSave.BackColor = SystemColors.Control;
             btnTracksSave.Cursor = Cursors.Hand;
             btnTracksSave.Dock = DockStyle.Fill;
             btnTracksSave.FlatAppearance.BorderSize = 0;

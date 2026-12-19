@@ -10,8 +10,8 @@ public partial class FormMovieTools : Form
     private readonly AppSettings _settings;
     private readonly MovieCatalog _catalog = new();
     private readonly PostersPage _postersPage;
-    private readonly FixIdsPage _fixIdsPage;
-    private readonly UnsortedPage _unsortedPage;
+    private readonly RepairPage _repairPage;
+    private readonly UnknownPage _unknownPage;
     private readonly QuotesPage _quotesPage;
     private readonly PlaylistsPage _playlistsPage;
     private readonly SettingsPage _settingsPage;
@@ -24,14 +24,14 @@ public partial class FormMovieTools : Form
         InitializeComponent();
         _settings = _settingsService.Load();
         _postersPage = new PostersPage(_settings);
-        _fixIdsPage = new FixIdsPage(_settings, _catalog);
-        _unsortedPage = new UnsortedPage(_settings, _catalog);
+        _repairPage = new RepairPage(_settings, _catalog);
+        _unknownPage = new UnknownPage(_settings, _catalog);
         _quotesPage = new QuotesPage(_settings, _catalog);
         _playlistsPage = new PlaylistsPage(_settings, _catalog);
-        _toolPages = [_fixIdsPage, _unsortedPage];
+        _toolPages = [_repairPage, _unknownPage];
 
-        _fixIdsPage.FilesChanged += (_, _) => _postersPage.MarkStale();
-        _unsortedPage.FilesChanged += (_, _) => _postersPage.MarkStale();
+        _repairPage.FilesChanged += (_, _) => _postersPage.MarkStale();
+        _unknownPage.FilesChanged += (_, _) => _postersPage.MarkStale();
 
         _settingsPage = new SettingsPage(_settings);
         _settingsPage.RelinkStarting += (_, e) => e.Cancel = !_playlistsPage.PrepareForRewrite();
@@ -69,23 +69,23 @@ public partial class FormMovieTools : Form
 
     private void BtnNavSettings_Click(object sender, EventArgs e) => ShowPage(btnNavSettings);
 
-    private void BtnFixIds_Click(object sender, EventArgs e)
+    private void BtnNavRepair_Click(object sender, EventArgs e)
     {
-        ShowToolPage(_fixIdsPage);
-        _ = _fixIdsPage.LoadAsync();
+        ShowToolPage(_repairPage);
+        _ = _repairPage.LoadAsync();
     }
 
-    private void BtnUnsorted_Click(object sender, EventArgs e)
+    private void BtnNavUnknown_Click(object sender, EventArgs e)
     {
-        ShowToolPage(_unsortedPage);
-        _ = _unsortedPage.LoadAsync();
+        ShowToolPage(_unknownPage);
+        _ = _unknownPage.LoadAsync();
     }
 
     private void FormMovieTools_Activated(object sender, EventArgs e)
     {
         _postersPage.ReloadFolder();
-        _ = _unsortedPage.RefreshIfChangedAsync();
-        _ = _fixIdsPage.RefreshIfChangedAsync();
+        _ = _unknownPage.RefreshIfChangedAsync();
+        _ = _repairPage.RefreshIfChangedAsync();
         _ = _quotesPage.RefreshIfChangedAsync();
         _ = _playlistsPage.RefreshIfChangedAsync();
         _ = RefreshCatalogAsync();
@@ -93,7 +93,7 @@ public partial class FormMovieTools : Form
 
     private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
     {
-        if (_postersPage.IsBusy || _fixIdsPage.IsBusy || _unsortedPage.IsBusy || _quotesPage.IsBusy || _playlistsPage.IsBusy || _settingsPage.IsBusy)
+        if (_postersPage.IsBusy || _repairPage.IsBusy || _unknownPage.IsBusy || _quotesPage.IsBusy || _playlistsPage.IsBusy || _settingsPage.IsBusy)
         {
             e.Cancel = true;
             MessageBox.Show("Wait until the operation finishes.", "MovieTools",
@@ -108,7 +108,7 @@ public partial class FormMovieTools : Form
         }
 
         SaveSettings();
-        _fixIdsPage.ClearHistory();
+        _repairPage.ClearHistory();
     }
 
     private async Task RefreshCatalogAsync()
@@ -155,8 +155,8 @@ public partial class FormMovieTools : Form
         foreach (var tool in _toolPages)
             tool.Visible = tool == toolPage;
 
-        btnUnsorted.Enabled = toolPage != _unsortedPage;
-        btnFixIds.Enabled = toolPage != _fixIdsPage;
+        btnNavUnknown.Enabled = toolPage != _unknownPage;
+        btnNavRepair.Enabled = toolPage != _repairPage;
 
         ActiveControl = null;
     }
@@ -173,8 +173,8 @@ public partial class FormMovieTools : Form
             button.Enabled = !isActive;
         }
 
-        btnUnsorted.Enabled = true;
-        btnFixIds.Enabled = true;
+        btnNavUnknown.Enabled = true;
+        btnNavRepair.Enabled = true;
 
         ActiveControl = null;
 

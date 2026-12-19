@@ -34,7 +34,7 @@ namespace MovieTools.App
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            fieldFilter = new TextBox();
+            fieldSearch = new TextBox();
             tableFiles = new DataGridView();
             columnId = new DataGridViewTextBoxColumn();
             columnCount = new DataGridViewTextBoxColumn();
@@ -48,16 +48,16 @@ namespace MovieTools.App
             // 
             // fieldFilter
             // 
-            fieldFilter.BorderStyle = BorderStyle.FixedSingle;
-            fieldFilter.Dock = DockStyle.Top;
-            fieldFilter.Location = new Point(0, 0);
-            fieldFilter.Name = "fieldFilter";
-            fieldFilter.PlaceholderText = "Filter";
-            fieldFilter.Size = new Size(470, 29);
-            fieldFilter.TabIndex = 0;
-            fieldFilter.TabStop = false;
-            fieldFilter.TextChanged += FieldFilter_TextChanged;
-            fieldFilter.KeyDown += FieldFilter_KeyDown;
+            fieldSearch.BorderStyle = BorderStyle.FixedSingle;
+            fieldSearch.Dock = DockStyle.Top;
+            fieldSearch.Location = new Point(0, 0);
+            fieldSearch.Name = "fieldFilter";
+            fieldSearch.PlaceholderText = "Search by title";
+            fieldSearch.Size = new Size(470, 29);
+            fieldSearch.TabIndex = 0;
+            fieldSearch.TabStop = false;
+            fieldSearch.TextChanged += FieldFilter_TextChanged;
+            fieldSearch.KeyDown += FieldFilter_KeyDown;
             // 
             // tableFiles
             // 
@@ -129,6 +129,7 @@ namespace MovieTools.App
             // panelStatus
             // 
             panelStatus.BackColor = Color.Gainsboro;
+            panelStatus.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
             panelStatus.ColumnCount = 2;
             panelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
@@ -154,7 +155,7 @@ namespace MovieTools.App
             // 
             // btnDelete
             // 
-            btnDelete.BackColor = Color.Gainsboro;
+            btnDelete.BackColor = SystemColors.Control;
             btnDelete.Cursor = Cursors.Hand;
             btnDelete.Dock = DockStyle.Fill;
             btnDelete.FlatAppearance.BorderSize = 0;
@@ -178,7 +179,7 @@ namespace MovieTools.App
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(tableFiles);
-            Controls.Add(fieldFilter);
+            Controls.Add(fieldSearch);
             Controls.Add(panelStatus);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
@@ -191,7 +192,7 @@ namespace MovieTools.App
         }
 
         #endregion
-        private TextBox fieldFilter;
+        private TextBox fieldSearch;
         private DataGridView tableFiles;
         private DataGridViewTextBoxColumn columnId;
         private DataGridViewTextBoxColumn columnCount;

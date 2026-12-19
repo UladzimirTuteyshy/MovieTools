@@ -1,3 +1,5 @@
+using MovieTools.App.Helpers;
+
 namespace MovieTools.App
 {
     internal static class Program
@@ -24,6 +26,8 @@ namespace MovieTools.App
             Application.ThreadException += (_, e) =>
                 MessageBox.Show($"Unexpected error: {e.Exception.Message}", "MovieTools",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+            Application.AddMessageFilter(new ClickAwayFilter());
 
             Application.Run(new FormMovieTools());
         }

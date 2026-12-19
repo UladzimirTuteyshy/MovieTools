@@ -135,6 +135,7 @@ namespace MovieTools.App
             // panelCreateStatus
             // 
             panelCreateStatus.BackColor = Color.Gainsboro;
+            panelCreateStatus.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
             panelCreateStatus.ColumnCount = 4;
             panelCreateStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             panelCreateStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
@@ -174,7 +175,7 @@ namespace MovieTools.App
             // 
             // btnCreateClear
             // 
-            btnCreateClear.BackColor = Color.Gainsboro;
+            btnCreateClear.BackColor = SystemColors.Control;
             btnCreateClear.Cursor = Cursors.Hand;
             btnCreateClear.Dock = DockStyle.Fill;
             btnCreateClear.FlatAppearance.BorderSize = 0;
@@ -195,7 +196,7 @@ namespace MovieTools.App
             // 
             // btnCreateRun
             // 
-            btnCreateRun.BackColor = Color.Gainsboro;
+            btnCreateRun.BackColor = SystemColors.Control;
             btnCreateRun.Cursor = Cursors.Hand;
             btnCreateRun.Dock = DockStyle.Fill;
             btnCreateRun.FlatAppearance.BorderSize = 0;

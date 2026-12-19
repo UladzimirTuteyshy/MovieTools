@@ -7,7 +7,7 @@ using MovieTools.Core.Unsorted;
 
 namespace MovieTools.App;
 
-public partial class UnsortedPage : UserControl
+public partial class UnknownPage : UserControl
 {
     private readonly AppSettings _settings;
     private readonly MovieCatalog _catalog;
@@ -22,7 +22,7 @@ public partial class UnsortedPage : UserControl
     private bool _filling;
     private bool _busy;
 
-    public UnsortedPage(AppSettings settings, MovieCatalog catalog)
+    public UnknownPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
         _settings = settings;

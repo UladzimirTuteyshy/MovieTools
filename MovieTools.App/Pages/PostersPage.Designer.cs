@@ -186,6 +186,7 @@
             fieldPostersHeight.PlaceholderText = "Height";
             fieldPostersHeight.Size = new Size(65, 20);
             fieldPostersHeight.TabIndex = 2;
+            fieldPostersHeight.TabStop = false;
             fieldPostersHeight.TextChanged += FieldPostersHeight_TextChanged;
             fieldPostersHeight.KeyPress += FieldPostersHeight_KeyPress;
             // 
@@ -198,6 +199,7 @@
             fieldPostersWidth.PlaceholderText = "Width";
             fieldPostersWidth.Size = new Size(65, 20);
             fieldPostersWidth.TabIndex = 1;
+            fieldPostersWidth.TabStop = false;
             fieldPostersWidth.TextChanged += FieldPostersWidth_TextChanged;
             fieldPostersWidth.KeyPress += FieldPostersWidth_KeyPress;
             // 

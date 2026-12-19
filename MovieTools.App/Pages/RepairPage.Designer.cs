@@ -2,7 +2,7 @@
 
 namespace MovieTools.App
 {
-    partial class FixIdsPage
+    partial class RepairPage
     {
         /// <summary> 
         /// Required designer variable.
