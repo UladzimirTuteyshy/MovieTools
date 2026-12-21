@@ -25,6 +25,7 @@ public partial class UnknownPage : UserControl
     public UnknownPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
+        columnNumber.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         _settings = settings;
         _catalog = catalog;
         tableFiles.DataError += TableFiles_DataError;

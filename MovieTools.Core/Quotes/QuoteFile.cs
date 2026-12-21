@@ -9,27 +9,23 @@ public static class QuoteFile
     private static readonly SearchValues<char> SeparatorChars = SearchValues.Create("|-: \t");
     private static readonly SearchValues<char> BlankChars = SearchValues.Create("| \t");
 
-    /// <summary>
-    /// Counts the quotes of a quote file: the table rows below the header where at least one cell has text.
-    /// A row is one quote, whether it holds a localized text and an original or only one of them.
-    /// </summary>
-    public static int Count(string path)
+    public static int Count(string path) => Rows(path).Count;
+
+    public static List<string> Rows(string path)
     {
+        var rows = new List<string>();
         bool inBody = false;
-        int count = 0;
 
         foreach (string line in File.ReadLines(path, Utf8))
         {
-            var row = line.AsSpan().Trim();
-            if (row.IsEmpty || row[0] != '|') continue;
+            string row = line.Trim();
+            if (row.Length == 0 || row[0] != '|') continue;
 
-            if (!inBody)
-                inBody = IsSeparator(row);
-            else if (HasText(row))
-                count++;
+            if (!inBody) inBody = row.Contains('-') && row.AsSpan().IndexOfAnyExcept(SeparatorChars) < 0;
+            else if (row.AsSpan().IndexOfAnyExcept(BlankChars) >= 0) rows.Add(row);
         }
 
-        return count;
+        return rows;
     }
 
     private static bool IsSeparator(ReadOnlySpan<char> row) =>

@@ -14,7 +14,7 @@ public partial class QuotesPage : UserControl
     {
         InitializeComponent();
 
-        _files = new FileListPanel(settings, catalog, CollectionSources.Quotes, QuoteFile.Count, "Quotes")
+        _files = new FileListPanel(settings, catalog, CollectionSources.Quotes, QuoteFile.Rows, "Quotes")
         {
             Dock = DockStyle.Fill
         };

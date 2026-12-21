@@ -22,9 +22,10 @@ public partial class PlaylistsPage : UserControl
     public PlaylistsPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
+        columnTrackNumber.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         _settings = settings;
 
-        _playlists = new FileListPanel(settings, catalog, CollectionSources.Playlists, PlaylistFile.Count, "Tracks")
+        _playlists = new FileListPanel(settings, catalog, CollectionSources.Playlists, PlaylistFile.Read, "Tracks", countUnique: true)
         {
             Dock = DockStyle.Fill
         };
@@ -187,7 +188,7 @@ public partial class PlaylistsPage : UserControl
 
         _fileStamp = File.GetLastWriteTimeUtc(path);
         _tracks.MarkSaved();
-        _playlists.SetCount(_currentId, _tracks.Tracks.Count);
+        _playlists.SetItems(_currentId, [.. _tracks.Tracks]);
         ShowStatus();
         return true;
     }
@@ -264,9 +265,8 @@ public partial class PlaylistsPage : UserControl
         {
             string track = _tracks.Tracks[i];
             string name = Path.GetFileName(track) ?? "";
-            string folder = Path.GetDirectoryName(track) ?? "";
 
-            var row = tableTracks.Rows[tableTracks.Rows.Add(i + 1, name, folder)];
+            var row = tableTracks.Rows[tableTracks.Rows.Add(i + 1, name)];
             row.Cells[columnTrackName.Index].ToolTipText = track;
 
             if (Exists(track)) continue;

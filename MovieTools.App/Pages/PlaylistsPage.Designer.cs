@@ -40,7 +40,6 @@ namespace MovieTools.App
             tableTracks = new DataGridView();
             columnTrackNumber = new DataGridViewTextBoxColumn();
             columnTrackName = new DataGridViewTextBoxColumn();
-            columnTrackFolder = new DataGridViewTextBoxColumn();
             panelTracksStatus = new TableLayoutPanel();
             fieldTracksState = new Label();
             btnTracksAdd = new FlatIconButton();
@@ -109,7 +108,7 @@ namespace MovieTools.App
             tableTracks.AllowUserToResizeRows = false;
             tableTracks.BackgroundColor = Color.White;
             tableTracks.BorderStyle = BorderStyle.Fixed3D;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = Color.Lavender;
             dataGridViewCellStyle1.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             dataGridViewCellStyle1.ForeColor = Color.Black;
@@ -118,7 +117,7 @@ namespace MovieTools.App
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             tableTracks.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             tableTracks.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            tableTracks.Columns.AddRange(new DataGridViewColumn[] { columnTrackNumber, columnTrackName, columnTrackFolder });
+            tableTracks.Columns.AddRange(new DataGridViewColumn[] { columnTrackNumber, columnTrackName});
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = SystemColors.Window;
             dataGridViewCellStyle2.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
@@ -162,16 +161,6 @@ namespace MovieTools.App
             columnTrackName.Name = "columnTrackName";
             columnTrackName.ReadOnly = true;
             columnTrackName.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
-            // columnTrackFolder
-            // 
-            columnTrackFolder.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnTrackFolder.FillWeight = 40F;
-            columnTrackFolder.HeaderText = "Folder";
-            columnTrackFolder.MinimumWidth = 6;
-            columnTrackFolder.Name = "columnTrackFolder";
-            columnTrackFolder.ReadOnly = true;
-            columnTrackFolder.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // panelTracksStatus
             // 
@@ -349,7 +338,6 @@ namespace MovieTools.App
         private DataGridView tableTracks;
         private DataGridViewTextBoxColumn columnTrackNumber;
         private DataGridViewTextBoxColumn columnTrackName;
-        private DataGridViewTextBoxColumn columnTrackFolder;
         private TableLayoutPanel panelTracksStatus;
         private Label fieldTracksState;
         private FlatIconButton btnTracksAdd;

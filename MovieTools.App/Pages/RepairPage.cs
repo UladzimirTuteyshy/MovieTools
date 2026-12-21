@@ -20,6 +20,7 @@ public partial class RepairPage : UserControl
     public RepairPage(AppSettings settings, MovieCatalog catalog)
     {
         InitializeComponent();
+        columnApply.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         tableFixes.DataError += TableFixes_DataError;
         _settings = settings;
         _catalog = catalog;

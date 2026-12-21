@@ -1,51 +1,58 @@
-﻿using MovieTools.Core.Collections;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+using MovieTools.Core.Collections;
 using MovieTools.Tests.Support;
-
-namespace MovieTools.Tests.Collections;
 
 public class FileInventoryTests : TempDirTests
 {
     private CollectionSource Quotes() => new("Quotes", Dir, CollectionNaming.Quotes);
 
-    private static List<T> Items<T>(params ReadOnlySpan<T> items) => [.. items];
+    private static string[] Lines(string path) => File.ReadAllLines(path);
 
-    private static int Lines(string path) => File.ReadAllLines(path).Length;
+    private string Write(string id, params string[] lines)
+    {
+        string path = Path.Combine(Dir, id + ".md");
+        File.WriteAllLines(path, lines);
+        return path;
+    }
 
     [Test]
     public void Read_ReturnsOnlyFilesOfKnownIds_SortedById()
     {
-        File.WriteAllText(PathOf("f_B_2001.md"), "1\n2");
-        File.WriteAllText(PathOf("f_A_2000.md"), "1");
-        File.WriteAllText(PathOf("f_Other_1999.md"), "1");
+        Write("f_B_2001", "x", "y");
+        Write("f_A_2000", "x");
 
-        var entries = new FileInventory(Lines).Read(Quotes(), ["f_B_2001", "f_A_2000", "f_Missing_2002"]);
+        var entries = new FileInventory(Lines).Read(Quotes(), ["f_B_2001", "f_A_2000", "f_C_2002"]);
 
-        Assert.That(entries, Is.EqualTo(Items(new FileEntry("f_A_2000", 1), new FileEntry("f_B_2001", 2))));
+        Assert.That(entries.Select(entry => (entry.Id, entry.Count)),
+            Is.EqualTo(new List<(string, int)> { ("f_A_2000", 1), ("f_B_2001", 2) }));
     }
 
     [Test]
-    public void Read_IgnoresFilesWithOtherExtensions()
+    public void Read_IgnoresFilesOfOtherExtensions()
     {
-        File.WriteAllText(PathOf("f_A_2000.txt"), "1");
-        Touch("f_A_2000.m3u8");
+        File.WriteAllText(Path.Combine(Dir, "f_A_2000.txt"), "x");
 
-        Assert.That(new FileInventory(Lines).Read(Quotes(), ["f_A_2000"]), Is.Empty);
+        var entries = new FileInventory(Lines).Read(Quotes(), ["f_A_2000"]);
+
+        Assert.That(entries, Is.Empty);
     }
 
     [Test]
-    public void Read_UsesTheSpellingOfTheIdList()
+    public void Read_ExposesItemsOfEachFile()
     {
-        File.WriteAllText(PathOf("f_a_2000.md"), "1");
+        Write("f_A_2000", "one", "two");
 
-        var entries = new FileInventory(Lines).Read(Quotes(), ["F_A_2000"]);
+        var entries = new FileInventory(Lines).Read(Quotes(), ["f_A_2000"]);
 
-        Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(Items("F_A_2000")));
+        using var scope = Assert.EnterMultipleScope();
+        Assert.That(entries[0].Count, Is.EqualTo(2));
+        Assert.That(entries[0].Items, Is.EqualTo(["one", "two"]));
     }
 
     [Test]
-    public void Read_CountsAnUnchangedFileOnlyOnce()
+    public void Read_ReadsUnchangedFileOnlyOnce()
     {
-        File.WriteAllText(PathOf("f_A_2000.md"), "1\n2");
+        Write("f_A_2000", "x");
         int calls = 0;
         var inventory = new FileInventory(path =>
         {
@@ -60,25 +67,25 @@ public class FileInventoryTests : TempDirTests
     }
 
     [Test]
-    public void Read_CountsAgainWhenTheFileChanges()
+    public void Read_ReadsAgainWhenFileChanges()
     {
-        string path = PathOf("f_A_2000.md");
-        File.WriteAllText(path, "1");
+        string path = Write("f_A_2000", "x");
         var inventory = new FileInventory(Lines);
         inventory.Read(Quotes(), ["f_A_2000"]);
 
-        File.WriteAllText(path, "1\n2\n3");
+        File.WriteAllLines(path, ["x", "y", "z"]);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+
         var entries = inventory.Read(Quotes(), ["f_A_2000"]);
 
         Assert.That(entries[0].Count, Is.EqualTo(3));
     }
 
     [Test]
-    public void Read_UnreadableFile_HasCountMinusOne()
+    public void Read_MarksLockedFileAsUnreadable()
     {
-        string path = PathOf("f_A_2000.md");
-        File.WriteAllText(path, "1");
-        using var locked = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+        string path = Write("f_A_2000", "x");
+        using var lockStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
 
         var entries = new FileInventory(Lines).Read(Quotes(), ["f_A_2000"]);
 

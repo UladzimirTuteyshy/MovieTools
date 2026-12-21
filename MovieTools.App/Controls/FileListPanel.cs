@@ -21,15 +21,18 @@ public partial class FileListPanel : UserControl
     private bool _descending;
     private bool _filling;
     private bool _busy;
+    private readonly bool _countUnique;
 
     public FileListPanel(AppSettings settings, MovieCatalog catalog, string collection,
-        Func<string, int> count, string countHeader)
+        Func<string, IReadOnlyList<string>> read, string countHeader, bool countUnique = false)
     {
         InitializeComponent();
+        columnCount.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         _settings = settings;
         _catalog = catalog;
         _collection = collection;
-        _inventory = new FileInventory(count);
+        _inventory = new FileInventory(read);
+        _countUnique = countUnique;
         _ = SourceOf();
 
         columnCount.HeaderText = countHeader;
@@ -76,12 +79,12 @@ public partial class FileListPanel : UserControl
         UpdateButtons();
     }
 
-    public void SetCount(string id, int count)
+    public void SetItems(string id, IReadOnlyList<string> items)
     {
         int index = _all.FindIndex(entry => string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase));
         if (index < 0) return;
 
-        _all[index] = _all[index] with { Count = count };
+        _all[index] = _all[index] with { Count = items.Count, Items = items };
         ShowView();
     }
 
@@ -313,11 +316,20 @@ public partial class FileListPanel : UserControl
 
     private void ShowStatus()
     {
-        string files = _view.Count == _all.Count ? $"Files: {_all.Count}" : $"{_view.Count} of {_all.Count}";
+        int empty = _view.Count(entry => entry.Count == 0);
         int total = _view.Sum(entry => Math.Max(entry.Count, 0));
+        int shown = _countUnique
+            ? _view.SelectMany(entry => entry.Items).Distinct(StringComparer.OrdinalIgnoreCase).Count()
+            : total;
 
-        fieldCount.Text = _problem ?? $"{files} · {columnCount.HeaderText}: {total}";
+        string files = _view.Count == _all.Count ? $"{_view.Count} files" : $"{_view.Count} of {_all.Count} files";
+        string noun = columnCount.HeaderText.ToLowerInvariant();
+
+        fieldCount.Text = _problem ?? $"{files} · {empty} empty · {shown} {noun}";
         fieldCount.ForeColor = _problem is null ? SystemColors.ControlText : Color.Firebrick;
+        toolTipHints.SetToolTip(fieldCount, _countUnique && _problem is null
+            ? $"{shown} different {noun}; {total} entries in all shown playlists (a track used twice counts twice)."
+            : fieldCount.Text);
     }
 
     private void UpdateButtons() => btnDelete.Enabled = _problem is null && SelectedId is not null;

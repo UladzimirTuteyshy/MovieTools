@@ -31,6 +31,7 @@ namespace MovieTools.App
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormMovieTools));
             panelNavigation = new TableLayoutPanel();
             btnNavPosters = new FlatIconButton();
             btnNavPlaylists = new FlatIconButton();
@@ -81,16 +82,15 @@ namespace MovieTools.App
             btnNavPosters.Location = new Point(5, 4);
             btnNavPosters.Margin = new Padding(4, 3, 4, 3);
             btnNavPosters.Name = "btnNavPosters";
-            btnNavPosters.Size = new Size(117, 52);
+            btnNavPosters.Size = new Size(114, 52);
             btnNavPosters.TabIndex = 0;
             btnNavPosters.TabStop = false;
             btnNavPosters.Text = "Posters";
-            btnNavPosters.TextAlign = ContentAlignment.MiddleCenter;
             btnNavPosters.TextImageRelation = TextImageRelation.ImageAboveText;
             btnNavPosters.UseVisualStyleBackColor = true;
             btnNavPosters.Click += BtnNavPosters_Click;
             // 
-            // btnNavSoundtracks
+            // btnNavPlaylists
             // 
             btnNavPlaylists.Cursor = Cursors.Hand;
             btnNavPlaylists.Dock = DockStyle.Fill;
@@ -100,14 +100,13 @@ namespace MovieTools.App
             btnNavPlaylists.IconColor = Color.Black;
             btnNavPlaylists.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNavPlaylists.IconSize = 24;
-            btnNavPlaylists.Location = new Point(130, 4);
+            btnNavPlaylists.Location = new Point(128, 4);
             btnNavPlaylists.Margin = new Padding(4, 3, 4, 3);
-            btnNavPlaylists.Name = "btnNavSoundtracks";
-            btnNavPlaylists.Size = new Size(117, 52);
+            btnNavPlaylists.Name = "btnNavPlaylists";
+            btnNavPlaylists.Size = new Size(114, 52);
             btnNavPlaylists.TabIndex = 1;
             btnNavPlaylists.TabStop = false;
             btnNavPlaylists.Text = "Playlists";
-            btnNavPlaylists.TextAlign = ContentAlignment.MiddleCenter;
             btnNavPlaylists.TextImageRelation = TextImageRelation.ImageAboveText;
             btnNavPlaylists.UseVisualStyleBackColor = true;
             btnNavPlaylists.Click += BtnNavPlaylists_Click;
@@ -122,14 +121,13 @@ namespace MovieTools.App
             btnNavQuotes.IconColor = Color.Black;
             btnNavQuotes.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNavQuotes.IconSize = 24;
-            btnNavQuotes.Location = new Point(255, 4);
+            btnNavQuotes.Location = new Point(251, 4);
             btnNavQuotes.Margin = new Padding(4, 3, 4, 3);
             btnNavQuotes.Name = "btnNavQuotes";
-            btnNavQuotes.Size = new Size(117, 52);
+            btnNavQuotes.Size = new Size(114, 52);
             btnNavQuotes.TabIndex = 2;
             btnNavQuotes.TabStop = false;
             btnNavQuotes.Text = "Quotes";
-            btnNavQuotes.TextAlign = ContentAlignment.MiddleCenter;
             btnNavQuotes.TextImageRelation = TextImageRelation.ImageAboveText;
             btnNavQuotes.UseVisualStyleBackColor = true;
             btnNavQuotes.Click += BtnNavQuotes_Click;
@@ -140,23 +138,22 @@ namespace MovieTools.App
             btnNavSettings.Dock = DockStyle.Fill;
             btnNavSettings.FlatAppearance.BorderSize = 0;
             btnNavSettings.FlatStyle = FlatStyle.Flat;
-            btnNavSettings.IconChar = FontAwesome.Sharp.IconChar.Gear;
+            btnNavSettings.IconChar = FontAwesome.Sharp.IconChar.Cog;
             btnNavSettings.IconColor = Color.Black;
             btnNavSettings.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNavSettings.IconSize = 24;
-            btnNavSettings.Location = new Point(380, 4);
+            btnNavSettings.Location = new Point(374, 4);
             btnNavSettings.Margin = new Padding(4, 3, 4, 3);
             btnNavSettings.Name = "btnNavSettings";
-            btnNavSettings.Size = new Size(117, 52);
+            btnNavSettings.Size = new Size(114, 52);
             btnNavSettings.TabIndex = 3;
             btnNavSettings.TabStop = false;
             btnNavSettings.Text = "Settings";
-            btnNavSettings.TextAlign = ContentAlignment.MiddleCenter;
             btnNavSettings.TextImageRelation = TextImageRelation.ImageAboveText;
             btnNavSettings.UseVisualStyleBackColor = true;
             btnNavSettings.Click += BtnNavSettings_Click;
             // 
-            // btnUnsorted
+            // btnNavUnknown
             // 
             btnNavUnknown.Cursor = Cursors.Hand;
             btnNavUnknown.Dock = DockStyle.Fill;
@@ -166,20 +163,19 @@ namespace MovieTools.App
             btnNavUnknown.IconColor = Color.Black;
             btnNavUnknown.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNavUnknown.IconSize = 24;
-            btnNavUnknown.Location = new Point(505, 4);
+            btnNavUnknown.Location = new Point(497, 4);
             btnNavUnknown.Margin = new Padding(4, 3, 4, 3);
-            btnNavUnknown.Name = "btnUnsorted";
-            btnNavUnknown.Size = new Size(117, 52);
+            btnNavUnknown.Name = "btnNavUnknown";
+            btnNavUnknown.Size = new Size(114, 52);
             btnNavUnknown.TabIndex = 4;
             btnNavUnknown.TabStop = false;
             btnNavUnknown.Text = "Unknown";
-            btnNavUnknown.TextAlign = ContentAlignment.MiddleCenter;
             btnNavUnknown.TextImageRelation = TextImageRelation.ImageAboveText;
             toolTipHints.SetToolTip(btnNavUnknown, "Give ids to files without a match");
             btnNavUnknown.UseVisualStyleBackColor = true;
             btnNavUnknown.Click += BtnNavUnknown_Click;
             // 
-            // btnFixIds
+            // btnNavRepair
             // 
             btnNavRepair.Cursor = Cursors.Hand;
             btnNavRepair.Dock = DockStyle.Fill;
@@ -189,14 +185,13 @@ namespace MovieTools.App
             btnNavRepair.IconColor = Color.Black;
             btnNavRepair.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNavRepair.IconSize = 24;
-            btnNavRepair.Location = new Point(630, 4);
+            btnNavRepair.Location = new Point(620, 4);
             btnNavRepair.Margin = new Padding(4, 3, 4, 3);
-            btnNavRepair.Name = "btnFixIds";
+            btnNavRepair.Name = "btnNavRepair";
             btnNavRepair.Size = new Size(117, 52);
             btnNavRepair.TabIndex = 5;
             btnNavRepair.TabStop = false;
             btnNavRepair.Text = "Repair";
-            btnNavRepair.TextAlign = ContentAlignment.MiddleCenter;
             btnNavRepair.TextImageRelation = TextImageRelation.ImageAboveText;
             toolTipHints.SetToolTip(btnNavRepair, "Fix file names that no longer match the movie log");
             btnNavRepair.UseVisualStyleBackColor = true;
@@ -218,6 +213,7 @@ namespace MovieTools.App
             Controls.Add(panelPages);
             Controls.Add(panelNavigation);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(4, 3, 4, 3);
             MinimumSize = new Size(640, 450);
             Name = "FormMovieTools";
