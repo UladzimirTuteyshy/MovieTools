@@ -22,6 +22,8 @@ public partial class PostersPage : UserControl
     public PostersPage(AppSettings settings)
     {
         InitializeComponent();
+        columnNote.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        columnNote.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleLeft;
         _settings = settings;
 
         LoadSizeSettings();

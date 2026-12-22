@@ -39,7 +39,6 @@
             fieldPostersToResize = new Label();
             fieldPostersCount = new Label();
             fieldPostersToRenumber = new Label();
-            panelPostersSplitBottom = new Panel();
             groupPosterSize = new GroupBox();
             comboProportions = new ComboBox();
             checkProportion = new CheckBox();
@@ -78,8 +77,9 @@
             panelStatistics.Name = "panelStatistics";
             panelStatistics.RowCount = 1;
             panelStatistics.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelStatistics.Size = new Size(600, 25);
+            panelStatistics.Size = new Size(600, 30);
             panelStatistics.TabIndex = 8;
+            panelStatistics.BackColor = Color.Gainsboro;
             // 
             // fieldPostersToResize
             // 
@@ -110,15 +110,6 @@
             fieldPostersToRenumber.Size = new Size(194, 25);
             fieldPostersToRenumber.TabIndex = 1;
             fieldPostersToRenumber.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // panelPostersSplitBottom
-            // 
-            panelPostersSplitBottom.BackColor = Color.FromArgb(64, 64, 64);
-            panelPostersSplitBottom.Dock = DockStyle.Bottom;
-            panelPostersSplitBottom.Location = new Point(0, 218);
-            panelPostersSplitBottom.Name = "panelPostersSplitBottom";
-            panelPostersSplitBottom.Size = new Size(600, 7);
-            panelPostersSplitBottom.TabIndex = 13;
             // 
             // groupPosterSize
             // 
@@ -385,7 +376,6 @@
             Controls.Add(tableRenamePosters);
             Controls.Add(panelPostersButtons);
             Controls.Add(groupPosterSize);
-            Controls.Add(panelPostersSplitBottom);
             Controls.Add(panelStatistics);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
@@ -404,7 +394,6 @@
         private TableLayoutPanel panelStatistics;
         private Label fieldPostersCount;
         private Label fieldPostersToRenumber;
-        private Panel panelPostersSplitBottom;
         private GroupBox groupPosterSize;
         private ComboBox comboProportions;
         private CheckBox checkProportion;

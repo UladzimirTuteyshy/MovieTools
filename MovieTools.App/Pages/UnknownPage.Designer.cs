@@ -35,15 +35,15 @@ namespace MovieTools.App
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             tableFiles = new DataGridView();
+            columnFile = new DataGridViewTextBoxColumn();
+            columnCollection = new DataGridViewTextBoxColumn();
+            columnId = new DataGridViewComboBoxColumn();
+            columnNumber = new DataGridViewTextBoxColumn();
             panelActions = new Panel();
             fieldStatus = new Label();
             btnApply = new FlatIconButton();
             btnAddFiles = new FlatIconButton();
             toolTipHints = new ToolTip(components);
-            columnFile = new DataGridViewTextBoxColumn();
-            columnCollection = new DataGridViewTextBoxColumn();
-            columnId = new DataGridViewComboBoxColumn();
-            columnNumber = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)tableFiles).BeginInit();
             panelActions.SuspendLayout();
             SuspendLayout();
@@ -58,8 +58,8 @@ namespace MovieTools.App
             dataGridViewCellStyle1.BackColor = Color.Lavender;
             dataGridViewCellStyle1.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             dataGridViewCellStyle1.ForeColor = Color.Black;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.SelectionBackColor = Color.Thistle;
+            dataGridViewCellStyle1.SelectionForeColor = Color.Black;
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             tableFiles.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             tableFiles.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -87,6 +87,42 @@ namespace MovieTools.App
             tableFiles.CellValueChanged += TableFiles_CellValueChanged;
             tableFiles.CurrentCellDirtyStateChanged += TableFiles_CurrentCellDirtyStateChanged;
             tableFiles.EditingControlShowing += TableFiles_EditingControlShowing;
+            // 
+            // columnFile
+            // 
+            columnFile.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnFile.HeaderText = "File";
+            columnFile.MinimumWidth = 6;
+            columnFile.Name = "columnFile";
+            columnFile.ReadOnly = true;
+            columnFile.SortMode = DataGridViewColumnSortMode.NotSortable;
+            // 
+            // columnCollection
+            // 
+            columnCollection.HeaderText = "Collection";
+            columnCollection.MinimumWidth = 6;
+            columnCollection.Name = "columnCollection";
+            columnCollection.ReadOnly = true;
+            columnCollection.SortMode = DataGridViewColumnSortMode.NotSortable;
+            columnCollection.Width = 110;
+            // 
+            // columnId
+            // 
+            columnId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnId.HeaderText = "Id";
+            columnId.MinimumWidth = 6;
+            columnId.Name = "columnId";
+            columnId.Resizable = DataGridViewTriState.True;
+            // 
+            // columnNumber
+            // 
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            columnNumber.DefaultCellStyle = dataGridViewCellStyle2;
+            columnNumber.HeaderText = "#";
+            columnNumber.MinimumWidth = 6;
+            columnNumber.Name = "columnNumber";
+            columnNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
+            columnNumber.Width = 60;
             // 
             // panelActions
             // 
@@ -151,43 +187,7 @@ namespace MovieTools.App
             btnAddFiles.UseVisualStyleBackColor = true;
             btnAddFiles.Click += BtnAddFiles_Click;
             // 
-            // columnFile
-            // 
-            columnFile.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnFile.HeaderText = "File";
-            columnFile.MinimumWidth = 6;
-            columnFile.Name = "columnFile";
-            columnFile.ReadOnly = true;
-            columnFile.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
-            // columnCollection
-            // 
-            columnCollection.HeaderText = "Collection";
-            columnCollection.MinimumWidth = 6;
-            columnCollection.Name = "columnCollection";
-            columnCollection.ReadOnly = true;
-            columnCollection.SortMode = DataGridViewColumnSortMode.NotSortable;
-            columnCollection.Width = 110;
-            // 
-            // columnId
-            // 
-            columnId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnId.HeaderText = "Id";
-            columnId.MinimumWidth = 6;
-            columnId.Name = "columnId";
-            columnId.Resizable = DataGridViewTriState.True;
-            // 
-            // columnNumber
-            // 
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            columnNumber.DefaultCellStyle = dataGridViewCellStyle2;
-            columnNumber.HeaderText = "#";
-            columnNumber.MinimumWidth = 6;
-            columnNumber.Name = "columnNumber";
-            columnNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
-            columnNumber.Width = 60;
-            // 
-            // UnsortedPage
+            // UnknownPage
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -195,7 +195,7 @@ namespace MovieTools.App
             Controls.Add(panelActions);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
-            Name = "UnsortedPage";
+            Name = "UnknownPage";
             Size = new Size(470, 250);
             ((System.ComponentModel.ISupportInitialize)tableFiles).EndInit();
             panelActions.ResumeLayout(false);

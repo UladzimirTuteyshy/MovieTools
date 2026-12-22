@@ -316,7 +316,6 @@ public partial class FileListPanel : UserControl
 
     private void ShowStatus()
     {
-        int empty = _view.Count(entry => entry.Count == 0);
         int total = _view.Sum(entry => Math.Max(entry.Count, 0));
         int shown = _countUnique
             ? _view.SelectMany(entry => entry.Items).Distinct(StringComparer.OrdinalIgnoreCase).Count()
@@ -325,7 +324,7 @@ public partial class FileListPanel : UserControl
         string files = _view.Count == _all.Count ? $"{_view.Count} files" : $"{_view.Count} of {_all.Count} files";
         string noun = columnCount.HeaderText.ToLowerInvariant();
 
-        fieldCount.Text = _problem ?? $"{files} · {empty} empty · {shown} {noun}";
+        fieldCount.Text = _problem ?? $"{files} · {shown} {noun}";
         fieldCount.ForeColor = _problem is null ? SystemColors.ControlText : Color.Firebrick;
         toolTipHints.SetToolTip(fieldCount, _countUnique && _problem is null
             ? $"{shown} different {noun}; {total} entries in all shown playlists (a track used twice counts twice)."

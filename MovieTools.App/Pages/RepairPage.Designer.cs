@@ -34,14 +34,14 @@ namespace MovieTools.App
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             tableFixes = new DataGridView();
-            panelActions = new Panel();
-            fieldStatus = new Label();
-            btnUndo = new FlatIconButton();
-            btnApply = new FlatIconButton();
             columnApply = new DataGridViewCheckBoxColumn();
             columnCollection = new DataGridViewTextBoxColumn();
             columnCurrentName = new DataGridViewTextBoxColumn();
             columnNewName = new DataGridViewComboBoxColumn();
+            panelActions = new Panel();
+            fieldStatus = new Label();
+            btnUndo = new FlatIconButton();
+            btnApply = new FlatIconButton();
             toolTipHints = new ToolTip(components);
             ((System.ComponentModel.ISupportInitialize)tableFixes).BeginInit();
             panelActions.SuspendLayout();
@@ -58,8 +58,8 @@ namespace MovieTools.App
             dataGridViewCellStyle1.BackColor = Color.Lavender;
             dataGridViewCellStyle1.Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             dataGridViewCellStyle1.ForeColor = Color.Black;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.SelectionBackColor = Color.Thistle;
+            dataGridViewCellStyle1.SelectionForeColor = Color.Black;
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             tableFixes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             tableFixes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -86,6 +86,36 @@ namespace MovieTools.App
             tableFixes.TabIndex = 0;
             tableFixes.CellValueChanged += TableFixes_CellValueChanged;
             tableFixes.CurrentCellDirtyStateChanged += TableFixes_CurrentCellDirtyStateChanged;
+            // 
+            // columnApply
+            // 
+            columnApply.HeaderText = "Apply";
+            columnApply.MinimumWidth = 6;
+            columnApply.Name = "columnApply";
+            columnApply.Width = 60;
+            // 
+            // columnCollection
+            // 
+            columnCollection.HeaderText = "Collection";
+            columnCollection.MinimumWidth = 6;
+            columnCollection.Name = "columnCollection";
+            columnCollection.ReadOnly = true;
+            columnCollection.Width = 110;
+            // 
+            // columnCurrentName
+            // 
+            columnCurrentName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnCurrentName.HeaderText = "Current name";
+            columnCurrentName.MinimumWidth = 6;
+            columnCurrentName.Name = "columnCurrentName";
+            columnCurrentName.ReadOnly = true;
+            // 
+            // columnNewName
+            // 
+            columnNewName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            columnNewName.HeaderText = "New name";
+            columnNewName.MinimumWidth = 6;
+            columnNewName.Name = "columnNewName";
             // 
             // panelActions
             // 
@@ -150,37 +180,7 @@ namespace MovieTools.App
             btnApply.UseVisualStyleBackColor = true;
             btnApply.Click += BtnFixApply_Click;
             // 
-            // columnApply
-            // 
-            columnApply.HeaderText = "Apply";
-            columnApply.MinimumWidth = 6;
-            columnApply.Name = "columnApply";
-            columnApply.Width = 60;
-            // 
-            // columnCollection
-            // 
-            columnCollection.HeaderText = "Collection";
-            columnCollection.MinimumWidth = 6;
-            columnCollection.Name = "columnCollection";
-            columnCollection.ReadOnly = true;
-            columnCollection.Width = 110;
-            // 
-            // columnCurrentName
-            // 
-            columnCurrentName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnCurrentName.HeaderText = "Current name";
-            columnCurrentName.MinimumWidth = 6;
-            columnCurrentName.Name = "columnCurrentName";
-            columnCurrentName.ReadOnly = true;
-            // 
-            // columnNewName
-            // 
-            columnNewName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            columnNewName.HeaderText = "New name";
-            columnNewName.MinimumWidth = 6;
-            columnNewName.Name = "columnNewName";
-            // 
-            // FixIdsPage
+            // RepairPage
             // 
             AutoScaleDimensions = new SizeF(11F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -188,7 +188,7 @@ namespace MovieTools.App
             Controls.Add(panelActions);
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Margin = new Padding(4, 3, 4, 3);
-            Name = "FixIdsPage";
+            Name = "RepairPage";
             Size = new Size(470, 250);
             ((System.ComponentModel.ISupportInitialize)tableFixes).EndInit();
             panelActions.ResumeLayout(false);

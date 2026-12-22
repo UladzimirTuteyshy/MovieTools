@@ -215,7 +215,7 @@ namespace MovieTools.App
             Font = new Font("Bookman Old Style", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 204);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(4, 3, 4, 3);
-            MinimumSize = new Size(640, 450);
+            MinimumSize = new Size(740, 450);
             Name = "FormMovieTools";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "MovieTools";

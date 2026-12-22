@@ -1,6 +1,7 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
-using MovieTools.Core.Collections;
+﻿using MovieTools.Core.Collections;
 using MovieTools.Tests.Support;
+
+namespace MovieTools.Tests.Collections;
 
 public class FileInventoryTests : TempDirTests
 {

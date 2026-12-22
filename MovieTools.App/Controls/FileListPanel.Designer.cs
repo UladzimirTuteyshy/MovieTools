@@ -52,7 +52,7 @@ namespace MovieTools.App
             fieldSearch.Dock = DockStyle.Top;
             fieldSearch.Location = new Point(0, 0);
             fieldSearch.Name = "fieldFilter";
-            fieldSearch.PlaceholderText = "Search by title";
+            fieldSearch.PlaceholderText = "Search";
             fieldSearch.Size = new Size(470, 29);
             fieldSearch.TabIndex = 0;
             fieldSearch.TabStop = false;
