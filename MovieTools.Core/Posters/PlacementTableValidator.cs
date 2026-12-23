@@ -42,27 +42,7 @@ public static class PlacementTableValidator
 
         int? poster;
         (poster, cells.Poster) = ParseCell(posterText, existing);
-
-        int? anchor = null;
-        var place = Placement.Before;
-
-        if (beforeText.Length > 0 && afterText.Length > 0)
-        {
-            cells.Before = cells.After = new CellCheck(CellState.Error, "Fill only one: Before or After.");
-        }
-        else if (beforeText.Length == 0 && afterText.Length == 0)
-        {
-            cells.Before = cells.After = new CellCheck(CellState.Error, "Fill Before or After.");
-        }
-        else if (beforeText.Length > 0)
-        {
-            (anchor, cells.Before) = ParseCell(beforeText, existing);
-        }
-        else
-        {
-            place = Placement.After;
-            (anchor, cells.After) = ParseCell(afterText, existing);
-        }
+        var (anchor, place) = ParseAnchor(beforeText, afterText, existing, cells);
 
         if (poster is not int posterNumber || anchor is not int anchorNumber) return null;
 
@@ -75,6 +55,28 @@ public static class PlacementTableValidator
         }
 
         return new PosterPlacement(posterNumber, place, anchorNumber);
+    }
+
+    private static (int? Anchor, Placement Place) ParseAnchor(
+        string beforeText, string afterText, IReadOnlySet<int> existing, RowCells cells)
+    {
+        bool hasBefore = beforeText.Length > 0;
+        if (hasBefore == (afterText.Length > 0))
+        {
+            string message = hasBefore ? "Fill only one: Before or After." : "Fill Before or After.";
+            cells.Before = cells.After = new CellCheck(CellState.Error, message);
+            return (null, Placement.Before);
+        }
+
+        int? anchor;
+        if (hasBefore)
+        {
+            (anchor, cells.Before) = ParseCell(beforeText, existing);
+            return (anchor, Placement.Before);
+        }
+
+        (anchor, cells.After) = ParseCell(afterText, existing);
+        return (anchor, Placement.After);
     }
 
     private static (int? Value, CellCheck Check) ParseCell(string text, IReadOnlySet<int> existing)

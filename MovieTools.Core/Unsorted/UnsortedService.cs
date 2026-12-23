@@ -32,23 +32,10 @@ public static class UnsortedService
     public static UnsortedOutcome Apply(IEnumerable<UnsortedRequest> requests, IEnumerable<string> movieLogIds)
     {
         var list = requests.ToList();
-        var ids = movieLogIds.ToList();
         var done = new List<UnsortedRequest>();
         var errors = new List<string>();
 
-        var states = new Dictionary<string, CollectionState>();
-        foreach (var source in list.Select(request => request.Source).Distinct())
-        {
-            try
-            {
-                states[source.Name] = BuildState(source.Naming, ListNames(source.Folder), ids);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-            {
-                errors.Add($"{source.Name}: {ex.Message}");
-            }
-        }
-
+        var states = ReadStates(list, [.. movieLogIds], errors);
         if (errors.Count > 0)
             return new UnsortedOutcome(done, errors);
 
@@ -60,20 +47,45 @@ public static class UnsortedService
             return new UnsortedOutcome(done, errors);
         }
 
+        MoveFiles(plan, list, done, errors);
+        return new UnsortedOutcome(done, errors);
+    }
+
+    private static Dictionary<string, CollectionState> ReadStates(
+        List<UnsortedRequest> requests, List<string> ids, List<string> errors)
+    {
+        var states = new Dictionary<string, CollectionState>();
+        foreach (var source in requests.Select(request => request.Source).Distinct())
+        {
+            try
+            {
+                states[source.Name] = BuildState(source.Naming, ListNames(source.Folder), ids);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                errors.Add($"{source.Name}: {ex.Message}");
+            }
+        }
+
+        return states;
+    }
+
+    // Each collection moves as a whole: a failure in one does not stop the others.
+    private static void MoveFiles(
+        UnsortedPlan plan, List<UnsortedRequest> requests, List<UnsortedRequest> done, List<string> errors)
+    {
         foreach (var group in plan.Moves.GroupBy(move => move.Source))
         {
             try
             {
                 FileMover.Apply([.. group.Select(move => move.Move)]);
-                done.AddRange(list.Where(request => request.Source == group.Key));
+                done.AddRange(requests.Where(request => request.Source == group.Key));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 errors.Add($"{group.Key.Name}: {ex.Message}");
             }
         }
-
-        return new UnsortedOutcome(done, errors);
     }
 
     public static bool IsInFolder(string folder, string path)
