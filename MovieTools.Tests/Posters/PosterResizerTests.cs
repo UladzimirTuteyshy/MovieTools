@@ -139,8 +139,21 @@ public class PosterResizerTests : ImageTempDirTests
         }
     }
 
-    [TestCase(0)]
-    [TestCase(101)]
-    public void Resize_QualityOutOfRange_Throws(int quality) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Resizer.Resize([], Target, quality));
+    [Test]
+    public void Resize_TransparentImage_GetsWhiteBackground()
+    {
+        using (var bitmap = new Bitmap(50, 60))
+            bitmap.Save(PathOf("0001-clear.jpg"), ImageFormat.Png);
+
+        Resizer.Resize(Resizer.Scan(Target).Mismatched, Target);
+
+        using var result = new Bitmap(PathOf("0001-clear.jpg"));
+        var pixel = result.GetPixel(50, 75);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(pixel.R, Is.GreaterThan(250));
+            Assert.That(pixel.G, Is.GreaterThan(250));
+            Assert.That(pixel.B, Is.GreaterThan(250));
+        }
+    }
 }

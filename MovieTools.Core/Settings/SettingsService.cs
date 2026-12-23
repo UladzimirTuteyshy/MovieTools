@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using MovieTools.Core.Files;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
@@ -36,9 +37,7 @@ public class SettingsService(string? filePath = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
 
-        var temp = FilePath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(settings, Options), new UTF8Encoding(false));
-        File.Move(temp, FilePath, overwrite: true);
+        AtomicFile.Write(FilePath, JsonSerializer.Serialize(settings, Options));
     }
 
     private AppSettings CreateDefaults()

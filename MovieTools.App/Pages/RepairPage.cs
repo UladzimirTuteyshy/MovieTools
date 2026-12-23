@@ -103,7 +103,7 @@ public partial class RepairPage : UserControl
         ShowStatus($"Table error (column {e.ColumnIndex}, row {e.RowIndex}): {e.Exception?.Message}", problem: true);
     }
 
-    private async void BtnFixApply_Click(object sender, EventArgs e)
+    private async void BtnApply_Click(object sender, EventArgs e)
     {
         tableFixes.EndEdit();
         var changes = SelectedChanges();
@@ -116,7 +116,7 @@ public partial class RepairPage : UserControl
         await RunAsync("Renaming…", "renamed", () => IdFixService.Apply(changes, _journal));
     }
 
-    private async void BtnFixUndo_Click(object sender, EventArgs e) =>
+    private async void BtnUndo_Click(object sender, EventArgs e) =>
         await RunAsync("Undoing…", "restored", () => IdFixService.Undo(_journal));
 
     private void TableFixes_CurrentCellDirtyStateChanged(object sender, EventArgs e)
@@ -253,7 +253,7 @@ public partial class RepairPage : UserControl
         if (outcome.Errors.Count > 0)
             text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, outcome.Errors);
 
-        MessageBox.Show(text, "Fix ids", MessageBoxButtons.OK,
+        MessageBox.Show(text, "Repair", MessageBoxButtons.OK,
             outcome.Errors.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 }

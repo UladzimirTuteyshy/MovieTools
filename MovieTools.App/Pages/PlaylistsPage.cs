@@ -37,7 +37,7 @@ public partial class PlaylistsPage : UserControl
         {
             Dock = DockStyle.Fill
         };
-        tabSoundtracksCreate.Controls.Add(_create);
+        tabPlaylistsCreate.Controls.Add(_create);
 
         ShowStatus();
     }
@@ -46,7 +46,7 @@ public partial class PlaylistsPage : UserControl
 
     public async Task RefreshIfChangedAsync()
     {
-        if (tabSoundtracks.SelectedTab != tabPlaylists)
+        if (tabPlaylists.SelectedTab != tabPlaylistsTracks)
         {
             await _create.RefreshIfChangedAsync();
             return;
@@ -80,7 +80,7 @@ public partial class PlaylistsPage : UserControl
         return true;
     }
 
-    private void TabSoundtracks_SelectedIndexChanged(object sender, EventArgs e) =>
+    private void TabPlaylists_SelectedIndexChanged(object sender, EventArgs e) =>
         _ = RefreshIfChangedAsync();
 
     private void Playlists_SelectedIdChanged(object? sender, EventArgs e)
@@ -198,7 +198,7 @@ public partial class PlaylistsPage : UserControl
 
     private static bool ConfirmOverwrite() =>
         MessageBox.Show("The playlist was changed outside the program. Overwrite it with your version?",
-            "Soundtracks", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+            CollectionSources.Playlists, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
             MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 
     private static void ShowDuplicates(List<string> duplicates)
@@ -208,7 +208,7 @@ public partial class PlaylistsPage : UserControl
         if (duplicates.Count > MaxListed)
             text += Environment.NewLine + $"…and {duplicates.Count - MaxListed} more";
 
-        MessageBox.Show(text, "Soundtracks", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(text, CollectionSources.Playlists, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void RemoveSelected()

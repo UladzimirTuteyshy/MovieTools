@@ -8,7 +8,7 @@ public static class FileMover
     {
         EnsureTargetsAreFree(moves);
 
-        var done = new List<FileMove>();
+        var done = new List<FileMove>(moves.Count);
         try
         {
             foreach (var move in moves)
@@ -17,10 +17,12 @@ public static class FileMover
                 done.Add(move);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            Rollback(done);
-            throw;
+            var left = Rollback.Run(Enumerable.Reverse(done), move => File.Move(move.To, move.From));
+            if (left.Count == 0) throw;
+
+            throw Rollback.Failure(ex, left.Select(move => Path.GetFileName(move.To)));
         }
 
         return done;
@@ -35,11 +37,5 @@ public static class FileMover
 
         if (occupied is not null)
             throw new IOException($"File {Path.GetFileName(occupied.To)} already exists. Nothing was changed.");
-    }
-
-    private static void Rollback(List<FileMove> done)
-    {
-        foreach (var move in Enumerable.Reverse(done))
-            File.Move(move.To, move.From);
     }
 }

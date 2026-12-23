@@ -88,9 +88,9 @@ public partial class FileListPanel : UserControl
         ShowView();
     }
 
-    private void FieldFilter_TextChanged(object sender, EventArgs e) => ShowView();
+    private void FieldSearch_TextChanged(object sender, EventArgs e) => ShowView();
 
-    private void FieldFilter_KeyDown(object sender, KeyEventArgs e)
+    private void FieldSearch_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.KeyCode != Keys.Enter) return;
 

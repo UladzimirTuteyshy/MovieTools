@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using MovieTools.Core.Files;
 
 namespace MovieTools.Core.Collections;
 
@@ -6,8 +7,6 @@ public record ScanResult(List<string> Missing, List<string> Orphans);
 
 public class CollectionFolder(string folder, string extension)
 {
-    private static readonly UTF8Encoding Utf8 = new(false);
-
     public static ScanResult Compare(IEnumerable<string> existingIds, IEnumerable<string> wantedIds)
     {
         var existing = existingIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -25,7 +24,7 @@ public class CollectionFolder(string folder, string extension)
         var list = ids.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         EnsureCanCreate(list);
 
-        var created = new List<string>();
+        var created = new List<string>(list.Count);
         try
         {
             foreach (var id in list)
@@ -34,11 +33,12 @@ public class CollectionFolder(string folder, string extension)
                 created.Add(id);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            foreach (var id in created)
-                File.Delete(PathOf(id));
-            throw;
+            var left = Rollback.Run(created, id => File.Delete(PathOf(id)));
+            if (left.Count == 0) throw;
+
+            throw Rollback.Failure(ex, left.Select(id => id + extension));
         }
 
         return created;
@@ -58,7 +58,17 @@ public class CollectionFolder(string folder, string extension)
     private static void WriteNew(string path, string content)
     {
         using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        stream.Write(Utf8.GetBytes(content));
+        try
+        {
+            stream.Write(Encoding.UTF8.GetBytes(content));
+            stream.Flush();
+        }
+        catch
+        {
+            stream.Dispose();
+            Rollback.Run([path], File.Delete);
+            throw;
+        }
     }
 
     private IEnumerable<string> EnumerateIds() =>

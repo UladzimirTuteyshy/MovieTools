@@ -63,7 +63,7 @@ public class MovieRepositoryTests : TempDirTests
         Save(Films(["f_A_2000", "A", "2000"], ["", "Ghost", "1999"]),
              Series(["s_C_2010", "C", "2010"]));
 
-        Assert.That(Repository.GetAllIds(), Is.EqualTo(["f_A_2000", "s_C_2010"]));
+        Assert.That(Repository.GetEntries().Select(entry => entry.Id), Is.EqualTo(["f_A_2000", "s_C_2010"]));
     }
 
     [Test]

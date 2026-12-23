@@ -92,9 +92,15 @@ public partial class SettingsPage : UserControl
             SetBusy(false);
         }
 
-        if (scan is null || scan.Playlists.Count == 0)
+        if (scan is null || (scan.Playlists.Count == 0 && scan.Errors.Count == 0))
         {
             _settings.MusicFolder = newFolder;
+            return;
+        }
+
+        if (scan.Playlists.Count == 0)
+        {
+            ShowNotChanged("Some playlists could not be read.", scan.Errors);
             return;
         }
 
@@ -135,10 +141,15 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        string failed = string.Join(Environment.NewLine, result.Errors.Take(MaxListed));
+        ShowNotChanged($"Updated {result.Playlists} of {scan.Playlists.Count} playlists.", result.Errors);
+    }
+
+    private static void ShowNotChanged(string summary, List<string> errors)
+    {
+        string failed = string.Join(Environment.NewLine, errors.Take(MaxListed));
         MessageBox.Show(
-            $"Updated {result.Playlists} of {scan.Playlists.Count} playlists. The music folder was not changed, "
-            + $"so the update can be repeated.{Environment.NewLine}{Environment.NewLine}{failed}",
+            $"{summary} The music folder was not changed, so the update can be repeated."
+            + $"{Environment.NewLine}{Environment.NewLine}{failed}",
             "Music folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 

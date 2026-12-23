@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using MovieTools.Core.Files;
 
 namespace MovieTools.Core.Posters;
 
@@ -82,24 +83,14 @@ public class PosterSizeCache(string? filePath = null)
 
     private void Save()
     {
-        string temp = _path + ".tmp";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(temp, JsonSerializer.Serialize(_entries, Options), new UTF8Encoding(false));
-            File.Move(temp, _path, overwrite: true);
+            AtomicFile.Write(_path, JsonSerializer.Serialize(_entries, Options));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // The cache only speeds things up: a failed save costs one slower start.
-            try
-            {
-                File.Delete(temp);
-            }
-            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
-            {
-                // Nothing more can be done: the leftover is harmless.
-            }
         }
     }
 }

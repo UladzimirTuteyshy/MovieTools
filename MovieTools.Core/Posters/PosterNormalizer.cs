@@ -16,7 +16,8 @@ public class PosterNormalizer(string folder, PosterSizeCache? cache = null)
 
     public NormalizeResult Run(PosterSize target)
     {
-        int converted = new PosterConverter(folder).Run();
+        var converter = new PosterConverter(folder);
+        int converted = converter.Run(converter.Scan());
 
         var resizer = new PosterResizer(folder, cache);
         var scan = resizer.Scan(target);

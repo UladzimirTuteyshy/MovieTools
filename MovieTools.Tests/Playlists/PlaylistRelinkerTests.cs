@@ -85,4 +85,22 @@ public class PlaylistRelinkerTests : TempDirTests
             Assert.That(File.ReadAllLines(free), Is.EqualTo(Items("#EXTM3U", @"E:\New\2.mp3")));
         }
     }
+
+    [Test]
+    public void Apply_PlaylistUnreadableDuringScan_StaysInTheErrors()
+    {
+        string locked = Write("a.m3u8", "#EXTM3U", @"D:\Old\1.mp3");
+        Write("b.m3u8", "#EXTM3U", @"D:\Old\2.mp3");
+        RelinkScan scan;
+        using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.None))
+            scan = PlaylistRelinker.Scan(Dir, @"D:\Old");
+
+        var result = PlaylistRelinker.Apply(scan, @"D:\Old", @"E:\New");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Playlists, Is.EqualTo(1));
+            Assert.That(result.Errors, Has.Count.EqualTo(1));
+        }
+    }
 }

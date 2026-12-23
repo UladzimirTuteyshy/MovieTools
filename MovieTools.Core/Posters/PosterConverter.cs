@@ -1,9 +1,6 @@
 ﻿using System.Drawing;
 using System.Drawing.Imaging;
-using Encoder = System.Drawing.Imaging.Encoder;
-using Image = System.Drawing.Image;
-using Path = System.IO.Path;
-using Rectangle = System.Drawing.Rectangle;
+using MovieTools.Core.Files;
 
 namespace MovieTools.Core.Posters;
 
@@ -26,7 +23,7 @@ public class PosterConverter(string folder)
             string target = TargetOf(file.Name);
 
             if (File.Exists(Path.Combine(folder, target))) taken.Add(file.Name);
-            else if (!IsReadable(file)) unreadable.Add(file.Name);
+            else if (PosterImage.ReadSize(file) is null) unreadable.Add(file.Name);
             else if (claimed.Add(target)) files.Add(file.Name);
             else taken.Add(file.Name);
         }
@@ -34,15 +31,9 @@ public class PosterConverter(string folder)
         return new ConvertScan(files, taken, unreadable);
     }
 
-    public int Run() => Run(Scan());
-
     public int Run(ConvertScan scan)
     {
         if (scan.Files.Count == 0) return 0;
-
-        var jpeg = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
-        using var parameters = new EncoderParameters(1);
-        parameters.Param[0] = new EncoderParameter(Encoder.Quality, (long)PosterResizer.DefaultJpegQuality);
 
         var created = new List<string>();
         string current = "";
@@ -52,16 +43,17 @@ public class PosterConverter(string folder)
             {
                 current = name;
                 string target = Path.Combine(folder, TargetOf(name));
-                CreateJpeg(Path.Combine(folder, name), target, jpeg, parameters);
+                CreateJpeg(Path.Combine(folder, name), target);
                 created.Add(target);
             }
         }
         catch (Exception ex)
         {
-            foreach (var path in created)
-                File.Delete(path);
+            var left = Rollback.Run(created, File.Delete);
+            var failure = new IOException($"{current}: {ex.Message}", ex);
+            if (left.Count == 0) throw failure;
 
-            throw new IOException($"{current}: {ex.Message}", ex);
+            throw Rollback.Failure(failure, left.Select(path => Path.GetFileName(path)));
         }
 
         var stuck = new List<string>();
@@ -85,22 +77,7 @@ public class PosterConverter(string folder)
 
     private static string TargetOf(string name) => Path.GetFileNameWithoutExtension(name) + TargetExtension;
 
-    private static bool IsReadable(FileInfo file)
-    {
-        try
-        {
-            using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete);
-            using var image = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
-            return image.Width > 0;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
-
-    private static void CreateJpeg(string source, string target, ImageCodecInfo jpeg, EncoderParameters parameters)
+    private static void CreateJpeg(string source, string target)
     {
         using var stream = new MemoryStream(File.ReadAllBytes(source));
         using var image = Image.FromStream(stream);
@@ -111,26 +88,13 @@ public class PosterConverter(string folder)
             return;
         }
 
-        var temp = target + ".tmp";
-        try
+        using var flat = PosterImage.CreateCanvas(image.Width, image.Height);
+        using (var graphics = Graphics.FromImage(flat))
         {
-            using var flat = new Bitmap(image.Width, image.Height);
-            flat.SetResolution(96, 96);
-
-            using (var graphics = Graphics.FromImage(flat))
-            {
-                graphics.Clear(Color.White);
-                graphics.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height),
-                    0, 0, image.Width, image.Height, GraphicsUnit.Pixel);
-            }
-
-            flat.Save(temp, jpeg, parameters);
-            File.Move(temp, target);
+            graphics.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height),
+                0, 0, image.Width, image.Height, GraphicsUnit.Pixel);
         }
-        catch
-        {
-            File.Delete(temp);
-            throw;
-        }
+
+        PosterImage.SaveJpeg(flat, target, overwrite: false);
     }
 }

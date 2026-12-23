@@ -29,7 +29,7 @@ public class SettingsServiceTests : TempDirTests
         settings.PosterWidth = 800;
         settings.MovieLogPath = @"D:\Collections\Movies\movie_log.xlsx";
         settings.QuotesFolder = @"D:\Collections\Movies\Quotes";
-        settings.PlaylistsFolder = @"D:\Collections\Movies\Soundtracks";
+        settings.PlaylistsFolder = @"D:\Collections\Movies\Playlists";
         service.Save(settings);
 
         var loaded = new SettingsService(SettingsPath).Load();
@@ -40,7 +40,7 @@ public class SettingsServiceTests : TempDirTests
             Assert.That(loaded.MovieLogPath, Is.EqualTo(@"D:\Collections\Movies\movie_log.xlsx"));
             Assert.That(loaded.PosterWidth, Is.EqualTo(800));
             Assert.That(loaded.QuotesFolder, Is.EqualTo(@"D:\Collections\Movies\Quotes"));
-            Assert.That(loaded.PlaylistsFolder, Is.EqualTo(@"D:\Collections\Movies\Soundtracks"));
+            Assert.That(loaded.PlaylistsFolder, Is.EqualTo(@"D:\Collections\Movies\Playlists"));
         }
     }
 
@@ -97,5 +97,20 @@ public class SettingsServiceTests : TempDirTests
         new SettingsService(path).Save(new AppSettings());
 
         Assert.That(File.Exists(path), Is.True);
+    }
+
+    [Test]
+    public void Load_NullText_GetsTheDefault()
+    {
+        File.WriteAllText(SettingsPath, """{ "MovieLogPath": null, "Proportion": null, "PosterWidth": 500 }""");
+
+        var settings = new SettingsService(SettingsPath).Load();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.MovieLogPath, Is.Empty);
+            Assert.That(settings.Proportion, Is.EqualTo("2:3"));
+            Assert.That(settings.PosterWidth, Is.EqualTo(500));
+        }
     }
 }

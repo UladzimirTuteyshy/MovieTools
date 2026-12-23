@@ -489,7 +489,7 @@ public partial class UnknownPage : UserControl
         if (outcome.Errors.Count > 0)
             text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, outcome.Errors);
 
-        MessageBox.Show(text, "Unsorted files", MessageBoxButtons.OK,
+        MessageBox.Show(text, "Unknown", MessageBoxButtons.OK,
             outcome.Errors.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 }

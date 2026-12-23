@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using MovieTools.Core.Files;
 
 namespace MovieTools.Core.IdFix;
 
@@ -13,7 +14,20 @@ public class IdFixJournal(string filePath)
 
     public static string DefaultPath { get; } = Path.Combine(Path.GetTempPath(), "MovieTools_last_fix.json");
 
-    public bool HasEntries => Load().Count > 0;
+    public bool HasEntries
+    {
+        get
+        {
+            try
+            {
+                return Load().Count > 0;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+    }
 
     public List<IdFixChange> Load()
     {
@@ -39,9 +53,7 @@ public class IdFixJournal(string filePath)
 
         Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
 
-        var temp = filePath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(changes, Options), new UTF8Encoding(false));
-        File.Move(temp, filePath, overwrite: true);
+        AtomicFile.Write(filePath, JsonSerializer.Serialize(changes, Options));
     }
 
     public void Clear() => Save([]);

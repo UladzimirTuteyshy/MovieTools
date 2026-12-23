@@ -1,5 +1,6 @@
-﻿using System.Text;
-using MovieTools.Core.Collections;
+﻿using MovieTools.Core.Collections;
+using MovieTools.Core.Files;
+using System.Text.Unicode;
 
 namespace MovieTools.Core.Playlists;
 
@@ -13,8 +14,6 @@ public record RelinkResult(int Playlists, int Tracks, List<string> Errors);
 /// </summary>
 public static class PlaylistRelinker
 {
-    private static readonly UTF8Encoding Utf8 = new(false);
-
     public static string? Rebase(string track, string oldFolder, string newFolder) =>
         RestAfter(track, oldFolder) is { } rest
             ? Path.Combine(Path.TrimEndingDirectorySeparator(newFolder), rest)
@@ -30,7 +29,7 @@ public static class PlaylistRelinker
         {
             try
             {
-                int count = File.ReadLines(path, Utf8).Count(line => IsTrackUnder(line, oldFolder));
+                int count = File.ReadLines(path).Count(line => IsTrackUnder(line, oldFolder));
                 if (count == 0) continue;
 
                 playlists.Add(path);
@@ -47,7 +46,7 @@ public static class PlaylistRelinker
 
     public static RelinkResult Apply(RelinkScan scan, string oldFolder, string newFolder)
     {
-        var errors = new List<string>();
+        List<string> errors = [.. scan.Errors];
         int playlists = 0;
         int tracks = 0;
 
@@ -72,7 +71,7 @@ public static class PlaylistRelinker
 
     private static int Rewrite(string path, string oldFolder, string newFolder)
     {
-        string[] lines = File.ReadAllLines(path, Utf8);
+        string[] lines = File.ReadAllLines(path);
         int changed = 0;
 
         for (int i = 0; i < lines.Length; i++)
@@ -87,17 +86,7 @@ public static class PlaylistRelinker
 
         if (changed == 0) return 0;
 
-        string temp = $"{path}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            File.WriteAllLines(temp, lines, Utf8);
-            File.Replace(temp, path, null);
-        }
-        catch
-        {
-            File.Delete(temp);
-            throw;
-        }
+        AtomicFile.Replace(path, string.Join(Environment.NewLine, lines) + Environment.NewLine);
 
         return changed;
     }

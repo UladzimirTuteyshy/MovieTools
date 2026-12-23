@@ -159,7 +159,7 @@ namespace MovieTools.App
             btnUndo.TextImageRelation = TextImageRelation.ImageBeforeText;
             toolTipHints.SetToolTip(btnUndo, "Undo the last fix");
             btnUndo.UseVisualStyleBackColor = true;
-            btnUndo.Click += BtnFixUndo_Click;
+            btnUndo.Click += BtnUndo_Click;
             // 
             // btnApply
             // 
@@ -178,7 +178,7 @@ namespace MovieTools.App
             btnApply.TextImageRelation = TextImageRelation.ImageBeforeText;
             toolTipHints.SetToolTip(btnApply, "Apply the ticked renames");
             btnApply.UseVisualStyleBackColor = true;
-            btnApply.Click += BtnFixApply_Click;
+            btnApply.Click += BtnApply_Click;
             // 
             // RepairPage
             // 

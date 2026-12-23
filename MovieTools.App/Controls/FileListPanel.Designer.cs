@@ -46,18 +46,18 @@ namespace MovieTools.App
             panelStatus.SuspendLayout();
             SuspendLayout();
             // 
-            // fieldFilter
+            // fieldSearch
             // 
             fieldSearch.BorderStyle = BorderStyle.FixedSingle;
             fieldSearch.Dock = DockStyle.Top;
             fieldSearch.Location = new Point(0, 0);
-            fieldSearch.Name = "fieldFilter";
+            fieldSearch.Name = "fieldSearch";
             fieldSearch.PlaceholderText = "Search";
             fieldSearch.Size = new Size(470, 29);
             fieldSearch.TabIndex = 0;
             fieldSearch.TabStop = false;
-            fieldSearch.TextChanged += FieldFilter_TextChanged;
-            fieldSearch.KeyDown += FieldFilter_KeyDown;
+            fieldSearch.TextChanged += FieldSearch_TextChanged;
+            fieldSearch.KeyDown += FieldSearch_KeyDown;
             // 
             // tableFiles
             // 

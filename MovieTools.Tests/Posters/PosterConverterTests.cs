@@ -18,12 +18,18 @@ public class PosterConverterTests : TempDirTests
         bitmap.Save(PathOf(name), format);
     }
 
+    private int RunConverter()
+    {
+        var converter = new PosterConverter(Dir);
+        return converter.Run(converter.Scan());
+    }
+
     [Test]
     public void Run_PngBecomesJpgAndOriginalIsRemoved()
     {
         MakeImage("a.png", ImageFormat.Png, Color.Red);
 
-        int converted = new PosterConverter(Dir).Run();
+        int converted = RunConverter();
 
         using var image = Image.FromFile(PathOf("a.jpg"));
         using var scope = Assert.EnterMultipleScope();
@@ -42,7 +48,7 @@ public class PosterConverterTests : TempDirTests
         MakeImage("a.jpeg", ImageFormat.Jpeg, Color.Red);
         byte[] before = File.ReadAllBytes(PathOf("a.jpeg"));
 
-        new PosterConverter(Dir).Run();
+        RunConverter();
 
         using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
@@ -57,7 +63,7 @@ public class PosterConverterTests : TempDirTests
     {
         MakeImage("a.png", ImageFormat.Png, Color.Transparent);
 
-        new PosterConverter(Dir).Run();
+        RunConverter();
 
         using var image = new Bitmap(PathOf("a.jpg"));
         Assert.That(image.GetPixel(0, 0).R, Is.GreaterThan(240));

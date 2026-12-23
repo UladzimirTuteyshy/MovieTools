@@ -100,4 +100,13 @@ public class IdFixJournalTests : TempDirTests
 
         Assert.That(File.Exists(PathOf("last_fix.json")), Is.False);
     }
+
+    [Test]
+    public void HasEntries_LockedFile_IsFalse()
+    {
+        Journal.Save([Change("a")]);
+        using var hold = new FileStream(PathOf("last_fix.json"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Assert.That(Journal.HasEntries, Is.False);
+    }
 }

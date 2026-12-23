@@ -1,35 +1,41 @@
 using MovieTools.App.Helpers;
 
-namespace MovieTools.App
+namespace MovieTools.App;
+
+internal static class Program
 {
-    internal static class Program
+    [STAThread]
+    private static void Main()
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
+        ApplicationConfiguration.Initialize();
+
+        using var instance = new Mutex(true, @"Local\MovieTools.App", out bool isFirst);
+        if (!isFirst)
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-
-            using var instance = new Mutex(true, @"Local\MovieTools.App", out bool isFirst);
-            if (!isFirst)
-            {
-                MessageBox.Show("MovieTools is already running.", "MovieTools",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.ThreadException += (_, e) =>
-                MessageBox.Show($"Unexpected error: {e.Exception.Message}", "MovieTools",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-            Application.AddMessageFilter(new ClickAwayFilter());
-
-            Application.Run(new FormMovieTools());
+            MessageBox.Show("MovieTools is already running.", "MovieTools",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
+
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) =>
+            MessageBox.Show($"Unexpected error: {e.Exception.Message}", "MovieTools",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+        Application.AddMessageFilter(new ClickAwayFilter());
+
+        FormMovieTools form;
+        try
+        {
+            form = new FormMovieTools();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show($"MovieTools could not start: {ex.Message}", "MovieTools",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        Application.Run(form);
     }
 }

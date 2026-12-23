@@ -17,8 +17,6 @@ public class MovieRepository(string xlsxPath)
         return [.. ReadTable(workbook, FilmsTable, "f"), .. ReadTable(workbook, SeriesTable, "s")];
     }
 
-    public List<string> GetAllIds() => [.. GetEntries().Select(e => e.Id)];
-
     private static List<MovieEntry> ReadTable(XLWorkbook workbook, string tableName, string kind)
     {
         var table = workbook.Worksheets
