@@ -1,4 +1,23 @@
-﻿namespace MovieTools.Core.Posters;
+﻿using MovieTools.Core.Files;
+
+namespace MovieTools.Core.Posters;
+
+public record NormalizeStatus(SizeScan Size, List<FileRename> Renames)
+{
+    public int ToConvert { get; init; }
+    public int NameTaken { get; init; }
+    public int UnreadableToConvert { get; init; }
+
+    public int ToResize => Size.Mismatched.Count;
+    public int ToRenumber => Renames.Count;
+    public int Unreadable => Size.Unreadable.Count + UnreadableToConvert;
+    public bool NeedsFix => ToResize > 0 || ToRenumber > 0 || ToConvert > 0;
+}
+
+public record NormalizeResult(List<string> ResizedLines, List<FileRename> Renames)
+{
+    public int Converted { get; init; }
+}
 
 public class PosterNormalizer(string folder, PosterSizeCache? cache = null)
 {

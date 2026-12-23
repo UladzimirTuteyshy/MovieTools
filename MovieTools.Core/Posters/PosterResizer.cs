@@ -4,6 +4,14 @@ using System.Drawing.Imaging;
 
 namespace MovieTools.Core.Posters;
 
+public record ResizeCandidate(string FileName, int Width, int Height)
+{
+    public string Describe(PosterSize target) =>
+        $"{FileName}: {Width}×{Height} → {target.Width}×{target.Height}";
+}
+
+public record SizeScan(List<ResizeCandidate> Mismatched, List<string> Unreadable);
+
 public class PosterResizer(string folder, PosterSizeCache? cache = null)
 {
     public SizeScan Scan(PosterSize target)
