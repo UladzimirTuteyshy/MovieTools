@@ -4,7 +4,6 @@ namespace MovieTools.Tests.Playlists;
 
 public class TrackListTests
 {
-    private static List<T> Items<T>(params ReadOnlySpan<T> items) => [.. items];
 
     private static TrackList Make(params ReadOnlySpan<string> tracks) => new([.. tracks]);
 
@@ -13,10 +12,9 @@ public class TrackListTests
     {
         var list = new TrackList(["a.mp3", "A.mp3", "  ", "b.mp3"]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "b.mp3")));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "b.mp3"]));
             Assert.That(list.IsDirty, Is.False);
         }
     }
@@ -28,12 +26,11 @@ public class TrackListTests
 
         var result = list.Add(["b.mp3", "c.mp3"]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Added, Is.EqualTo(2));
             Assert.That(result.Duplicates, Is.Empty);
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "b.mp3", "c.mp3")));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "b.mp3", "c.mp3"]));
             Assert.That(list.IsDirty, Is.True);
         }
     }
@@ -45,12 +42,11 @@ public class TrackListTests
 
         var result = list.Add(["A.MP3", "b.mp3", "B.mp3", " "]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Added, Is.EqualTo(1));
-            Assert.That(result.Duplicates, Is.EqualTo(Items("A.MP3")));
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "b.mp3")));
+            Assert.That(result.Duplicates, Is.EqualTo(["A.MP3"]));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "b.mp3"]));
         }
     }
 
@@ -72,7 +68,7 @@ public class TrackListTests
 
         list.Remove([3, 1, 1, 9, -1]);
 
-        Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "c.mp3")));
+        Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "c.mp3"]));
     }
 
     [Test]
@@ -82,11 +78,10 @@ public class TrackListTests
 
         var moved = list.MoveUp([2]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "c.mp3", "b.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(1)));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "c.mp3", "b.mp3"]));
+            Assert.That(moved, Is.EqualTo([1]));
             Assert.That(list.IsDirty, Is.True);
         }
     }
@@ -98,11 +93,10 @@ public class TrackListTests
 
         var moved = list.MoveUp([1, 3]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("b.mp3", "a.mp3", "d.mp3", "c.mp3", "e.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(0, 2)));
+            Assert.That(list.Tracks, Is.EqualTo(["b.mp3", "a.mp3", "d.mp3", "c.mp3", "e.mp3"]));
+            Assert.That(moved, Is.EqualTo([0, 2]));
         }
     }
 
@@ -113,11 +107,10 @@ public class TrackListTests
 
         var moved = list.MoveUp([2, 3]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "c.mp3", "d.mp3", "b.mp3", "e.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(1, 2)));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "c.mp3", "d.mp3", "b.mp3", "e.mp3"]));
+            Assert.That(moved, Is.EqualTo([1, 2]));
         }
     }
 
@@ -128,11 +121,10 @@ public class TrackListTests
 
         var moved = list.MoveUp([0, 1]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "b.mp3", "c.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(0, 1)));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "b.mp3", "c.mp3"]));
+            Assert.That(moved, Is.EqualTo([0, 1]));
             Assert.That(list.IsDirty, Is.False);
         }
     }
@@ -144,11 +136,10 @@ public class TrackListTests
 
         var moved = list.MoveDown([0, 2]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("b.mp3", "a.mp3", "d.mp3", "c.mp3", "e.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(1, 3)));
+            Assert.That(list.Tracks, Is.EqualTo(["b.mp3", "a.mp3", "d.mp3", "c.mp3", "e.mp3"]));
+            Assert.That(moved, Is.EqualTo([1, 3]));
         }
     }
 
@@ -159,11 +150,10 @@ public class TrackListTests
 
         var moved = list.MoveDown([1, 2]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "d.mp3", "b.mp3", "c.mp3", "e.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(2, 3)));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "d.mp3", "b.mp3", "c.mp3", "e.mp3"]));
+            Assert.That(moved, Is.EqualTo([2, 3]));
         }
     }
 
@@ -174,11 +164,10 @@ public class TrackListTests
 
         var moved = list.MoveDown([1, 2]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(list.Tracks, Is.EqualTo(Items("a.mp3", "b.mp3", "c.mp3")));
-            Assert.That(moved, Is.EqualTo(Items(1, 2)));
+            Assert.That(list.Tracks, Is.EqualTo(["a.mp3", "b.mp3", "c.mp3"]));
+            Assert.That(moved, Is.EqualTo([1, 2]));
             Assert.That(list.IsDirty, Is.False);
         }
     }

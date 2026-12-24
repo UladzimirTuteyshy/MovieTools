@@ -12,14 +12,19 @@ public class CollectionSourcesTests
         {
             PostersFolder = @"D:\P",
             QuotesFolder = @"D:\Q",
-            PlaylistsFolder = @"D:\S"
+            PlaylistsFolder = @"D:\Pl"
         };
 
         Assert.That(CollectionSources.From(settings), Is.EqualTo(
         [
             new CollectionSource("Posters", @"D:\P", CollectionNaming.Posters),
             new CollectionSource("Quotes", @"D:\Q", CollectionNaming.Quotes),
-            new CollectionSource("Playlists", @"D:\S", CollectionNaming.Playlists),
+            new CollectionSource("Playlists", @"D:\Pl", CollectionNaming.Playlists),
         ]));
     }
+
+    [Test]
+    public void PathOf_JoinsFolderIdAndExtension() =>
+    Assert.That(new CollectionSource("Quotes", "folder", CollectionNaming.Quotes).PathOf("f_A_2000"),
+        Is.EqualTo(Path.Combine("folder", "f_A_2000.md")));
 }

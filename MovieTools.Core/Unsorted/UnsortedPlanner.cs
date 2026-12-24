@@ -1,4 +1,5 @@
 ﻿using MovieTools.Core.Collections;
+using MovieTools.Core.Files;
 
 namespace MovieTools.Core.Unsorted;
 
@@ -84,7 +85,7 @@ public static class UnsortedPlanner
         List<UnsortedDraft> drafts, CollectionState state, CollectionSource source, List<CollectionMove> moves)
     {
         var vacated = moves
-            .Where(move => move.Source == source && UnsortedService.IsInFolder(source.Folder, move.Move.From))
+            .Where(move => move.Source == source && FolderPath.Contains(source.Folder, move.Move.From))
             .Select(move => Path.GetFileName(move.Move.From))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 

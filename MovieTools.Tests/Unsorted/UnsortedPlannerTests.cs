@@ -7,7 +7,7 @@ namespace MovieTools.Tests.Unsorted;
 public class UnsortedPlannerTests
 {
     private static readonly CollectionSource Quotes = new("Quotes", @"D:\Q", CollectionNaming.Quotes);
-    private static readonly CollectionSource Playlists = new("Playlists", @"D:\S", CollectionNaming.Playlists);
+    private static readonly CollectionSource Playlists = new("Playlists", @"D:\Pl", CollectionNaming.Playlists);
     private static readonly CollectionSource Posters = new("Posters", @"D:\P", CollectionNaming.Posters);
 
     private static string IdOf(string fileName) => Path.GetFileNameWithoutExtension(fileName)!;
@@ -359,5 +359,35 @@ public class UnsortedPlannerTests
         var plan = Run(Posters, state, Req(Posters, @"D:\P\0002-old.jpg", "f_A", 1));
 
         Assert.That(plan.Items[0].Problem, Is.EqualTo("This poster already has a number."));
+    }
+
+    [Test]
+    public void Poster_NumberedFileFromAnotherFolder_GetsTheNextFreeNumber()
+    {
+        var state = PosterState(Known, [new(1, "f_A.jpg"), new(2, "f_B.jpg")]);
+
+        var plan = Run(Posters, state, Req(Posters, @"D:\Downloads\0002-whatever.jpg", "f_C"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(plan.IsValid, Is.True);
+            Assert.That(plan.Items[0].NewName, Is.EqualTo("0003-f_C.jpg"));
+            Assert.That(plan.Items[0].PosterNumber, Is.EqualTo(3));
+        }
+    }
+
+    [Test]
+    public void Poster_NumberedFileInTheFolder_KeepsItsNumber()
+    {
+        var state = PosterState(Known, [new(1, "f_A.jpg"), new(2, "wrong.jpg")]);
+
+        var plan = Run(Posters, state, Req(Posters, @"D:\P\0002-wrong.jpg", "f_B"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(plan.IsValid, Is.True);
+            Assert.That(plan.Items[0].NewName, Is.EqualTo("0002-f_B.jpg"));
+            Assert.That(plan.Items[0].PosterNumber, Is.EqualTo(2));
+        }
     }
 }

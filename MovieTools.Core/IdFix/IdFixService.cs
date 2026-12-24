@@ -115,7 +115,7 @@ public static class IdFixService
 
         try
         {
-            names = [.. Directory.EnumerateFiles(folder).Select(path => Path.GetFileName(path)!)];
+            names = FolderPath.ListFileNames(folder);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

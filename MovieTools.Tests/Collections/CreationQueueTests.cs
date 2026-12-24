@@ -4,7 +4,6 @@ namespace MovieTools.Tests.Collections;
 
 public class CreationQueueTests
 {
-    private static List<string> Ids(params ReadOnlySpan<string> ids) => [.. ids];
 
     private static CreationQueue Create(params ReadOnlySpan<string> missing)
     {
@@ -20,12 +19,11 @@ public class CreationQueueTests
 
         bool added = queue.Add("f_A_2000");
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(added, Is.True);
-            Assert.That(queue.Queued, Is.EqualTo(Ids("f_A_2000")));
-            Assert.That(queue.Available, Is.EqualTo(Ids("f_B_2001")));
+            Assert.That(queue.Queued, Is.EqualTo(["f_A_2000"]));
+            Assert.That(queue.GetAvailable(), Is.EqualTo(["f_B_2001"]));
         }
     }
 
@@ -34,7 +32,6 @@ public class CreationQueueTests
     {
         var queue = Create("f_A_2000");
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(queue.Add("f_X_1999"), Is.False);
@@ -48,7 +45,6 @@ public class CreationQueueTests
         var queue = Create("f_A_2000");
         queue.Add("f_A_2000");
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(queue.Add("F_a_2000"), Is.False);
@@ -64,11 +60,10 @@ public class CreationQueueTests
 
         queue.AddAll();
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(queue.Queued, Is.EqualTo(Ids("f_B_2001", "f_A_2000", "s_C_2002")));
-            Assert.That(queue.Available, Is.Empty);
+            Assert.That(queue.Queued, Is.EqualTo(["f_B_2001", "f_A_2000", "s_C_2002"]));
+            Assert.That(queue.GetAvailable(), Is.Empty);
         }
     }
 
@@ -80,11 +75,10 @@ public class CreationQueueTests
 
         queue.Remove(["f_A_2000"]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(queue.Queued, Is.EqualTo(Ids("f_B_2001")));
-            Assert.That(queue.Available, Is.EqualTo(Ids("f_A_2000")));
+            Assert.That(queue.Queued, Is.EqualTo(["f_B_2001"]));
+            Assert.That(queue.GetAvailable(), Is.EqualTo(["f_A_2000"]));
         }
     }
 
@@ -96,11 +90,10 @@ public class CreationQueueTests
 
         queue.Update(["f_B_2001", "f_C_2002"]);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(queue.Queued, Is.EqualTo(Ids("f_B_2001")));
-            Assert.That(queue.Available, Is.EqualTo(Ids("f_C_2002")));
+            Assert.That(queue.Queued, Is.EqualTo(["f_B_2001"]));
+            Assert.That(queue.GetAvailable(), Is.EqualTo(["f_C_2002"]));
         }
     }
 
@@ -112,11 +105,10 @@ public class CreationQueueTests
 
         queue.Clear();
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(queue.Queued, Is.Empty);
-            Assert.That(queue.Available, Is.EqualTo(Ids("f_A_2000")));
+            Assert.That(queue.GetAvailable(), Is.EqualTo(["f_A_2000"]));
         }
     }
 }

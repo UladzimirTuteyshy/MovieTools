@@ -7,22 +7,10 @@ public class IdFixUndoTests : TempDirTests
 {
     private IdFixJournal Journal => new(PathOf("last_fix.json"));
 
-    private string Make(string folder, params string[] names)
-    {
-        string path = PathOf(folder);
-        Directory.CreateDirectory(path);
-        foreach (var name in names)
-            File.WriteAllBytes(Path.Combine(path, name), []);
-        return path;
-    }
-
-    private static string[] Names(string folder) =>
-        [.. Directory.GetFiles(folder).Select(path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
-
     [Test]
     public void Apply_RecordsDoneChangesInJournal()
     {
-        string quotes = Make("Quotes", "a.md");
+        string quotes = MakeFolder("Quotes", "a.md");
         IdFixChange[] changes = [new("Quotes", quotes, "a.md", "b.md")];
 
         var outcome = IdFixService.Apply(changes, Journal);
@@ -37,7 +25,7 @@ public class IdFixUndoTests : TempDirTests
     [Test]
     public void Apply_NothingRenamed_KeepsPreviousJournal()
     {
-        string quotes = Make("Quotes", "a.md", "c.md");
+        string quotes = MakeFolder("Quotes", "a.md", "c.md");
         IdFixChange first = new("Quotes", quotes, "a.md", "b.md");
         IdFixService.Apply([first], Journal);
 
@@ -53,7 +41,7 @@ public class IdFixUndoTests : TempDirTests
     [Test]
     public void Apply_NewBatch_ReplacesPreviousJournal()
     {
-        string quotes = Make("Quotes", "a.md", "c.md");
+        string quotes = MakeFolder("Quotes", "a.md", "c.md");
         IdFixService.Apply([new IdFixChange("Quotes", quotes, "a.md", "b.md")], Journal);
         IdFixChange second = new("Quotes", quotes, "c.md", "d.md");
 
@@ -65,7 +53,7 @@ public class IdFixUndoTests : TempDirTests
     [Test]
     public void Apply_JournalCannotBeSaved_StillRenamesAndReportsError()
     {
-        string quotes = Make("Quotes", "a.md");
+        string quotes = MakeFolder("Quotes", "a.md");
         File.WriteAllBytes(PathOf("blocker"), []);
         var journal = new IdFixJournal(Path.Combine(PathOf("blocker"), "last_fix.json"));
 
@@ -76,15 +64,15 @@ public class IdFixUndoTests : TempDirTests
             Assert.That(outcome.Renamed, Is.EqualTo(1));
             Assert.That(outcome.Errors, Has.Count.EqualTo(1));
             Assert.That(outcome.Errors[0], Does.Contain("undo history"));
-            Assert.That(Names(quotes), Is.EqualTo(["b.md"]));
+            Assert.That(FileNames(quotes), Is.EqualTo(["b.md"]));
         }
     }
 
     [Test]
     public void Undo_RestoresOldNamesAndClearsJournal()
     {
-        string posters = Make("Posters", "0001-a.jpg");
-        string quotes = Make("Quotes", "q.md");
+        string posters = MakeFolder("Posters", "0001-a.jpg");
+        string quotes = MakeFolder("Quotes", "q.md");
         IdFixService.Apply(
         [
             new IdFixChange("Posters", posters, "0001-a.jpg", "0001-b.jpg"),
@@ -97,8 +85,8 @@ public class IdFixUndoTests : TempDirTests
         {
             Assert.That(outcome.Renamed, Is.EqualTo(2));
             Assert.That(outcome.Errors, Is.Empty);
-            Assert.That(Names(posters), Is.EqualTo(["0001-a.jpg"]));
-            Assert.That(Names(quotes), Is.EqualTo(["q.md"]));
+            Assert.That(FileNames(posters), Is.EqualTo(["0001-a.jpg"]));
+            Assert.That(FileNames(quotes), Is.EqualTo(["q.md"]));
             Assert.That(Journal.HasEntries, Is.False);
         }
     }
@@ -106,7 +94,7 @@ public class IdFixUndoTests : TempDirTests
     [Test]
     public void Undo_FileChangedSince_ReportsErrorAndKeepsEntry()
     {
-        string quotes = Make("Quotes", "a.md");
+        string quotes = MakeFolder("Quotes", "a.md");
         IdFixChange change = new("Quotes", quotes, "a.md", "b.md");
         IdFixService.Apply([change], Journal);
         File.Delete(Path.Combine(quotes, "b.md"));
@@ -124,8 +112,8 @@ public class IdFixUndoTests : TempDirTests
     [Test]
     public void Undo_PartialSuccess_KeepsOnlyFailedEntries()
     {
-        string posters = Make("Posters", "0001-a.jpg");
-        string quotes = Make("Quotes", "q.md");
+        string posters = MakeFolder("Posters", "0001-a.jpg");
+        string quotes = MakeFolder("Quotes", "q.md");
         IdFixChange poster = new("Posters", posters, "0001-a.jpg", "0001-b.jpg");
         IdFixChange quote = new("Quotes", quotes, "q.md", "r.md");
         IdFixService.Apply([poster, quote], Journal);
@@ -137,7 +125,7 @@ public class IdFixUndoTests : TempDirTests
         {
             Assert.That(outcome.Renamed, Is.EqualTo(1));
             Assert.That(outcome.Errors, Has.Count.EqualTo(1));
-            Assert.That(Names(posters), Is.EqualTo(["0001-a.jpg"]));
+            Assert.That(FileNames(posters), Is.EqualTo(["0001-a.jpg"]));
             Assert.That(Journal.Load(), Is.EqualTo([quote]));
         }
     }

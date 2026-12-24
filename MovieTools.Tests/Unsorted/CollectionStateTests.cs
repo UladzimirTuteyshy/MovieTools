@@ -14,15 +14,15 @@ public class CollectionStateTests
 
     [Test]
     public void AvailableIds_AreKnownIdsWithoutFile_Sorted() =>
-        Assert.That(State(["f_B", "f_a", "f_C"], ["F_C"]).AvailableIds, Is.EqualTo(["f_a", "f_B"]));
+        Assert.That(State(["f_B", "f_a", "f_C"], ["F_C"]).GetAvailableIds(), Is.EqualTo(["f_a", "f_B"]));
 
     [Test]
     public void NextNumber_IsMaxPlusOne() =>
-        Assert.That(State([], [], new PosterFile(2, "a.jpg"), new PosterFile(5, "b.jpg")).NextNumber, Is.EqualTo(6));
+        Assert.That(State([], [], new PosterFile(2, "a.jpg"), new PosterFile(5, "b.jpg")).GetNextNumber(), Is.EqualTo(6));
 
     [Test]
     public void NextNumber_EmptyFolderStartsAtOne() =>
-        Assert.That(State([], []).NextNumber, Is.EqualTo(1));
+        Assert.That(State([], []).GetNextNumber(), Is.EqualTo(1));
 
     [Test]
     public void HasDuplicateNumbers_DetectsRepeats()

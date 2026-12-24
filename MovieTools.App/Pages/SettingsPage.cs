@@ -1,4 +1,5 @@
 ﻿using MovieTools.App.Helpers;
+using MovieTools.Core.Files;
 using MovieTools.Core.Playlists;
 using MovieTools.Core.Settings;
 using System.ComponentModel;
@@ -67,7 +68,7 @@ public partial class SettingsPage : UserControl
     private async Task ChangeMusicFolderAsync(string newFolder)
     {
         string oldFolder = _settings.MusicFolder;
-        if (oldFolder.Length == 0 || SameFolder(oldFolder, newFolder))
+        if (oldFolder.Length == 0 || FolderPath.Same(oldFolder, newFolder))
         {
             _settings.MusicFolder = newFolder;
             return;
@@ -152,12 +153,6 @@ public partial class SettingsPage : UserControl
             + $"{Environment.NewLine}{Environment.NewLine}{failed}",
             "Music folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
-
-    private static bool SameFolder(string first, string second) =>
-        string.Equals(
-            Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)),
-            Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)),
-            StringComparison.OrdinalIgnoreCase);
 
     private void SetBusy(bool busy)
     {

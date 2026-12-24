@@ -5,7 +5,6 @@ namespace MovieTools.Tests.Playlists;
 
 public class PlaylistRelinkerTests : TempDirTests
 {
-    private static List<string> Items(params ReadOnlySpan<string> items) => [.. items];
 
     private string Write(string name, params ReadOnlySpan<string> lines)
     {
@@ -38,10 +37,9 @@ public class PlaylistRelinkerTests : TempDirTests
 
         var scan = PlaylistRelinker.Scan(Dir, @"D:\Old");
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(scan.Playlists.Select(path => Path.GetFileName(path)), Is.EqualTo(Items("a.m3u8", "c.m3u8")));
+            Assert.That(scan.Playlists.Select(path => Path.GetFileName(path)), Is.EqualTo(["a.m3u8", "c.m3u8"]));
             Assert.That(scan.Tracks, Is.EqualTo(3));
             Assert.That(scan.Errors, Is.Empty);
         }
@@ -55,15 +53,14 @@ public class PlaylistRelinkerTests : TempDirTests
 
         var result = PlaylistRelinker.Apply(scan, @"D:\Old", @"E:\New");
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(File.ReadAllLines(path),
-                    Is.EqualTo(Items("#EXTM3U", "#EXTINF:1,Song", @"E:\New\1.mp3", @"C:\Other\2.mp3", "")));
+                    Is.EqualTo(["#EXTM3U", "#EXTINF:1,Song", @"E:\New\1.mp3", @"C:\Other\2.mp3", ""]));
             Assert.That(result.Playlists, Is.EqualTo(1));
             Assert.That(result.Tracks, Is.EqualTo(1));
             Assert.That(result.Errors, Is.Empty);
-            Assert.That(FileNames(), Is.EqualTo(Items("a.m3u8")));
+            Assert.That(FileNames(), Is.EqualTo(["a.m3u8"]));
         }
     }
 
@@ -77,12 +74,11 @@ public class PlaylistRelinkerTests : TempDirTests
 
         var result = PlaylistRelinker.Apply(scan, @"D:\Old", @"E:\New");
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Playlists, Is.EqualTo(1));
             Assert.That(result.Errors, Has.Count.EqualTo(1));
-            Assert.That(File.ReadAllLines(free), Is.EqualTo(Items("#EXTM3U", @"E:\New\2.mp3")));
+            Assert.That(File.ReadAllLines(free), Is.EqualTo(["#EXTM3U", @"E:\New\2.mp3"]));
         }
     }
 

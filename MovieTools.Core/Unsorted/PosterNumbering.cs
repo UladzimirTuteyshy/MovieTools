@@ -35,7 +35,7 @@ internal static class PosterNumbering
             moves.Add(keeper.MoveTo(source));
         }
 
-        int next = state.NextNumber;
+        int next = state.GetNextNumber();
         foreach (var draft in fresh)
         {
             draft.PosterNumber = next;
@@ -108,7 +108,7 @@ internal static class PosterNumbering
         if (state.HasDuplicateTails)
             return "Two posters in the folder have the same id: fix that first.";
 
-        var assigned = all.Where(draft => UnsortedService.IsInFolder(source.Folder, draft.Request.FullPath))
+        var assigned = all.Where(draft => FolderPath.Contains(source.Folder, draft.Request.FullPath))
             .Select(draft => draft.Request.FileName)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -138,7 +138,7 @@ internal static class PosterNumbering
     // A poster keeps its number only while it already lies in the poster folder. A numbered file brought from
     // another folder is treated like a new one: its old number would clash with the numbers in this folder.
     private static bool IsKeeper(UnsortedDraft draft, CollectionSource source) =>
-        draft.Parsed!.Prefix.Length > 0 && UnsortedService.IsInFolder(source.Folder, draft.Request.FullPath);
+        draft.Parsed!.Prefix.Length > 0 && FolderPath.Contains(source.Folder, draft.Request.FullPath);
 
     private static bool IsFileOf(UnsortedDraft keeper, PosterFile poster) =>
         string.Equals(keeper.Parsed!.Name, poster.FileName, StringComparison.OrdinalIgnoreCase);

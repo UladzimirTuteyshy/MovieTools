@@ -5,19 +5,8 @@ using System.Drawing.Imaging;
 
 namespace MovieTools.Tests.Posters;
 
-public class PosterConverterTests : TempDirTests
+public class PosterConverterTests : ImageTempDirTests
 {
-    private static List<string> Names(params ReadOnlySpan<string> names) => [.. names];
-
-    private void MakeImage(string name, ImageFormat format, Color color)
-    {
-        using var bitmap = new Bitmap(20, 30);
-        using (var graphics = Graphics.FromImage(bitmap))
-            graphics.Clear(color);
-
-        bitmap.Save(PathOf(name), format);
-    }
-
     private int RunConverter()
     {
         var converter = new PosterConverter(Dir);
@@ -32,11 +21,10 @@ public class PosterConverterTests : TempDirTests
         int converted = RunConverter();
 
         using var image = Image.FromFile(PathOf("a.jpg"));
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(converted, Is.EqualTo(1));
-            Assert.That(FileNames(), Is.EqualTo(Names("a.jpg")));
+            Assert.That(FileNames(), Is.EqualTo(["a.jpg"]));
             Assert.That(image.RawFormat.Guid, Is.EqualTo(ImageFormat.Jpeg.Guid));
             Assert.That((image.Width, image.Height), Is.EqualTo((20, 30)));
         }
@@ -50,10 +38,9 @@ public class PosterConverterTests : TempDirTests
 
         RunConverter();
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(FileNames(), Is.EqualTo(Names("a.jpg")));
+            Assert.That(FileNames(), Is.EqualTo(["a.jpg"]));
             Assert.That(File.ReadAllBytes(PathOf("a.jpg")), Is.EqualTo(before));
         }
     }
@@ -79,12 +66,11 @@ public class PosterConverterTests : TempDirTests
         var scan = converter.Scan();
         int converted = converter.Run(scan);
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(scan.NameTaken, Is.EqualTo(Names("a.png")));
+            Assert.That(scan.NameTaken, Is.EqualTo(["a.png"]));
             Assert.That(converted, Is.Zero);
-            Assert.That(FileNames(), Is.EqualTo(Names("a.jpg", "a.png")));
+            Assert.That(FileNames(), Is.EqualTo(["a.jpg", "a.png"]));
         }
     }
 
@@ -96,11 +82,10 @@ public class PosterConverterTests : TempDirTests
 
         var scan = new PosterConverter(Dir).Scan();
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(scan.Files, Is.EqualTo(Names("a.bmp")));
-            Assert.That(scan.NameTaken, Is.EqualTo(Names("a.png")));
+            Assert.That(scan.Files, Is.EqualTo(["a.bmp"]));
+            Assert.That(scan.NameTaken, Is.EqualTo(["a.png"]));
         }
     }
 
@@ -113,7 +98,6 @@ public class PosterConverterTests : TempDirTests
 
         var scan = new PosterConverter(Dir).Scan();
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(scan.Files, Is.Empty);
@@ -129,10 +113,9 @@ public class PosterConverterTests : TempDirTests
 
         var scan = new PosterConverter(Dir).Scan();
 
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(scan.Unreadable, Is.EqualTo(Names("broken.png")));
+            Assert.That(scan.Unreadable, Is.EqualTo(["broken.png"]));
             Assert.That(scan.Files, Is.Empty);
         }
     }
@@ -148,6 +131,6 @@ public class PosterConverterTests : TempDirTests
 
         Assert.Throws<IOException>(() => converter.Run(scan));
 
-        Assert.That(FileNames(), Is.EqualTo(Names("a.png", "b.png")));
+        Assert.That(FileNames(), Is.EqualTo(["a.png", "b.png"]));
     }
 }

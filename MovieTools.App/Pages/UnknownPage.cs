@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using MovieTools.App.Helpers;
 using MovieTools.Core.Collections;
+using MovieTools.Core.Files;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
 using MovieTools.Core.Unsorted;
@@ -238,7 +239,7 @@ public partial class UnknownPage : UserControl
     {
         _report = report;
         _sources = sources.ToDictionary(source => source.Name);
-        _available = report.States.ToDictionary(pair => pair.Key, pair => pair.Value.AvailableIds);
+        _available = report.States.ToDictionary(pair => pair.Key, pair => pair.Value.GetAvailableIds());
 
         _filling = true;
         try
@@ -316,7 +317,7 @@ public partial class UnknownPage : UserControl
             path.EndsWith(candidate.Naming.Extension, StringComparison.OrdinalIgnoreCase)
             && _report!.States.ContainsKey(candidate.Name));
 
-        if (source is null || UnsortedService.IsInFolder(source.Folder, path) || HasRow(path)) return false;
+        if (source is null || FolderPath.Contains(source.Folder, path) || HasRow(path)) return false;
 
         var file = new UnsortedFile(source.Name, path, null);
         _external.Add(file);

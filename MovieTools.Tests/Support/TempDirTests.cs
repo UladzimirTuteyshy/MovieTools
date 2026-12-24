@@ -1,6 +1,4 @@
-﻿using NUnit.Framework;
-
-namespace MovieTools.Tests.Support;
+﻿namespace MovieTools.Tests.Support;
 
 public abstract class TempDirTests
 {
@@ -18,8 +16,19 @@ public abstract class TempDirTests
 
     protected string PathOf(string name) => Path.Combine(Dir, name);
 
-    protected string[] FileNames() =>
-        [.. Directory.GetFiles(Dir).Select(path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
+    protected string[] FileNames() => FileNames(Dir);
+
+    protected static string[] FileNames(string folder) =>
+        [.. Directory.GetFiles(folder).Select(path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
+
+    protected string MakeFolder(string name, params string[] files)
+    {
+        string path = PathOf(name);
+        Directory.CreateDirectory(path);
+        foreach (var file in files)
+            File.WriteAllBytes(Path.Combine(path, file), []);
+        return path;
+    }
 
     protected void Touch(params string[] names)
     {

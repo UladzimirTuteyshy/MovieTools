@@ -185,7 +185,7 @@ public partial class CreationPanel : UserControl
     private void ShowState()
     {
         bool ready = _problem is null;
-        List<string> available = ready ? _queue.Available : [];
+        List<string> available = ready ? _queue.GetAvailable() : [];
         bool queued = _queue.Queued.Count > 0;
 
         Fill(comboCreateIds.Items, available);

@@ -6,23 +6,11 @@ namespace MovieTools.Tests.IdFix;
 
 public class IdFixServiceTests : TempDirTests
 {
-    private string Make(string folder, params string[] names)
-    {
-        string path = PathOf(folder);
-        Directory.CreateDirectory(path);
-        foreach (var name in names)
-            File.WriteAllBytes(Path.Combine(path, name), []);
-        return path;
-    }
-
-    private static string[] Names(string folder) =>
-        [.. Directory.GetFiles(folder).Select(path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
-
     [Test]
     public void Build_CollectsConfidentRowsAndCountsFilesWithoutMatch()
     {
-        string posters = Make("Posters", "0001-f_Елки_2010.jpg", "0002-f_B_2000.jpg");
-        string quotes = Make("Quotes", "f_Gladiater_2000.md", "cover.md", "f_B_2000.md");
+        string posters = MakeFolder("Posters", "0001-f_Елки_2010.jpg", "0002-f_B_2000.jpg");
+        string quotes = MakeFolder("Quotes", "f_Gladiater_2000.md", "cover.md", "f_B_2000.md");
 
         var report = IdFixService.Build(
             [new("Posters", posters, CollectionNaming.Posters), new("Quotes", quotes, CollectionNaming.Quotes)],
@@ -45,7 +33,7 @@ public class IdFixServiceTests : TempDirTests
     [Test]
     public void Build_AmbiguousFile_BecomesRowWithoutCheck()
     {
-        string quotes = Make("Quotes", "f_Abcf_2000.md");
+        string quotes = MakeFolder("Quotes", "f_Abcf_2000.md");
 
         var report = IdFixService.Build(
             [new("Quotes", quotes, CollectionNaming.Quotes)], ["f_Abcd_2000", "f_Abce_2000"]);
@@ -83,8 +71,8 @@ public class IdFixServiceTests : TempDirTests
     [Test]
     public void Apply_RenamesFilesInEachCollection()
     {
-        string posters = Make("Posters", "0001-a.jpg");
-        string quotes = Make("Quotes", "q.md");
+        string posters = MakeFolder("Posters", "0001-a.jpg");
+        string quotes = MakeFolder("Quotes", "q.md");
 
         var outcome = IdFixService.Apply(
         [
@@ -96,8 +84,8 @@ public class IdFixServiceTests : TempDirTests
         {
             Assert.That(outcome.Renamed, Is.EqualTo(2));
             Assert.That(outcome.Errors, Is.Empty);
-            Assert.That(Names(posters), Is.EqualTo(["0001-b.jpg"]));
-            Assert.That(Names(quotes), Is.EqualTo(["r.md"]));
+            Assert.That(FileNames(posters), Is.EqualTo(["0001-b.jpg"]));
+            Assert.That(FileNames(quotes), Is.EqualTo(["r.md"]));
         }
     }
 
@@ -116,7 +104,7 @@ public class IdFixServiceTests : TempDirTests
     [Test]
     public void Apply_SameNewNameTwice_ReportsErrorAndChangesNothing()
     {
-        string quotes = Make("Quotes", "a.md", "b.md");
+        string quotes = MakeFolder("Quotes", "a.md", "b.md");
 
         var outcome = IdFixService.Apply(
         [
@@ -129,14 +117,14 @@ public class IdFixServiceTests : TempDirTests
             Assert.That(outcome.Renamed, Is.Zero);
             Assert.That(outcome.Errors, Has.Count.EqualTo(1));
             Assert.That(outcome.Errors[0], Does.Contain("same name"));
-            Assert.That(Names(quotes), Is.EqualTo(["a.md", "b.md"]));
+            Assert.That(FileNames(quotes), Is.EqualTo(["a.md", "b.md"]));
         }
     }
 
     [Test]
     public void Apply_ExistingTarget_ReportsErrorAndChangesNothing()
     {
-        string quotes = Make("Quotes", "a.md", "b.md");
+        string quotes = MakeFolder("Quotes", "a.md", "b.md");
 
         var outcome = IdFixService.Apply([new("Quotes", quotes, "a.md", "b.md")]);
 
@@ -144,15 +132,15 @@ public class IdFixServiceTests : TempDirTests
         {
             Assert.That(outcome.Renamed, Is.Zero);
             Assert.That(outcome.Errors, Has.Count.EqualTo(1));
-            Assert.That(Names(quotes), Is.EqualTo(["a.md", "b.md"]));
+            Assert.That(FileNames(quotes), Is.EqualTo(["a.md", "b.md"]));
         }
     }
 
     [Test]
     public void Apply_FailureInOneCollection_DoesNotAffectOthers()
     {
-        string posters = Make("Posters", "0001-a.jpg");
-        string quotes = Make("Quotes", "q.md");
+        string posters = MakeFolder("Posters", "0001-a.jpg");
+        string quotes = MakeFolder("Quotes", "q.md");
         using var locked = new FileStream(
             Path.Combine(quotes, "q.md"), FileMode.Open, FileAccess.Read, FileShare.None);
 
@@ -168,8 +156,8 @@ public class IdFixServiceTests : TempDirTests
             Assert.That(outcome.Renamed, Is.EqualTo(1));
             Assert.That(outcome.Errors, Has.Count.EqualTo(1));
             Assert.That(outcome.Errors[0], Does.StartWith("Quotes:"));
-            Assert.That(Names(posters), Is.EqualTo(["0001-b.jpg"]));
-            Assert.That(Names(quotes), Is.EqualTo(["q.md"]));
+            Assert.That(FileNames(posters), Is.EqualTo(["0001-b.jpg"]));
+            Assert.That(FileNames(quotes), Is.EqualTo(["q.md"]));
         }
     }
 }

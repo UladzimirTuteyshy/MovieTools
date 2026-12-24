@@ -7,23 +7,32 @@ public class CreationQueue
 
     public IReadOnlyList<string> Queued => _queued;
 
-    public List<string> Available => [.. _missing.Where(id => !IsQueued(id))];
+    public List<string> GetAvailable()
+    {
+        var queued = _queued.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. _missing.Where(id => !queued.Contains(id))];
+    }
 
     public void Update(IEnumerable<string> missing)
     {
         _missing = [.. missing];
-        _queued.RemoveAll(id => !IsMissing(id));
+
+        var stillMissing = _missing.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _queued.RemoveAll(id => !stillMissing.Contains(id));
     }
 
     public bool Add(string id)
     {
-        if (!IsMissing(id) || IsQueued(id)) return false;
+        if (_queued.Contains(id, StringComparer.OrdinalIgnoreCase)) return false;
 
-        _queued.Add(_missing.First(m => Same(m, id)));
+        string? found = _missing.Find(missing => string.Equals(missing, id, StringComparison.OrdinalIgnoreCase));
+        if (found is null) return false;
+
+        _queued.Add(found);
         return true;
     }
 
-    public void AddAll() => _queued.AddRange(Available);
+    public void AddAll() => _queued.AddRange(GetAvailable());
 
     public void Remove(IEnumerable<string> ids)
     {
@@ -32,10 +41,4 @@ public class CreationQueue
     }
 
     public void Clear() => _queued.Clear();
-
-    private bool IsMissing(string id) => _missing.Any(m => Same(m, id));
-
-    private bool IsQueued(string id) => _queued.Any(q => Same(q, id));
-
-    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

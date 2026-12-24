@@ -75,7 +75,6 @@ public class PosterSizeCacheTests : TempDirTests
         NewCache().Commit([(kept, 100, 150)]);
 
         var reloaded = NewCache();
-        using var scope = Assert.EnterMultipleScope();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(reloaded.Find(kept), Is.EqualTo((100, 150)));

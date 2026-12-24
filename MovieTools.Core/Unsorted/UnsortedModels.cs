@@ -33,10 +33,10 @@ public record CollectionState(
     List<PosterFile> NumberedPosters,
     List<string> UnnumberedPosters)
 {
-    public List<string> AvailableIds =>
-        [.. KnownIds.Where(id => !UsedIds.Contains(id)).Order(StringComparer.OrdinalIgnoreCase)];
+    public List<string> GetAvailableIds() =>
+    [.. KnownIds.Where(id => !UsedIds.Contains(id)).Order(StringComparer.OrdinalIgnoreCase)];
 
-    public int NextNumber => NumberedPosters.Select(poster => poster.Number).DefaultIfEmpty(0).Max() + 1;
+    public int GetNextNumber() => NumberedPosters.Select(poster => poster.Number).DefaultIfEmpty(0).Max() + 1;
 
     public bool HasDuplicateNumbers =>
         NumberedPosters.GroupBy(poster => poster.Number).Any(group => group.Count() > 1);

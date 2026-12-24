@@ -1,4 +1,6 @@
 ﻿using MovieTools.Core.Posters;
+using System.Drawing;
+using System.Drawing.Imaging;
 using MovieTools.Tests.Support;
 
 namespace MovieTools.Tests.Posters;
@@ -92,6 +94,28 @@ public class PosterNormalizerTests : ImageTempDirTests
         {
             Assert.That(FileNames(), Is.EqualTo(["0001-a.jpg", "0003-b.jpg", "cover.jpg"]));
             Assert.That(SizeOf("0003-b.jpg"), Is.EqualTo((100, 150)));
+        }
+    }
+
+    [Test]
+    public void Run_ConvertsOtherFormatsThenResizesAndNumbers()
+    {
+        MakeImage("a.png", ImageFormat.Png, Color.Red, 50, 60);
+        MakeImage("0002-b.png", ImageFormat.Png, Color.Red);
+        MakeJpg("0002-b.jpg", 100, 150);
+        File.WriteAllText(PathOf("broken.bmp"), "not an image");
+
+        var status = Normalizer.Inspect(Target);
+        var result = Normalizer.Run(Target);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status.ToConvert, Is.EqualTo(1));
+            Assert.That(status.NameTaken, Is.EqualTo(1));
+            Assert.That(status.UnreadableToConvert, Is.EqualTo(1));
+            Assert.That(result.Converted, Is.EqualTo(1));
+            Assert.That(FileNames(), Is.EqualTo(["0001-b.jpg", "0002-a.jpg", "0002-b.png", "broken.bmp"]));
+            Assert.That(SizeOf("0002-a.jpg"), Is.EqualTo((100, 150)));
         }
     }
 }

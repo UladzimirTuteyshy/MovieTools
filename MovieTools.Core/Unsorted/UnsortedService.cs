@@ -59,7 +59,7 @@ public static class UnsortedService
         {
             try
             {
-                states[source.Name] = BuildState(source.Naming, ListNames(source.Folder), ids);
+                states[source.Name] = BuildState(source.Naming, FolderPath.ListFileNames(source.Folder), ids);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
@@ -88,16 +88,6 @@ public static class UnsortedService
         }
     }
 
-    public static bool IsInFolder(string folder, string path)
-    {
-        string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
-
-        return directory is not null && string.Equals(
-            Path.TrimEndingDirectorySeparator(directory),
-            Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)),
-            StringComparison.OrdinalIgnoreCase);
-    }
-
     private static bool TryRead(
         CollectionSource source, List<string> ids, out CollectionState state, out List<string> names)
     {
@@ -108,7 +98,7 @@ public static class UnsortedService
 
         try
         {
-            names = ListNames(source.Folder);
+            names = FolderPath.ListFileNames(source.Folder);
             state = BuildState(source.Naming, names, ids);
             return true;
         }
@@ -117,9 +107,6 @@ public static class UnsortedService
             return false;
         }
     }
-
-    private static List<string> ListNames(string folder) =>
-        [.. Directory.EnumerateFiles(folder).Select(path => Path.GetFileName(path)!)];
 
     private static CollectionState BuildState(CollectionNaming naming, List<string> names, IEnumerable<string> ids)
     {
