@@ -21,7 +21,6 @@ public partial class RepairPage : UserControl
     {
         InitializeComponent();
         columnApply.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        tableFixes.DataError += TableFixes_DataError;
         _settings = settings;
         _catalog = catalog;
         UpdateButtons();
@@ -64,11 +63,7 @@ public partial class RepairPage : UserControl
         SetBusy(true, "Reading the movie log…");
         try
         {
-            var report = await Task.Run(() =>
-            {
-                _catalog.Refresh(movieLog);
-                return IdFixService.Build(sources, _catalog.Entries.Select(entry => entry.Id));
-            });
+            var report = await Task.Run(() => IdFixService.Build(sources, _catalog.ReadIds(movieLog)));
 
             if (_catalog.Entries.Count == 0)
                 ShowStatus("The movie log has no entries.", problem: true);
@@ -94,8 +89,7 @@ public partial class RepairPage : UserControl
         await LoadAsync();
     }
 
-    private string Signature() =>
-        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.PlaylistsFolder);
+    private string Signature() => PathStamp.OfCollections(_settings);
 
     private void TableFixes_DataError(object? sender, DataGridViewDataErrorEventArgs e)
     {
@@ -141,7 +135,7 @@ public partial class RepairPage : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
         }
         finally
         {
@@ -152,7 +146,7 @@ public partial class RepairPage : UserControl
         if (outcome is null) return;
 
         FilesChanged?.Invoke(this, EventArgs.Empty);
-        ShowOutcome(outcome, verb);
+        Dialogs.Outcome($"{outcome.Renamed} {verb}", outcome.Errors, "Repair");
         await LoadAsync();
     }
 
@@ -183,21 +177,16 @@ public partial class RepairPage : UserControl
         tableRow.Tag = row;
         tableRow.Cells[columnCollection.Index].Value = row.Collection;
         tableRow.Cells[columnCurrentName.Index].Value = row.OldName;
-        tableRow.Cells[columnCurrentName.Index].ToolTipText = HintFor(row) ?? "";
+        tableRow.Cells[columnCurrentName.Index].ToolTipText = row.Hint ?? "";
         tableRow.Cells[columnApply.Index].Value = row.Confident;
 
         var combo = (DataGridViewComboBoxCell)tableRow.Cells[columnNewName.Index];
         combo.Items.AddRange([.. row.NewNames]);
         combo.Value = row.NewNames[0];
 
-        if (!row.Confident || row.Distance > 0)
+        if (row.NeedsReview)
             tableRow.DefaultCellStyle.BackColor = Color.Khaki;
     }
-
-    private static string? HintFor(IdFixRow row) =>
-        !row.Confident ? "Several possible matches: pick the right name and tick the row."
-        : row.Distance > 0 ? "The names differ by letters, not only by punctuation: check before applying."
-        : null;
 
     private List<IdFixChange> SelectedChanges() =>
     [
@@ -245,15 +234,5 @@ public partial class RepairPage : UserControl
 
         if (text is not null)
             ShowStatus(text);
-    }
-
-    private static void ShowOutcome(IdFixOutcome outcome, string verb)
-    {
-        string text = $"{outcome.Renamed} {verb}";
-        if (outcome.Errors.Count > 0)
-            text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, outcome.Errors);
-
-        MessageBox.Show(text, "Repair", MessageBoxButtons.OK,
-            outcome.Errors.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 }

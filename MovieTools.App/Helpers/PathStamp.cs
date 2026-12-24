@@ -1,4 +1,6 @@
-﻿namespace MovieTools.App.Helpers;
+﻿using MovieTools.Core.Settings;
+
+namespace MovieTools.App.Helpers;
 
 internal static class PathStamp
 {
@@ -15,4 +17,7 @@ internal static class PathStamp
         File.Exists(path) ? File.GetLastWriteTimeUtc(path)
         : Directory.Exists(path) ? Directory.GetLastWriteTimeUtc(path)
         : DateTime.MinValue;
+
+    public static string OfCollections(AppSettings settings) =>
+        Of(settings.MovieLogPath, settings.PostersFolder, settings.QuotesFolder, settings.PlaylistsFolder);
 }

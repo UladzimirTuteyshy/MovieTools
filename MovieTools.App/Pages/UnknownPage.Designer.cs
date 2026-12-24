@@ -84,8 +84,12 @@ namespace MovieTools.App
             tableFiles.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             tableFiles.Size = new Size(470, 200);
             tableFiles.TabIndex = 0;
+            tableFiles.CellClick += TableFiles_CellClick;
+            tableFiles.CellFormatting += TableFiles_CellFormatting;
+            tableFiles.CellValidating += TableFiles_CellValidating;
             tableFiles.CellValueChanged += TableFiles_CellValueChanged;
             tableFiles.CurrentCellDirtyStateChanged += TableFiles_CurrentCellDirtyStateChanged;
+            tableFiles.DataError += TableFiles_DataError;
             tableFiles.EditingControlShowing += TableFiles_EditingControlShowing;
             // 
             // columnFile

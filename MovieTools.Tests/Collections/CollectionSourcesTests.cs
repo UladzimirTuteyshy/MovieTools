@@ -27,4 +27,21 @@ public class CollectionSourcesTests
     public void PathOf_JoinsFolderIdAndExtension() =>
     Assert.That(new CollectionSource("Quotes", "folder", CollectionNaming.Quotes).PathOf("f_A_2000"),
         Is.EqualTo(Path.Combine("folder", "f_A_2000.md")));
+
+    [Test]
+    public void DescribeMissing_NothingThere_NamesBoth()
+    {
+        string nowhere = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var source = new CollectionSource("Quotes", nowhere, CollectionNaming.Quotes);
+
+        Assert.That(source.DescribeMissing(nowhere), Is.EqualTo("No movie log · No folder: Quotes"));
+    }
+
+    [Test]
+    public void DescribeMissing_BothThere_IsNull()
+    {
+        var source = new CollectionSource("Quotes", Path.GetTempPath(), CollectionNaming.Quotes);
+
+        Assert.That(source.DescribeMissing(Environment.ProcessPath!), Is.Null);
+    }
 }

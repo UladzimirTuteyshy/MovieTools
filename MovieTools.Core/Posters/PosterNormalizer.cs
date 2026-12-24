@@ -12,11 +12,33 @@ public record NormalizeStatus(SizeScan Size, List<FileRename> Renames)
     public int ToRenumber => Renames.Count;
     public int Unreadable => Size.Unreadable.Count + UnreadableToConvert;
     public bool NeedsFix => ToResize > 0 || ToRenumber > 0 || ToConvert > 0;
+    public bool HasSizeProblem => NameTaken > 0 || Unreadable > 0;
+
+    public string DescribeSizes()
+    {
+        var parts = new List<string>();
+        if (ToConvert > 0) parts.Add($"To convert: {ToConvert}");
+        if (NameTaken > 0) parts.Add($"Name taken: {NameTaken}");
+        if (ToResize > 0) parts.Add($"To resize: {ToResize}");
+        if (Unreadable > 0) parts.Add($"Unreadable: {Unreadable}");
+        return string.Join(" · ", parts);
+    }
+
+    public string DescribeNumbering() => ToRenumber > 0 ? $"To renumber: {ToRenumber}" : "";
 }
 
 public record NormalizeResult(List<string> ResizedLines, List<FileRename> Renames)
 {
     public int Converted { get; init; }
+
+    public string Describe()
+    {
+        var parts = new List<string>();
+        if (Converted > 0) parts.Add($"{Converted} converted");
+        if (ResizedLines.Count > 0) parts.Add($"{ResizedLines.Count} resized");
+        if (Renames.Count > 0) parts.Add($"{Renames.Count} renamed");
+        return parts.Count == 0 ? "Nothing to fix" : string.Join(", ", parts);
+    }
 }
 
 public class PosterNormalizer(string folder, PosterSizeCache? cache = null)

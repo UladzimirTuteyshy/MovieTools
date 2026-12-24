@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using MovieTools.App.Helpers;
+﻿using MovieTools.App.Helpers;
 using MovieTools.Core.Collections;
 using MovieTools.Core.Files;
 using MovieTools.Core.Movies;
@@ -29,10 +28,6 @@ public partial class UnknownPage : UserControl
         columnNumber.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         _settings = settings;
         _catalog = catalog;
-        tableFiles.DataError += TableFiles_DataError;
-        tableFiles.CellValidating += TableFiles_CellValidating;
-        tableFiles.CellFormatting += TableFiles_CellFormatting;
-        tableFiles.CellClick += TableFiles_CellClick;
         UpdateButtons();
     }
 
@@ -58,11 +53,7 @@ public partial class UnknownPage : UserControl
         SetBusy(true, "Reading the movie log…");
         try
         {
-            var report = await Task.Run(() =>
-            {
-                _catalog.Refresh(movieLog);
-                return UnsortedService.Scan(sources, _catalog.Entries.Select(entry => entry.Id));
-            });
+            var report = await Task.Run(() => UnsortedService.Scan(sources, _catalog.ReadIds(movieLog)));
 
             if (_catalog.Entries.Count == 0)
             {
@@ -137,7 +128,7 @@ public partial class UnknownPage : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
         }
         finally
         {
@@ -149,7 +140,7 @@ public partial class UnknownPage : UserControl
 
         _external.RemoveAll(file => outcome.Done.Any(done => done.FullPath == file.FullPath));
         FilesChanged?.Invoke(this, EventArgs.Empty);
-        ShowOutcome(outcome);
+        Dialogs.Outcome($"{outcome.Moved} renamed", outcome.Errors, "Unknown");
         await LoadAsync();
     }
 
@@ -375,22 +366,24 @@ public partial class UnknownPage : UserControl
             if (!_available.TryGetValue(group.Key, out var available)) continue;
 
             var members = group.ToList();
-            foreach (var row in members)
+            var choices = IdChoices.For(
+                available, [.. members.Select(row => row.Cells[columnId.Index].Value as string)]);
+
+            for (int i = 0; i < members.Count; i++)
             {
-                var combo = (DataGridViewComboBoxCell)row.Cells[columnId.Index];
+                var combo = (DataGridViewComboBoxCell)members[i].Cells[columnId.Index];
                 if (ReferenceEquals(tableFiles.CurrentCell, combo) && tableFiles.IsCurrentCellInEditMode) continue;
 
-                var takenByOthers = members.Where(other => other != row && HasId(other))
-                    .Select(IdOf)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-                var allowed = available.Where(id => !takenByOthers.Contains(id)).ToList();
-                if (combo.Value is string own && own.Length > 0 && !allowed.Contains(own, StringComparer.OrdinalIgnoreCase))
-                    allowed.Add(own);
-
-                SetItems(combo, allowed);
+                SetItems(combo, choices[i]);
             }
         }
+    }
+
+    private UnsortedRequest RequestOf(DataGridViewRow row)
+    {
+        var file = FileOf(row);
+        int? number = UnsortedRequest.ParseNumber(Convert.ToString(row.Cells[columnNumber.Index].Value));
+        return new UnsortedRequest(_sources[file.Collection], file.FullPath, IdOf(row), number);
     }
 
     private static void SetItems(DataGridViewComboBoxCell combo, List<string> items)
@@ -410,18 +403,6 @@ public partial class UnknownPage : UserControl
 
     private List<UnsortedRequest> Requests() => [.. Rows().Where(HasId).Select(RequestOf)];
 
-    private UnsortedRequest RequestOf(DataGridViewRow row)
-    {
-        var file = FileOf(row);
-        string text = Convert.ToString(row.Cells[columnNumber.Index].Value)?.Trim() ?? "";
-
-        int? number = null;
-        if (text.Length > 0)
-            number = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : 0;
-
-        return new UnsortedRequest(_sources[file.Collection], file.FullPath, IdOf(row), number);
-    }
-
     private List<DataGridViewRow> Rows() => [.. tableFiles.Rows.Cast<DataGridViewRow>()];
 
     private static UnsortedFile FileOf(DataGridViewRow row) => (UnsortedFile)row.Tag!;
@@ -432,8 +413,7 @@ public partial class UnknownPage : UserControl
 
     private int ReadyCount() => Rows().Count(HasId);
 
-    private string Signature() =>
-        PathStamp.Of(_settings.MovieLogPath, _settings.PostersFolder, _settings.QuotesFolder, _settings.PlaylistsFolder);
+    private string Signature() => PathStamp.OfCollections(_settings);
 
     private void UpdateStatus(string? note = null)
     {
@@ -451,8 +431,8 @@ public partial class UnknownPage : UserControl
 
         if (note is not null) parts.Add(note);
 
-        if (_report is not null && _report.States.TryGetValue("Posters", out var posters)
-            && posters.HasGaps && rows.Any(row => FileOf(row).Collection == "Posters"))
+        if (_report is not null && _report.States.TryGetValue(CollectionSources.Posters, out var posters)
+            && posters.HasGaps && rows.Any(row => FileOf(row).Collection == CollectionSources.Posters))
             parts.Add("Poster numbers have gaps");
 
         bool noFolder = _report is { Skipped.Count: > 0 };
@@ -482,15 +462,5 @@ public partial class UnknownPage : UserControl
 
         if (text is not null)
             ShowStatus(text);
-    }
-
-    private static void ShowOutcome(UnsortedOutcome outcome)
-    {
-        string text = $"{outcome.Moved} renamed";
-        if (outcome.Errors.Count > 0)
-            text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, outcome.Errors);
-
-        MessageBox.Show(text, "Unknown", MessageBoxButtons.OK,
-            outcome.Errors.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 }

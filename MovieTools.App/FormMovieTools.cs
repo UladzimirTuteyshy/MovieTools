@@ -51,44 +51,42 @@ public partial class FormMovieTools : Form
             panelPages.Controls.Add(page);
         }
 
-        ShowPage(btnNavPosters);
+        _ = ShowPageAsync(btnNavPosters);
     }
 
-    protected override void OnShown(EventArgs e)
+    protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
         ActiveControl = null;
-        _ = RefreshCatalogAsync();
+        await RefreshCatalogAsync();
     }
 
-    private void BtnNavPosters_Click(object sender, EventArgs e) => ShowPage(btnNavPosters);
+    private async void BtnNavPosters_Click(object sender, EventArgs e) => await ShowPageAsync(btnNavPosters);
+    private async void BtnNavPlaylists_Click(object sender, EventArgs e) => await ShowPageAsync(btnNavPlaylists);
+    private async void BtnNavQuotes_Click(object sender, EventArgs e) => await ShowPageAsync(btnNavQuotes);
+    private async void BtnNavSettings_Click(object sender, EventArgs e) => await ShowPageAsync(btnNavSettings);
 
-    private void BtnNavPlaylists_Click(object sender, EventArgs e) => ShowPage(btnNavPlaylists);
-
-    private void BtnNavQuotes_Click(object sender, EventArgs e) => ShowPage(btnNavQuotes);
-
-    private void BtnNavSettings_Click(object sender, EventArgs e) => ShowPage(btnNavSettings);
-
-    private void BtnNavRepair_Click(object sender, EventArgs e)
+    private async void BtnNavRepair_Click(object sender, EventArgs e)
     {
         ShowToolPage(_repairPage);
-        _ = _repairPage.LoadAsync();
+        await _repairPage.LoadAsync();
     }
 
-    private void BtnNavUnknown_Click(object sender, EventArgs e)
+    private async void BtnNavUnknown_Click(object sender, EventArgs e)
     {
         ShowToolPage(_unknownPage);
-        _ = _unknownPage.LoadAsync();
+        await _unknownPage.LoadAsync();
     }
 
-    private void FormMovieTools_Activated(object sender, EventArgs e)
+    private async void FormMovieTools_Activated(object sender, EventArgs e)
     {
         _postersPage.ReloadFolder();
-        _ = _unknownPage.RefreshIfChangedAsync();
-        _ = _repairPage.RefreshIfChangedAsync();
-        _ = _quotesPage.RefreshIfChangedAsync();
-        _ = _playlistsPage.RefreshIfChangedAsync();
-        _ = RefreshCatalogAsync();
+        await Task.WhenAll(
+            _unknownPage.RefreshIfChangedAsync(),
+            _repairPage.RefreshIfChangedAsync(),
+            _quotesPage.RefreshIfChangedAsync(),
+            _playlistsPage.RefreshIfChangedAsync(),
+            RefreshCatalogAsync());
     }
 
     private void FormMovieTools_FormClosing(object sender, FormClosingEventArgs e)
@@ -161,7 +159,7 @@ public partial class FormMovieTools : Form
         ActiveControl = null;
     }
 
-    private void ShowPage(Button active)
+    private Task ShowPageAsync(Button active)
     {
         foreach (var tool in _toolPages)
             tool.Visible = false;
@@ -178,13 +176,9 @@ public partial class FormMovieTools : Form
 
         ActiveControl = null;
 
-        if (active == btnNavPosters)
-            _postersPage.OnShown();
-
-        if (active == btnNavQuotes)
-            _ = _quotesPage.RefreshIfChangedAsync();
-
-        if (active == btnNavPlaylists)
-            _ = _playlistsPage.RefreshIfChangedAsync();
+        if (active == btnNavPosters) _postersPage.OnShown();
+        if (active == btnNavQuotes) return _quotesPage.RefreshIfChangedAsync();
+        if (active == btnNavPlaylists) return _playlistsPage.RefreshIfChangedAsync();
+        return Task.CompletedTask;
     }
 }

@@ -1,4 +1,5 @@
-﻿using MovieTools.Core;
+﻿using MovieTools.App.Helpers;
+using MovieTools.Core;
 using MovieTools.Core.Collections;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Playlists;
@@ -80,8 +81,8 @@ public partial class PlaylistsPage : UserControl
         return true;
     }
 
-    private void TabPlaylists_SelectedIndexChanged(object sender, EventArgs e) =>
-        _ = RefreshIfChangedAsync();
+    private async void TabPlaylists_SelectedIndexChanged(object sender, EventArgs e) =>
+        await RefreshIfChangedAsync();
 
     private void Playlists_SelectedIdChanged(object? sender, EventArgs e)
     {
@@ -151,7 +152,7 @@ public partial class PlaylistsPage : UserControl
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             CloseCurrent();
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
             return;
         }
 
@@ -182,7 +183,7 @@ public partial class PlaylistsPage : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
             return false;
         }
 
@@ -208,7 +209,7 @@ public partial class PlaylistsPage : UserControl
         if (duplicates.Count > MaxListed)
             text += Environment.NewLine + $"…and {duplicates.Count - MaxListed} more";
 
-        MessageBox.Show(text, CollectionSources.Playlists, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        Dialogs.Info(text, CollectionSources.Playlists);
     }
 
     private void RemoveSelected()

@@ -103,9 +103,9 @@ public partial class CreationPanel : UserControl
         await LoadAsync();
 
         if (error is null)
-            MessageBox.Show($"{created} created", _collection, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Dialogs.Info($"{created} created", _collection);
         else
-            MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(error.Message);
     }
 
     private void AddTyped()
@@ -132,9 +132,7 @@ public partial class CreationPanel : UserControl
         string movieLog = _settings.MovieLogPath;
         var source = SourceOf();
 
-        var problems = new List<string>();
-        if (!File.Exists(movieLog)) problems.Add("No movie log");
-        if (!Directory.Exists(source.Folder)) problems.Add($"No folder: {_collection}");
+        string? absent = source.DescribeMissing(movieLog);
 
         ScanResult? scan = null;
         int total = 0;
@@ -143,7 +141,7 @@ public partial class CreationPanel : UserControl
         SetBusy(true);
         try
         {
-            if (problems.Count == 0)
+            if (absent is null)
                 (total, scan) = await Task.Run(() => Scan(movieLog, source));
         }
         catch (Exception ex)
@@ -165,19 +163,13 @@ public partial class CreationPanel : UserControl
 
         _total = total;
         _missing = scan?.Missing.Count ?? 0;
-        _problem = failure ?? (problems.Count > 0 ? string.Join(" · ", problems) : null);
+        _problem = failure ?? absent;
         ShowState();
     }
 
     private (int Total, ScanResult Scan) Scan(string movieLog, CollectionSource source)
     {
-        _catalog.Refresh(movieLog);
-
-        var ids = _catalog.Entries
-            .Select(entry => entry.Id)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
+        var ids = _catalog.ReadIds(movieLog);
         var files = new CollectionFolder(source.Folder, source.Naming.Extension);
         return (ids.Count, files.Scan(ids));
     }

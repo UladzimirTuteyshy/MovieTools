@@ -26,11 +26,11 @@ public class MovieCatalogTests : TempDirTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
-            Assert.That(catalog.Entries, Is.EqualTo(new[]
-            {
+            Assert.That(catalog.Entries, Is.EqualTo(
+            [
                 new MovieEntry("f", "f_A_2000", "A", "2000"),
                 new MovieEntry("s", "s_Series_2000", "Series", "2000"),
-            }));
+            ]));
         }
     }
 
@@ -113,5 +113,13 @@ public class MovieCatalogTests : TempDirTests
             Assert.That(catalog.Refresh(LogPath), Is.True);
             Assert.That(catalog.Entries[0].Id, Is.EqualTo("f_B_2001"));
         }
+    }
+
+    [Test]
+    public void ReadIds_ReturnsEachIdOnce()
+    {
+        CreateLog(("f_A_2000", "A", "2000"), ("F_a_2000", "A", "2000"));
+
+        Assert.That(new MovieCatalog().ReadIds(LogPath), Is.EqualTo(["f_A_2000", "s_Series_2000"]));
     }
 }

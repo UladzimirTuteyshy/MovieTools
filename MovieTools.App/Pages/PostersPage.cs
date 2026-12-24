@@ -23,8 +23,6 @@ public partial class PostersPage : UserControl
     public PostersPage(AppSettings settings)
     {
         InitializeComponent();
-        columnNote.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        columnNote.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleLeft;
         _settings = settings;
 
         LoadSizeSettings();
@@ -55,8 +53,7 @@ public partial class PostersPage : UserControl
         if (!CanReorder(check))
         {
             RefreshFolder(clearTable: false);
-            MessageBox.Show("The folder has changed. Check the highlighted cells and try again.",
-                "Reorder", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Dialogs.Info("The folder has changed. Check the highlighted cells and try again.", "Reorder");
             return;
         }
 
@@ -83,7 +80,7 @@ public partial class PostersPage : UserControl
         RefreshFolder(clearTable: result is not null);
 
         if (result is not null)
-            ShowDone(Describe(result), elapsed);
+            ShowDone(result.Describe(), elapsed);
     }
 
     private void BtnClear_Click(object sender, EventArgs e)
@@ -109,11 +106,11 @@ public partial class PostersPage : UserControl
     private void ComboProportions_SelectedIndexChanged(object sender, EventArgs e) =>
         OnSideChanged(widthChanged: true);
 
-    private void TimerSizeScan_Tick(object sender, EventArgs e)
+    private async void TimerSizeScan_Tick(object sender, EventArgs e)
     {
         timerSizeScan.Stop();
         if (!_busy)
-            _ = RefreshStatusAsync();
+            await RefreshStatusAsync();
     }
 
     private void TableRenamePosters_EditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)
@@ -228,7 +225,7 @@ public partial class PostersPage : UserControl
         }
         catch (Exception ex)
         {
-            ShowError(ex);
+            Dialogs.Error(ex.Message);
             return (null, timer.Elapsed);
         }
         finally
@@ -251,22 +248,8 @@ public partial class PostersPage : UserControl
         }
     }
 
-    private static void ShowError(Exception ex) =>
-        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
     private static void ShowDone(string text, TimeSpan elapsed) =>
-        MessageBox.Show($"{text}\nTime: {elapsed.TotalSeconds:0.0} s", "Done",
-            MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-    private static string Describe(NormalizeResult result)
-    {
-        var parts = new List<string>();
-        if (result.Converted > 0) parts.Add($"{result.Converted} converted");
-        if (result.ResizedLines.Count > 0) parts.Add($"{result.ResizedLines.Count} resized");
-        if (result.Renames.Count > 0) parts.Add($"{result.Renames.Count} renamed");
-
-        return parts.Count == 0 ? "Nothing to fix" : string.Join(", ", parts);
-    }
+        Dialogs.Info($"{text}\nTime: {elapsed.TotalSeconds:0.0} s", "Done");
 
     private PlacementTableCheck ValidateTable()
     {
@@ -447,29 +430,11 @@ public partial class PostersPage : UserControl
             return;
         }
 
-        var resize = new List<string>();
-        string renumber = "";
-        bool resizeProblem = false;
-
-        if (_status is { } status)
-        {
-            if (status.ToConvert > 0) resize.Add($"To convert: {status.ToConvert}");
-            if (status.NameTaken > 0)
-            {
-                resize.Add($"Name taken: {status.NameTaken}");
-                resizeProblem = true;
-            }
-            if (status.ToResize > 0) resize.Add($"To resize: {status.ToResize}");
-            if (status.Unreadable > 0)
-            {
-                resize.Add($"Unreadable: {status.Unreadable}");
-                resizeProblem = true;
-            }
-            if (status.ToRenumber > 0) renumber = $"To renumber: {status.ToRenumber}";
-        }
-
-        bool renumberBlocked = _scan is { CanEdit: false };
-        ShowIssues(string.Join(" · ", resize), resizeProblem, renumber, renumberBlocked,
+        ShowIssues(
+            _status?.DescribeSizes() ?? "",
+            _status is { HasSizeProblem: true },
+            _status?.DescribeNumbering() ?? "",
+            renumberProblem: _scan is { CanEdit: false },
             canFix: _status is { NeedsFix: true });
     }
 

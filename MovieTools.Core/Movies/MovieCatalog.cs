@@ -20,6 +20,12 @@ public class MovieCatalog
         }
     }
 
+    public List<string> ReadIds(string path)
+    {
+        Refresh(path);
+        return [.. Entries.Select(entry => entry.Id).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     private record FileStamp(string Path, DateTime LastWriteUtc, long Length)
     {
         public static FileStamp? Of(string path)

@@ -1,6 +1,7 @@
 ﻿using MovieTools.Core.Collections;
 using MovieTools.Core.Files;
 using MovieTools.Core.Posters;
+using System.Globalization;
 
 namespace MovieTools.Core.Unsorted;
 
@@ -12,6 +13,15 @@ public record UnsortedFile(string Collection, string FullPath, string? Suggested
 public record UnsortedRequest(CollectionSource Source, string FullPath, string Id, int? Number = null)
 {
     public string FileName => Path.GetFileName(FullPath);
+
+    /// <summary>Empty text means no number; text that is not a number becomes 0, which the planner rejects.</summary>
+    public static int? ParseNumber(string? text)
+    {
+        string trimmed = text?.Trim() ?? "";
+        if (trimmed.Length == 0) return null;
+
+        return int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : 0;
+    }
 }
 
 public record UnsortedItem(UnsortedRequest Request, string NewName, int? PosterNumber, string? Problem)

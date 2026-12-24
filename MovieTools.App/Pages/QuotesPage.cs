@@ -34,5 +34,5 @@ public partial class QuotesPage : UserControl
             ? _files.RefreshIfChangedAsync()
             : _create.RefreshIfChangedAsync();
 
-    private void TabQuotes_SelectedIndexChanged(object sender, EventArgs e) => _ = RefreshIfChangedAsync();
+    private async void TabQuotes_SelectedIndexChanged(object sender, EventArgs e) => await RefreshIfChangedAsync();
 }

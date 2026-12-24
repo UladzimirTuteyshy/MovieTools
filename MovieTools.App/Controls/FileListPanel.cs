@@ -144,7 +144,7 @@ public partial class FileListPanel : UserControl
             OpenSelected();
     }
 
-    private void TableFiles_KeyDown(object sender, KeyEventArgs e)
+    private async void TableFiles_KeyDown(object sender, KeyEventArgs e)
     {
         switch (e.KeyCode)
         {
@@ -154,7 +154,7 @@ public partial class FileListPanel : UserControl
                 break;
             case Keys.Delete:
                 e.Handled = true;
-                _ = DeleteSelectedAsync();
+                await DeleteSelectedAsync();
                 break;
         }
     }
@@ -169,9 +169,7 @@ public partial class FileListPanel : UserControl
         string movieLog = _settings.MovieLogPath;
         var source = SourceOf();
 
-        var problems = new List<string>();
-        if (!File.Exists(movieLog)) problems.Add("No movie log");
-        if (!Directory.Exists(source.Folder)) problems.Add($"No folder: {_collection}");
+        string? absent = source.DescribeMissing(movieLog);
 
         List<FileEntry> entries = [];
         string? failure = null;
@@ -179,7 +177,7 @@ public partial class FileListPanel : UserControl
         SetBusy(true);
         try
         {
-            if (problems.Count == 0)
+            if (absent is null)
                 entries = await Task.Run(() => ReadEntries(movieLog, source));
         }
         catch (Exception ex)
@@ -197,15 +195,12 @@ public partial class FileListPanel : UserControl
             _signature = signature;
 
         _all = entries;
-        _problem = failure ?? (problems.Count > 0 ? string.Join(" · ", problems) : null);
+        _problem = failure ?? absent;
         ShowView();
     }
 
-    private List<FileEntry> ReadEntries(string movieLog, CollectionSource source)
-    {
-        _catalog.Refresh(movieLog);
-        return _inventory.Read(source, _catalog.Entries.Select(entry => entry.Id));
-    }
+    private List<FileEntry> ReadEntries(string movieLog, CollectionSource source) =>
+        _inventory.Read(source, _catalog.ReadIds(movieLog));
 
     private void OpenSelected()
     {
@@ -217,7 +212,7 @@ public partial class FileListPanel : UserControl
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
         }
     }
 
@@ -243,13 +238,13 @@ public partial class FileListPanel : UserControl
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
             return;
         }
 
         if (File.Exists(path))
         {
-            MessageBox.Show($"{name} was not removed.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error($"{name} was not removed.");
             return;
         }
 

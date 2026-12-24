@@ -85,7 +85,7 @@ public partial class SettingsPage : UserControl
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Error(ex.Message);
             return;
         }
         finally
@@ -137,8 +137,7 @@ public partial class SettingsPage : UserControl
         if (result.Errors.Count == 0)
         {
             _settings.MusicFolder = newFolder;
-            MessageBox.Show($"Updated {result.Playlists} playlists, {result.Tracks} tracks.", "Music folder",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Dialogs.Info($"Updated {result.Playlists} playlists, {result.Tracks} tracks.", "Music folder");
             return;
         }
 
@@ -148,10 +147,10 @@ public partial class SettingsPage : UserControl
     private static void ShowNotChanged(string summary, List<string> errors)
     {
         string failed = string.Join(Environment.NewLine, errors.Take(MaxListed));
-        MessageBox.Show(
+        Dialogs.Warning(
             $"{summary} The music folder was not changed, so the update can be repeated."
             + $"{Environment.NewLine}{Environment.NewLine}{failed}",
-            "Music folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            "Music folder");
     }
 
     private void SetBusy(bool busy)

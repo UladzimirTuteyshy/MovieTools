@@ -86,6 +86,7 @@ namespace MovieTools.App
             tableFixes.TabIndex = 0;
             tableFixes.CellValueChanged += TableFixes_CellValueChanged;
             tableFixes.CurrentCellDirtyStateChanged += TableFixes_CurrentCellDirtyStateChanged;
+            tableFixes.DataError += TableFixes_DataError;
             // 
             // columnApply
             // 

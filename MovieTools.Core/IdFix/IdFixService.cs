@@ -4,7 +4,15 @@ using MovieTools.Core.Files;
 namespace MovieTools.Core.IdFix;
 
 public record IdFixRow(
-    string Collection, string Folder, string OldName, List<string> NewNames, int? Distance, bool Confident);
+    string Collection, string Folder, string OldName, List<string> NewNames, int? Distance, bool Confident)
+{
+    public bool NeedsReview => !Confident || Distance > 0;
+
+    public string? Hint =>
+        !Confident ? "Several possible matches: pick the right name and tick the row."
+        : Distance > 0 ? "The names differ by letters, not only by punctuation: check before applying."
+        : null;
+}
 
 public record IdFixReport(List<IdFixRow> Rows, int NoMatch, List<string> Skipped);
 
