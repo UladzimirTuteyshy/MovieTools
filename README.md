@@ -6,17 +6,14 @@ The workbook is the source of truth: every film and series has an id there, and 
 
 Built with .NET 10 and WinForms. Personal project, shared as a portfolio piece.
 
-<!-- SCREENSHOT 1 · docs/images/posters.png
-     Posters page after a reorder: a file-explorer window with a few numbered posters above,
-     the app below with one row in the table (Poster / Before / After filled in), status strip visible. -->
 ![Posters page](docs/images/posters.png)
 
 ## What it does
 
 The collection lives in plain folders next to the workbook:
 
-| Collection | Folder    | File name           |
-|------------|-----------|---------------------|
+| Collection | Folder      | File name         |
+|------------|-------------|-------------------|
 | Posters    | `Posters`   | `NNNN-<id>.jpg`   |
 | Quotes     | `Quotes`    | `<id>.md`         |
 | Playlists  | `Playlists` | `<id>.m3u8`       |
@@ -44,17 +41,9 @@ repository; the app only reads ids from it.
 - Changing the music folder in Settings offers to repoint existing playlists: only paths under the old
   folder are rewritten, comments and other lines stay untouched.
 
-<!-- SCREENSHOT 2 · docs/images/playlists-tracks.png
-     Playlists page, Tracks tab: a playlist with 2-3 tracks selected, table on the right filled. -->
 ![Playlists, tracks](docs/images/playlists-tracks.png)
 
-<!-- SCREENSHOT 3 · docs/images/playlists-create.png
-     Playlists page, Create tab: a few ids queued in the list, status "To create: N" visible. -->
 ![Playlists, create](docs/images/playlists-create.png)
-
-<!-- SCREENSHOT 4 · docs/images/music-folder.png
-     The "Music folder" question dialog: "20 playlists contain 25 tracks in ... Point them to ...?" -->
-![Changing the music folder](docs/images/music-folder.png)
 
 ### Quotes
 
@@ -63,18 +52,14 @@ repository; the app only reads ids from it.
 - Create tab: add ids that have no quote file, or add all missing ones at once. New files start from a
   Markdown template with a `Localized | Original` table.
 
-<!-- SCREENSHOT 5 · docs/images/quotes.png
-     Quotes page, Files tab, list filled, status "220 files · 598 quotes" visible. -->
 ![Quotes page](docs/images/quotes.png)
 
 ### Unknown
 
-Files in the collection folders that cannot be matched to an id. Pick an id from the list of ids that
-have no file of that kind yet (and, for posters, a number); the plan is checked before anything moves:
-no overwriting, one file per id, numbers shift only where you asked them to.
+Files that cannot be matched to an id. Pick an id from the list of ids that have no file of that kind
+yet (and, for posters, a number); the plan is checked before anything moves: no overwriting, one file
+per id, numbers shift only where you asked them to.
 
-<!-- SCREENSHOT 6 · docs/images/unknown.png
-     Unknown page with two or three files listed, one of them with an id chosen. -->
 ![Unknown page](docs/images/unknown.png)
 
 ### Repair
@@ -84,19 +69,27 @@ Repair finds the pairs by similarity (same kind and year, edit distance up to 3,
 shows the proposed renames, and applies the checked ones. Near matches are highlighted. The last
 repair can be undone.
 
-<!-- SCREENSHOT 7 · docs/images/repair.png
-     Repair page with one proposed rename (checkbox ticked, Current name / New name visible). -->
 ![Repair page](docs/images/repair.png)
 
 ## Safety
 
 The app moves and rewrites real files, so it is careful about it:
 
-- Batches of renames and moves are all-or-nothing, with rollback if a step fails.
+- Batches of renames and moves are all-or-nothing; if a step fails, the rollback tries to restore every
+  file and reports what it could not.
 - Files are written through a temporary file and then replaced.
 - Deleting always goes to the Recycle Bin and asks first.
 - Repair keeps an undo journal; changing the music folder can be repeated if something failed.
 - Only one instance can run at a time; unexpected errors are shown in a dialog instead of a crash.
+
+## Known limitations
+
+- Saving a playlist from the track editor drops comment lines such as `#EXTINF`; the app is meant to
+  edit playlists it created itself.
+- Renumbering can roll back with an error if two posters of one film share a number. Files are never
+  left half-renamed.
+- EXIF rotation is not applied when resizing images.
+- Transparent images get a white background when resized.
 
 ## Setup
 
@@ -104,7 +97,7 @@ Requirements: Windows, [.NET 10 SDK](https://dotnet.microsoft.com/download) to b
 .NET 10 Desktop Runtime to run.
 
 ```
-git clone <this repository>
+git clone https://github.com/UladzimirTuteyshy/MovieTools.git
 cd MovieTools
 dotnet build
 dotnet run --project MovieTools.App
@@ -113,13 +106,21 @@ dotnet run --project MovieTools.App
 On the first start open **Settings** and set five paths: the Excel workbook, and the Posters, Playlists,
 Music and Quotes folders. They are stored in `%AppData%\MovieTools\settings.json`.
 
+### Single-file build
+
+```
+dotnet publish MovieTools.App -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o <output folder>
+```
+
+The result is one `MovieTools.App.exe` that needs the .NET 10 Desktop Runtime.
+
 ## Project structure
 
-| Project           | Contents                                                               |
-|-------------------|------------------------------------------------------------------------|
-| `MovieTools.Core`  | All logic, no UI: collections, posters, playlists, quotes, id repair, settings |
-| `MovieTools.App`   | WinForms pages and controls                                           |
-| `MovieTools.Tests` | NUnit tests that mirror the Core folders                              |
+| Project            | Contents                                                                        |
+|--------------------|---------------------------------------------------------------------------------|
+| `MovieTools.Core`  | All logic, no UI: collections, posters, playlists, quotes, id repair, settings  |
+| `MovieTools.App`   | WinForms pages and controls                                                     |
+| `MovieTools.Tests` | NUnit tests that mirror the Core folders                                        |
 
 Libraries: [ClosedXML](https://github.com/ClosedXML/ClosedXML) for reading the workbook,
 [FontAwesome.Sharp](https://github.com/awesome-inc/FontAwesome.Sharp) for icons, NUnit for tests.
@@ -129,3 +130,5 @@ Run the tests:
 ```
 dotnet test
 ```
+
+The unit tests cover the Core logic. The WinForms pages are checked by hand.
