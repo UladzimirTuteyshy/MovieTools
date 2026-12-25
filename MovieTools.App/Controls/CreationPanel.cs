@@ -1,10 +1,11 @@
 ﻿using System.Media;
 using MovieTools.App.Helpers;
 using MovieTools.Core.Collections;
+using MovieTools.Core.Files;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Controls;
 
 public partial class CreationPanel : UserControl
 {

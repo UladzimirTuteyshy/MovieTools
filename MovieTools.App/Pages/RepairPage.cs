@@ -1,10 +1,11 @@
 ﻿using MovieTools.App.Helpers;
 using MovieTools.Core.Collections;
+using MovieTools.Core.Files;
 using MovieTools.Core.IdFix;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Pages;
 
 public partial class RepairPage : UserControl
 {

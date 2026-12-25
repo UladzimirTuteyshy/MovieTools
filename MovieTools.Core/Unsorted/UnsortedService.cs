@@ -88,24 +88,13 @@ public static class UnsortedService
         }
     }
 
-    private static bool TryRead(
-        CollectionSource source, List<string> ids, out CollectionState state, out List<string> names)
+    private static bool TryRead(CollectionSource source, List<string> ids, out CollectionState state, out List<string> names)
     {
         state = null!;
-        names = [];
+        if (!IdFixService.TryListNames(source.Folder, out names)) return false;
 
-        if (!Directory.Exists(source.Folder)) return false;
-
-        try
-        {
-            names = FolderPath.ListFileNames(source.Folder);
-            state = BuildState(source.Naming, names, ids);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
+        state = BuildState(source.Naming, names, ids);
+        return true;
     }
 
     private static CollectionState BuildState(CollectionNaming naming, List<string> names, IEnumerable<string> ids)

@@ -5,7 +5,7 @@ using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
 using MovieTools.Core.Unsorted;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Pages;
 
 public partial class UnknownPage : UserControl
 {

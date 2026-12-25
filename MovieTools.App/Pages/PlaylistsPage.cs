@@ -1,11 +1,11 @@
 ﻿using MovieTools.App.Helpers;
-using MovieTools.Core;
 using MovieTools.Core.Collections;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Playlists;
 using MovieTools.Core.Settings;
+using MovieTools.App.Controls;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Pages;
 
 public partial class PlaylistsPage : UserControl
 {

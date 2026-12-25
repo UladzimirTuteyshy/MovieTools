@@ -1,6 +1,6 @@
-using MovieTools.Core.Collections;
 using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
+using MovieTools.App.Pages;
 
 namespace MovieTools.App;
 

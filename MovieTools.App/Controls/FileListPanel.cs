@@ -5,7 +5,7 @@ using MovieTools.Core.Movies;
 using MovieTools.Core.Settings;
 using System.ComponentModel;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Controls;
 
 public partial class FileListPanel : UserControl
 {
@@ -256,12 +256,7 @@ public partial class FileListPanel : UserControl
     {
         string? kept = SelectedId;
 
-        string filter = fieldSearch.Text.Trim().Replace(' ', '_');
-        IEnumerable<FileEntry> matching = filter.Length == 0
-            ? _all
-            : _all.Where(entry => entry.Id.Contains(filter, StringComparison.OrdinalIgnoreCase));
-
-        _view = [.. Sorted(matching)];
+        _view = FileList.Arrange(_all, fieldSearch.Text, _sortByCount, _descending);
 
         _filling = true;
         try
@@ -282,17 +277,6 @@ public partial class FileListPanel : UserControl
             SelectedIdChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private IEnumerable<FileEntry> Sorted(IEnumerable<FileEntry> entries) =>
-        (_sortByCount, _descending) switch
-        {
-            (false, false) => entries.OrderBy(entry => entry.Id, StringComparer.OrdinalIgnoreCase),
-            (false, true) => entries.OrderByDescending(entry => entry.Id, StringComparer.OrdinalIgnoreCase),
-            (true, false) => entries.OrderBy(entry => entry.Count)
-                .ThenBy(entry => entry.Id, StringComparer.OrdinalIgnoreCase),
-            (true, true) => entries.OrderByDescending(entry => entry.Count)
-                .ThenBy(entry => entry.Id, StringComparer.OrdinalIgnoreCase)
-        };
-
     private void SelectRow(int index)
     {
         tableFiles.ClearSelection();
@@ -311,10 +295,8 @@ public partial class FileListPanel : UserControl
 
     private void ShowStatus()
     {
-        int total = _view.Sum(entry => Math.Max(entry.Count, 0));
-        int shown = _countUnique
-            ? _view.SelectMany(entry => entry.Items).Distinct(StringComparer.OrdinalIgnoreCase).Count()
-            : total;
+        int total = FileList.CountItems(_view);
+        int shown = _countUnique ? FileList.CountDistinctItems(_view) : total;
 
         string files = _view.Count == _all.Count ? $"{_view.Count} files" : $"{_view.Count} of {_all.Count} files";
         string noun = columnCount.HeaderText.ToLowerInvariant();

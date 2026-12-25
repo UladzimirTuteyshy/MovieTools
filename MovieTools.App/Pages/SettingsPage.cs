@@ -4,7 +4,7 @@ using MovieTools.Core.Playlists;
 using MovieTools.Core.Settings;
 using System.ComponentModel;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Pages;
 
 public partial class SettingsPage : UserControl
 {

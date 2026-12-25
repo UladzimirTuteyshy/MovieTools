@@ -1,6 +1,4 @@
-﻿using MovieTools.App.Controls;
-
-namespace MovieTools.App
+﻿namespace MovieTools.App.Controls
 {
     partial class CreationPanel
     {
@@ -157,9 +155,9 @@ namespace MovieTools.App
             // 
             fieldCreateFiles.AutoEllipsis = true;
             fieldCreateFiles.Dock = DockStyle.Fill;
-            fieldCreateFiles.Location = new Point(3, 0);
+            fieldCreateFiles.Location = new Point(4, 1);
             fieldCreateFiles.Name = "fieldCreateFiles";
-            fieldCreateFiles.Size = new Size(189, 30);
+            fieldCreateFiles.Size = new Size(186, 28);
             fieldCreateFiles.TabIndex = 0;
             fieldCreateFiles.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -167,9 +165,9 @@ namespace MovieTools.App
             // 
             fieldCreateCount.AutoEllipsis = true;
             fieldCreateCount.Dock = DockStyle.Fill;
-            fieldCreateCount.Location = new Point(198, 0);
+            fieldCreateCount.Location = new Point(197, 1);
             fieldCreateCount.Name = "fieldCreateCount";
-            fieldCreateCount.Size = new Size(189, 30);
+            fieldCreateCount.Size = new Size(186, 28);
             fieldCreateCount.TabIndex = 1;
             fieldCreateCount.TextAlign = ContentAlignment.MiddleCenter;
             // 
@@ -184,10 +182,10 @@ namespace MovieTools.App
             btnCreateClear.IconColor = Color.Black;
             btnCreateClear.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnCreateClear.IconSize = 22;
-            btnCreateClear.Location = new Point(392, 2);
+            btnCreateClear.Location = new Point(389, 3);
             btnCreateClear.Margin = new Padding(2);
             btnCreateClear.Name = "btnCreateClear";
-            btnCreateClear.Size = new Size(36, 26);
+            btnCreateClear.Size = new Size(36, 24);
             btnCreateClear.TabIndex = 2;
             btnCreateClear.TabStop = false;
             toolTipHints.SetToolTip(btnCreateClear, "Clear the queue");
@@ -205,10 +203,10 @@ namespace MovieTools.App
             btnCreateRun.IconColor = Color.Black;
             btnCreateRun.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnCreateRun.IconSize = 22;
-            btnCreateRun.Location = new Point(432, 2);
+            btnCreateRun.Location = new Point(430, 3);
             btnCreateRun.Margin = new Padding(2);
             btnCreateRun.Name = "btnCreateRun";
-            btnCreateRun.Size = new Size(36, 26);
+            btnCreateRun.Size = new Size(37, 24);
             btnCreateRun.TabIndex = 3;
             btnCreateRun.TabStop = false;
             toolTipHints.SetToolTip(btnCreateRun, "Create files for the queue");

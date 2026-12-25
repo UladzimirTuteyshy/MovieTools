@@ -1,6 +1,4 @@
-﻿using MovieTools.App.Controls;
-
-namespace MovieTools.App
+﻿namespace MovieTools.App.Controls
 {
     partial class FileListPanel
     {

@@ -1,6 +1,5 @@
 ﻿using MovieTools.Core.Collections;
 using MovieTools.Core.Files;
-using System.Text.Unicode;
 
 namespace MovieTools.Core.Playlists;
 

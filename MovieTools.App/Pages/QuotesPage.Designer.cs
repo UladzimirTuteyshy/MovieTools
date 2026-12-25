@@ -1,4 +1,4 @@
-﻿namespace MovieTools.App
+﻿namespace MovieTools.App.Pages
 {
     partial class QuotesPage
     {

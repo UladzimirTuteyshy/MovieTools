@@ -4,7 +4,7 @@ using MovieTools.Core.Files;
 using MovieTools.Core.Posters;
 using MovieTools.Core.Settings;
 
-namespace MovieTools.App;
+namespace MovieTools.App.Pages;
 
 public partial class PostersPage : UserControl
 {
